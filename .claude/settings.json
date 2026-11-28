@@ -1,6 +1,7 @@
 {
   "enabledPlugins": {
-    "context-compactor@sn2-mods": true
+    "context-compactor@sn2-mods": true,
+    "heavy-lock-band@sn2-mods": true
   },
   "hooks": {
     "PostToolUse": [

@@ -1,5 +1,16 @@
 {
   "name": "sn2-mods",
-  "owner": { "name": "sn2 project" },
-  "plugins": [{ "name": "context-compactor", "source": "./context-compactor" }]
+  "owner": {
+    "name": "sn2 project"
+  },
+  "plugins": [
+    {
+      "name": "context-compactor",
+      "source": "./context-compactor"
+    },
+    {
+      "name": "heavy-lock-band",
+      "source": "./heavy-lock-band"
+    }
+  ]
 }

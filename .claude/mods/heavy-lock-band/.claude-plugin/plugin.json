@@ -1,0 +1,6 @@
+{
+  "name": "heavy-lock-band",
+  "version": "0.1.0",
+  "description": "Band above the prompt: is the SN2 heavy lock taken, by what job, and how long its heavy process has run.",
+  "types": "./types/index.d.ts"
+}
