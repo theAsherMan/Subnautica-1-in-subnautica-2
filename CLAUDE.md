@@ -26,7 +26,7 @@ If it is missing, ask the user for the paths and create it.
   `analysis.md`, record the result in `research/`). New SN1 references come only from `src/tools/sn1_live.py capture` in the user's own SN1 session.
 - Modkit (Unreal editor) work: `src/modkit/` — editor Python scripts in `scripts/`, runner `tools/ue_run.py` (runs them inside the open editor),
   `tools/cook_install.sh <Mod> <ChunkId>`, `tools/launch_editor.sh` (opens the editor; use it instead of double-clicking `Launch-Editor.cmd`), editor add-on source `plugins/SN2GraphTools` (copied into the modkit project). See `research/code/modkit_setup.md`.
-- Static analysis: `src/tools/static_analysis.sh` = a conversation with the `static-analyst` agent (Opus, xhigh, read-only) about the installed SN1/SN2
+- Static analysis: `src/tools/static_analysis.sh` = a conversation with the `static-analyst` agent (Fable, medium, read-only) about the installed SN1/SN2
   game code. Investigator only (rules in `.claude/agents/investigator.md`); the planner does not use it. Recipe: `research/process/static_analysis.md` "Static analysis".
 
 ## Parallel sessions: one heavy job at a time

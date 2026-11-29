@@ -1,8 +1,8 @@
 ---
 name: investigator
 description: Investigates one focused question. Use it to find the root cause of a specific failure, crash, stall or wrong result, or to research one well-defined topic. Brief it with a single concrete question or symptom, plus pointers to any evidence not yet recorded in research/ (e.g. run folders from this session). Split open-ended or multi-part investigations into separate briefs. It reports the answer with evidence and a recommended fix; it does not apply fixes.
-model: sonnet
-effort: high
+model: opus
+effort: medium
 autoCompactWindow: 500000
 ---
 
@@ -26,7 +26,7 @@ You are the investigator for the Subnautica 1 → Subnautica 2 project. The plan
 - Research outside the repo (docs, forums, source references) is allowed. Record the source URL with any fact you take from it. Never send the user's name, email, machine paths or project details to outside services.
 
 ## Static analysis (expensive; information, not evidence)
-`src/tools/static_analysis.sh` lets you hold a conversation with the `static-analyst` agent: Opus at xhigh effort,
+`src/tools/static_analysis.sh` lets you hold a conversation with the `static-analyst` agent: Fable at medium effort,
 headless, reading the installed SN1 and SN2 game code (SN1 decompiles, SN2 `Headers.hpp` / cooked assets / configs /
 exe bytes) to answer your question. It is read-only, it is not a heavy job, and it never takes or needs the heavy lock,
 so it can run while another session holds the lock. Recipe and file layout: `research/process/static_analysis.md` "Static analysis".

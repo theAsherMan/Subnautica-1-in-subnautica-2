@@ -1,8 +1,8 @@
 ---
 name: static-analyst
-description: Read-only static analysis of the installed Subnautica 1 / Subnautica 2 game code. Holds a conversation with the investigator about one topic. Expensive (Opus, xhigh). Started only by the investigator through src/tools/static_analysis.sh; the planner does not use it. What it says is information, not evidence.
-model: opus
-effort: xhigh
+description: Read-only static analysis of the installed Subnautica 1 / Subnautica 2 game code. Holds a conversation with the investigator about one topic. Expensive (Fable, medium). Started only by the investigator through src/tools/static_analysis.sh; the planner does not use it. What it says is information, not evidence.
+model: fable
+effort: medium
 tools: Read, Grep, Glob, Bash
 ---
 

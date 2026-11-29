@@ -1,4 +1,4 @@
-"""Static analysis conversations: the investigator talks with the static-analyst agent (Opus, xhigh, read-only)
+"""Static analysis conversations: the investigator talks with the static-analyst agent (read-only)
 through a headless Claude CLI. Call through static_analysis.sh (it loads local.config). Details: research/process/README.md
 "Static analysis".
 
@@ -14,7 +14,8 @@ through a headless Claude CLI. Call through static_analysis.sh (it loads local.c
 Conversation folder (<Workspace>/static_analysis/<stamp>_<slug>/):
   meta.json, running.json (while a turn runs), inbox/*.md (+ delivered/), updates/NN_<TAG>.md, updates.log,
   turns/turn_NN_in.md + turn_NN.stream.jsonl + turn_NN.stderr.txt, commands.log (every Bash command), work/ (WORKDIR).
-Env: SN2_SA_MODEL (default claude-opus-5-5), SN2_SA_EFFORT (default xhigh; empty = omit), CLAUDE_BIN.
+Model and effort come from the frontmatter of .claude/agents/static-analyst.md (model:, effort:), read at every turn.
+Env: SN2_SA_MODEL, SN2_SA_EFFORT (override the agent file for one run; SN2_SA_EFFORT set but empty = omit), CLAUDE_BIN.
 """
 import argparse
 import ctypes
@@ -155,6 +156,27 @@ class Conv:
 
 
 # ---------- claude CLI ----------
+AGENT_FILE = os.path.join(REPO, ".claude", "agents", "static-analyst.md")
+
+
+def agent_settings():
+    """model and effort from the frontmatter of .claude/agents/static-analyst.md (the single source of truth)."""
+    out = {}
+    with open(AGENT_FILE, encoding="utf-8") as f:
+        lines = f.read().splitlines()
+    if not lines or lines[0].strip() != "---":
+        sys.exit("static_analysis: no frontmatter in %s" % AGENT_FILE)
+    for line in lines[1:]:
+        if line.strip() == "---":
+            break
+        k, sep, v = line.partition(":")
+        if sep and k.strip() in ("model", "effort"):
+            out[k.strip()] = v.strip().strip("'\"")
+    if not out.get("model"):
+        sys.exit("static_analysis: no 'model:' in the frontmatter of %s" % AGENT_FILE)
+    return out
+
+
 def find_claude():
     c = env("CLAUDE_BIN")
     if c and os.path.isfile(c):
@@ -202,12 +224,13 @@ def run_turn(conv, messages):
         f.write(prompt)
 
     claude = find_claude()
-    cmd = [claude, "-p", "--agent", "static-analyst", "--model", env("SN2_SA_MODEL", "claude-opus-5-5"),
+    agent = agent_settings()
+    cmd = [claude, "-p", "--agent", "static-analyst", "--model", env("SN2_SA_MODEL", agent["model"]),
            "--output-format", "stream-json", "--verbose",
            "--settings", conv.p("hook_settings.json"),
            "--allowedTools", "Read", "Grep", "Glob", "Bash",
            "--disallowedTools", "Edit", "Write", "NotebookEdit", "Agent", "Task", "WebFetch", "WebSearch"]
-    effort = os.environ.get("SN2_SA_EFFORT", "xhigh")
+    effort = os.environ.get("SN2_SA_EFFORT", agent.get("effort", ""))
     if effort:
         cmd += ["--effort", effort]
     dirs = [env("SN2_GAME_DIR"), env("SN1_GAME_DIR"), env("SN2_MODKIT_DIR"), env("SN2_WORKSPACE")]

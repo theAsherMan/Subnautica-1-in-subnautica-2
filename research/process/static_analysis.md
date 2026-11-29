@@ -3,17 +3,20 @@
 Pass-1 text: `git show 3449200:research/process/static_analysis.md`.
 
 ## Static analysis (built 2026-11-28; investigator only)
-A conversation between the investigator and the `static-analyst` agent (`.claude/agents/static-analyst.md`: Opus `claude-opus-5-5`, effort xhigh,
+A conversation between the investigator and the `static-analyst` agent (`.claude/agents/static-analyst.md`: Fable `claude-fable-5-2`, effort medium (Opus xhigh until 2026-11-29),
 tools Read/Grep/Glob/Bash only) about the installed SN1/SN2 game code. Information, not evidence: its claims stay UNTESTED until a test confirms them.
 Not a heavy job, never takes the heavy lock. When to use it and how to talk to it: `.claude/agents/investigator.md` "Static analysis".
 - Commands (`src/tools/static_analysis.sh` → `static_analysis.py`): `new --game sn1|sn2|both [--slug S]` (prints `<conv>`), `send <conv> --message-file F`
   (always `run_in_background`; blocks while turns run), `watch <conv> [--from N]` (for Monitor; prints each message, `IDLE` at turn end, `STALLED` after
   20 min without output), `cancel <conv>` (taskkill of that turn's `claude.exe` tree), `end <conv>`, `status <conv>`.
-- How it works: each turn is one headless `claude -p --agent static-analyst --model claude-opus-5-5 --effort xhigh --output-format stream-json --verbose
+- How it works: each turn is one headless `claude -p --agent static-analyst --model <model> --effort <effort> --output-format stream-json --verbose
   --allowedTools Read Grep Glob Bash --disallowedTools Edit Write NotebookEdit Agent Task WebFetch WebSearch --add-dir <GameDir> <SN1Dir> <ModkitDir>
   <Workspace> --settings <conv>/hook_settings.json [--resume <session_id>]`, prompt on stdin, cwd = repo, env `SN2_SA_CONV=<conv>`, `CLAUDECODE` removed.
   The CLI is found via `CLAUDE_BIN` (local.config / env), then PATH, then the newest `~/.vscode/extensions/anthropic.claude-code-*/resources/native-binary/claude.exe`
-  (not on PATH on this machine). Overrides for tests: `SN2_SA_MODEL`, `SN2_SA_EFFORT` (empty = omit the flag).
+  (not on PATH on this machine). `<model>` / `<effort>` are read from the `model:` / `effort:` frontmatter of `.claude/agents/static-analyst.md`
+  at every turn (single source of truth; change the agent file, not the script). **VERIFIED (2026-11-29)**, conversation
+  `20261129_204726_smoketest_agentfile` (1 turn, $0.23): frontmatter `model: fable` (alias accepted by `--model`) ran as `claude-fable-5-2`,
+  `per_turn_effort_active: true`. Overrides for tests: `SN2_SA_MODEL`, `SN2_SA_EFFORT` (set but empty = omit the flag).
 - Messages: the analyst tags each text block `PARTIAL` (mid-run, keeps working), `QUESTION` or `ANSWER` (end the turn). Each text block of the stream
   becomes `<conv>/updates/NN_<TAG>.md` + a line in `updates.log` as it arrives.
 - Mid-run messages: `send` while a turn runs drops the message into `<conv>/inbox/`; the PostToolUse hook (`src/tools/static_analysis_hook.py post`)
