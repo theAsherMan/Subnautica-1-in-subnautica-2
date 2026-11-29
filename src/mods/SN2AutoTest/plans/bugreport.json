@@ -15,7 +15,7 @@
    {"state": {"text": "Test report: the water looks wrong here."}},
    {"shot": "popup_typed"},
    {"cmd": "bugreport_submit", "wait": 2},
-   {"state": {"open": "false", "paused": "false", "phase": "idle"}},
+   {"state": {"open": "false", "paused": "false", "phase": "idle", "cursor": "false"}},
    {"time": "advancing", "over": 2},
    {"shot": "after_submit"}
   ]},
@@ -25,7 +25,7 @@
    {"cmd": "bugreport_type", "args": "This text must be discarded.", "wait": 1},
    {"shot": "popup_cancel"},
    {"cmd": "bugreport_cancel", "wait": 2},
-   {"state": {"open": "false", "paused": "false"}},
+   {"state": {"open": "false", "paused": "false", "cursor": "false"}},
    {"time": "advancing", "over": 2},
    {"shot": "after_cancel"}
   ]}

@@ -30,6 +30,7 @@ Removed 2026-11-23, **VERIFIED (2026-11-23, grep of `RegisterKeyBind` over `src/
 - Anything triggered by a timer goes through `ExecuteInGameThread`. Anything per world is reset in `ClientRestart`.
 - Log one summary line per action with counts/timings; never log per-actor in a sweep (log volume floods the Monitor).
 - `pcall` around every engine call that may not exist in this build; log the error text, it usually names the problem precisely.
+- Loading a widget/BP class from a mod pak (LogicMods): UE4SS `LoadAsset(path)` returns ok but loads nothing (FAILED 2026-11-29). Use `StaticFindObject("/Script/AssetRegistry.Default__AssetRegistryHelpers"):GetAsset({PackageName=FName(pkg), AssetName=FName("X_C")})` as BPModLoaderMod does (UE < 5.1: `{ObjectPath=FName(pkg..".X_C")}`): VERIFIED 2026-11-29 (SN2BugShot WBP_BugReport_C). UFunction calls need ALL params (`SetInputMode_UIOnlyEx` = 4).
 
 ## Status
 UE4SS 3.0.1-953 injected, Lua mods load, game stable: **VERIFIED**. Live-world inspection (classes, properties, values, console commands): **VERIFIED** with SN2WorldProbe (deleted 2026-11-23); current tools are SN2AutoTest/SN2Census verbs (`research/code/autotest_verbs.md`).

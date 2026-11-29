@@ -1236,6 +1236,23 @@ def run_plan(plan_path):
                         say("STEP %d CMD %s %s -> ok=%s %s" % (si, stp["cmd"], stp.get("args", ""), ok_c, d_c))
                         if not ok_c: say("ASSERT FAIL step %d cmd %s failed: %s" % (si, stp["cmd"], d_c))
                         time.sleep(float(stp.get("wait", 1)))
+                    elif "os" in stp or "hold" in stp:
+                        # OS-input steps (--input os --visible only): {"os":"f1"|"ctrl+return"|"esc","wait":s} presses a real key combo;
+                        # {"hold":"w","ms":1500,"min":15,"expect":"move"|"still"} holds the key and compares the pawn position (UE cm) before/after
+                        if ENG:
+                            say("ASSERT FAIL step %d %s needs --input os --visible (engine mode never sends real keys)" % (si, stp.get("os") or stp.get("hold")))
+                        elif "os" in stp:
+                            combo(stp["os"]); say("STEP %d OSKEY %s" % (si, stp["os"])); time.sleep(float(stp.get("wait", 1)))
+                        else:
+                            s0 = get_state(); need_focus(); key_event(stp["hold"], True); time.sleep(float(stp.get("ms", 1500)) / 1000.0); key_event(stp["hold"], False)
+                            time.sleep(0.6); s1 = get_state()
+                            if not s0 or not s1:
+                                say("ASSERT FAIL step %d hold %s: no pawn state" % (si, stp["hold"]))
+                            else:
+                                dd = sum((a_ - b_) ** 2 for a_, b_ in zip(s0["pawn"], s1["pawn"])) ** 0.5
+                                moved = dd >= float(stp.get("min", 15))
+                                good = moved if stp.get("expect", "move") == "move" else not moved
+                                say("ASSERT %s step %d hold %s expect=%s moved %.1f cm (min %s)" % ("PASS" if good else "FAIL", si, stp["hold"], stp.get("expect", "move"), dd, stp.get("min", 15)))
                     elif "state" in stp:
                         ok_s, kv, raw = bstate()
                         for k_, v_ in stp["state"].items():

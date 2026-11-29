@@ -1,0 +1,22 @@
+{
+ "name": "bugreport_os",
+ "mods": ["SN2BugShot"],
+ "worldLevel": null,
+ "start": "new",
+ "waypoints": [
+  {"name": "osinput", "views": "script", "steps": [
+   {"hold": "w", "ms": 1500, "min": 15, "expect": "move"},
+   {"hold": "s", "ms": 1500, "min": 15, "expect": "move"},
+   {"os": "f1", "wait": 3},
+   {"shot": "popup_open"},
+   {"os": "ctrl+return", "wait": 2},
+   {"shot": "after_submit"},
+   {"hold": "w", "ms": 1500, "min": 15, "expect": "move"},
+   {"os": "f1", "wait": 3},
+   {"os": "esc", "wait": 2},
+   {"shot": "after_cancel"},
+   {"hold": "s", "ms": 1500, "min": 15, "expect": "move"}
+  ]}
+ ],
+ "settleSeconds": 15
+}

@@ -26,7 +26,24 @@ local function wbl() return StaticFindObject("/Script/UMG.Default__WidgetBluepri
 local function widgetClass()
     local c = StaticFindObject(WBP_CLASS)
     if isValid(c) then return c end
-    -- the cooked widget blueprint is not loaded until something asks for it; LoadAsset wants the full object path
+    -- same method as BPModLoaderMod: AssetRegistryHelpers:GetAsset(FAssetData) (UE4SS LoadAsset does not load mod-pak assets)
+    local gotName, gotValid = "nil", false
+    pcall(function()
+        local arh = StaticFindObject("/Script/AssetRegistry.Default__AssetRegistryHelpers")
+        local data
+        if UnrealVersion and UnrealVersion.IsBelow and UnrealVersion.IsBelow(5, 1) then
+            data = { ObjectPath = FName(WBP_CLASS) }
+        else
+            data = { PackageName = FName(WBP_ASSET), AssetName = FName("WBP_BugReport_C") }
+        end
+        local obj = arh:GetAsset(data)
+        gotValid = isValid(obj)
+        if gotValid then gotName = obj:GetFullName() end
+        c = gotValid and obj or StaticFindObject(WBP_CLASS)
+    end)
+    log("POPUP GetAsset(" .. WBP_ASSET .. ", WBP_BugReport_C) valid=" .. tostring(gotValid) .. " class=" .. gotName)
+    if isValid(c) then return c end
+    -- fallback: LoadAsset wants the full object path
     for _, p in ipairs({ WBP_ASSET .. ".WBP_BugReport", WBP_CLASS, WBP_ASSET }) do
         local ok, err = pcall(function() LoadAsset(p) end)
         c = StaticFindObject(WBP_CLASS)
@@ -47,6 +64,11 @@ function api.state()
     pcall(function() if isValid(st.widget) then s.result = st.widget.Result end end)
     pcall(function() if isValid(st.widget) then s.text = st.widget.DescBox:GetText():ToString() end end)
     pcall(function() if isValid(st.pc) then s.cursor = st.pc.bShowMouseCursor end end)
+    -- input-state observables (a stuck UI-only input mode shows here even when engine-mode injection still works)
+    local pc = isValid(st.pc) and st.pc or getPC()
+    pcall(function() s.moveIgnored = pc:IsMoveInputIgnored() end)
+    pcall(function() s.lookIgnored = pc:IsLookInputIgnored() end)
+    pcall(function() s.vpIgnore = pc.Player.ViewportClient:IgnoreInput() end)
     return s
 end
 
@@ -54,11 +76,15 @@ local function close(state)
     if st.phase ~= "open" then return false end
     st.phase = "closing"
     local text = ""
-    pcall(function() text = st.widget.DescBox:GetText():ToString() end)
-    pcall(function() st.widget:RemoveFromParent() end)
-    pcall(function() gs():SetGamePaused(st.world, false) end)
-    pcall(function() wbl():SetInputMode_GameOnly(st.pc) end)
-    pcall(function() st.pc.bShowMouseCursor = false end)
+    local function step(name, fn)
+        local okS, errS = pcall(fn)
+        if not okS then log("POPUP close step " .. name .. " failed: " .. tostring(errS)) end
+    end
+    step("readText", function() text = st.widget.DescBox:GetText():ToString() end)
+    step("removeFromParent", function() st.widget:RemoveFromParent() end)
+    step("unpause", function() gs():SetGamePaused(st.world, false) end)
+    step("inputGameOnly", function() wbl():SetInputMode_GameOnly(st.pc, false) end)
+    step("cursorOff", function() st.pc.bShowMouseCursor = false end)
     local R = st.R
     local ok, err = core.finalize(R, state == "submitted" and text or "", state)
     log(string.format("POPUP closed state=%s textLen=%d finalize=%s %s", state, #text, tostring(ok), tostring(err)))
@@ -102,7 +128,7 @@ local function showPopup()
             w:AddToViewport(ZORDER)
             gs():SetGamePaused(st.world, true)
             pc.bShowMouseCursor = true
-            wbl():SetInputMode_UIOnlyEx(pc, w.DescBox, 0)
+            wbl():SetInputMode_UIOnlyEx(pc, w.DescBox, 0, false)
         end)
         if not ok then
             log("POPUP create failed: " .. tostring(err))

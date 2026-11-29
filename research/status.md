@@ -23,9 +23,8 @@ Pass-1 text (full rows, items and tails): `git show 3449200:research/status.md`;
 
 ## Next steps (open items only; one line per OPEN heading)
 1. PAUSED by user order 2026-11-28; the real import is UNTESTED; resume when the user says so — `research/terrain/import.md` "Import an area: `sn1_import_area.sh`"
-2. NOT fixed; Fix 1 (`--vt-prio 3`) is the next test; blocks the F1 popup test — `research/crashes/gc_watchdog.md` "Summary"
+2. NOT fixed; Fix 1 (`--vt-prio 3`) is the next test — `research/crashes/gc_watchdog.md` "Summary"
 3. Deep (default) start crash in L_Main, UNEXPLAINED; use the Shallows start for diagnostics — `research/crashes/deep_start_crash.md` "Deep-start crash in L_Main"
-4. F1 popup has not opened in game (FAILED 2026-11-24, widget class not found), PAUSED until the GC crash is fixed — `research/process/bug_reports.md` "State of play (2026-11-24)"
 5. Multi-launch create-then-load test not implemented; loaded save spawns at 50000,0,-200 — `research/process/autotest_saves.md` "Open points"
 6. Focus/mouse-grab probe (MOUSEPROBE) not run, load-time variability, no-occluder default needs a routine run (UNTESTED) — `research/process/autotest_input.md` "Open points"
 7. Ignored first title click (cause UNKNOWN), FPS drop after the first teleport (cause UNTESTED), Steam start path (UNTESTED) — `research/process/autotest_startup.md` "Open points"
