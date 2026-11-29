@@ -1593,12 +1593,6 @@ function verbs.buildprobe(args)
     if not ok then log("BPROBE ERROR " .. tostring(a)) end
     return ok and a ~= false, shortErr(ok and (b or a) or a)
 end
--- TEST TRIGGER ONLY: runs the SN2Tadpole spawn logic (same code as its F4 key); result lines are logged by SN2Tadpole as [SN2Tadpole] ...
-function verbs.tadpole()
-    local chunk, err = loadfile(MOD_DIR .. "\\..\\SN2Tadpole\\Scripts\\tadpole_spawn.lua")
-    if not chunk then return false, shortErr(err) end
-    local okc, spawn = pcall(chunk)
-    if not okc or type(spawn) ~= "function" then return false, shortErr(spawn) end
 -- TEMPORARY (2026-11-28, sun/exposure diagnostic): verbs tod / sunread / ppx run data/sundiag.lua (lines SUNDIAG / SUNREAD). Delete with the data file when the investigation ends.
 for _, n in ipairs({ "tod", "sunread", "ppx", "sunrot" }) do
     verbs[n] = function(args)
@@ -1638,6 +1632,12 @@ for _, n in ipairs({ "bp_read", "bp_set", "bp_pp", "bp_fix" }) do
         return ok and a ~= false, shortErr(ok and (b or a) or a)
     end
 end
+-- TEST TRIGGER ONLY: runs the SN2Tadpole spawn logic (same code as its F4 key); result lines are logged by SN2Tadpole as [SN2Tadpole] ...
+function verbs.tadpole()
+    local chunk, err = loadfile(MOD_DIR .. "\\..\\SN2Tadpole\\Scripts\\tadpole_spawn.lua")
+    if not chunk then return false, shortErr(err) end
+    local okc, spawn = pcall(chunk)
+    if not okc or type(spawn) ~= "function" then return false, shortErr(spawn) end
     local ok, a, b = pcall(spawn)
     return ok and a and true or false, tostring(b or a)
 end
@@ -1685,13 +1685,13 @@ function verbs.bugreport_cancel()
     local ok = api.cancel()
     return ok and true or false, ok and "cancelled" or "popup not open"
 end
--- detail: "open=<bool> phase=<p> paused=<bool> time=<game s> result=<n> cursor=<bool> text=<box text>"
+-- detail: "open=<bool> phase=<p> paused=<bool> time=<game s> result=<n> cursor=<bool> moveIgnored= lookIgnored= vpIgnore=<bool|nil> text=<box text>"
 function verbs.bugreport_state()
     local api, err = popupApi()
     if not api then return false, err end
     local s = api.state()
-    return true, string.format("open=%s phase=%s paused=%s time=%s result=%s cursor=%s text=%s", tostring(s.open), tostring(s.phase),
-        tostring(s.paused), s.time and string.format("%.3f", s.time) or "?", tostring(s.result), tostring(s.cursor), tostring(s.text or ""))
+    return true, string.format("open=%s phase=%s paused=%s time=%s result=%s cursor=%s moveIgnored=%s lookIgnored=%s vpIgnore=%s text=%s", tostring(s.open), tostring(s.phase),
+        tostring(s.paused), s.time and string.format("%.3f", s.time) or "?", tostring(s.result), tostring(s.cursor), tostring(s.moveIgnored), tostring(s.lookIgnored), tostring(s.vpIgnore), tostring(s.text or ""))
 end
 function verbs.quit()
     local pc = getPC()
