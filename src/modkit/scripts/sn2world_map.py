@@ -648,3 +648,16 @@ log(f"reload check {'PASSED' if okre and okro and okrr else 'FAILED'} (pod {okre
 okre = okre and okro and okrr
 if not okre:
     die("reload check FAILED: the saved map does not hold the pod attachments / ocean water volume (see [reload] lines); do NOT cook/install")
+
+# ---------- 8. bake the real ocean tick flags (caustics fix, research/features/caustics.md) ----------
+# The copy gives the ocean the editor-instance tick values (bCanEverTick false, PrePhysics) and the cooker would store that delta, so the game never ticks the
+# ocean and RT_Caustics is never redrawn. The bake script flips the BP_Ocean_C CDO in memory, rebuilds the ocean with explicit true/DuringPhysics, saves the
+# level only, restores the CDO, reloads and dies if the reloaded ocean T3D still has a PrimaryActorTick line (i.e. differs from the CDO).
+import os as _os
+_os.environ["SN2_TICK_BAKE_MAP"] = NEW_MAP
+_os.environ["SN2_TICK_BAKE_APPLY"] = "1"
+try:
+    _bake = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "sn2world_ocean_tick_bake.py")
+except NameError:
+    die("__file__ undefined; run sn2world_ocean_tick_bake.py as its own step (SN2_TICK_BAKE_MAP/SN2_TICK_BAKE_APPLY=1)")
+exec(open(_bake).read())
