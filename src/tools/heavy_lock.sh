@@ -105,6 +105,12 @@ describe() { echo "holder=${L[owner]} what=${L[what]} since=$(date -d "@${L[sinc
 # one attempt; exit status 0 = held by me; sets MSG. $3 = 1 when I am a --wait caller (queued).
 try_acquire() {
   local what="$1" note="$2" queued="${3:-0}" qh
+  # orphan guard: a harness that outlived its Claude session still carries that session's CLAUDE_PID. Granting it the lock would make
+  # the lock look stale at once (owner_pid dead) while its game runs unowned (seen 2026-11-29: orphaned autotest_retry bakediag5).
+  if [ -n "$ME_PID" ] && ! pid_alive "$ME_PID"; then
+    log REFUSE_ORPHAN "what=$what owner_pid=$ME_PID${note:+ note=$note}"
+    MSG="REFUSED: caller's session is gone (owner_pid $ME_PID) - orphaned job, not starting heavy work"; return 3
+  fi
   guard_on
   [ "$queued" = 1 ] && q_join
   if read_info; then
@@ -154,7 +160,9 @@ case "$cmd" in
     T0=$(now)
     [ "$Q" = 1 ] && trap 'q_leave' EXIT
     while :; do
-      if try_acquire "$WHAT" "$NOTE" "$Q"; then echo "heavy_lock: $MSG"; exit 0; fi
+      local RC=0; try_acquire "$WHAT" "$NOTE" "$Q" || RC=$?
+      [ "$RC" = 0 ] && { echo "heavy_lock: $MSG"; exit 0; }
+      [ "$RC" = 3 ] && { echo "heavy_lock: $MSG"; exit 3; }
       [ "$MSG" != "$LASTMSG" ] && { echo "heavy_lock: $MSG"; LASTMSG="$MSG"; }
       [ $(( $(now) - T0 )) -ge "$WAIT" ] && { echo "heavy_lock: NOT ACQUIRED after $(( $(now) - T0 )) s"; exit 1; }
       sleep "$POLL"

@@ -57,8 +57,9 @@ as B release
 
 echo "== dead owner pid is freed immediately (acceptance 2)"
 reset
-"$FAKE" -n 1 localhost >/dev/null 2>&1 & DP=$!; WP=$(cat /proc/$DP/winpid); wait $DP
-SN2_LOCK_OWNER_PID=$WP as A acquire game
+/c/Windows/System32/PING.EXE -t localhost >/dev/null 2>&1 & DP=$!; WP=$(cat /proc/$DP/winpid)   # plain ping = live non-heavy "session"
+SN2_LOCK_OWNER_PID=$WP as A acquire game;    expect "11a A acquires while its session is alive" 0
+kill "$DP" 2>/dev/null; wait "$DP" 2>/dev/null
 SN2_LOCK_OWNER_PID="" as B acquire game;     expect "11 owner pid dead -> B takes over at once" 0
 grep -q 'holder session gone' "$SN2_LOCK_DIR/history.log" && ok "11b reason logged" || bad "11b reason missing"
 reset
@@ -111,6 +112,13 @@ as B release
 reset; as A acquire game; as A release
 mkdir -p "$SN2_LOCK_DIR/queue"; echo ghost > "$SN2_LOCK_DIR/queue/1.ghost"; touch -d '2 minutes ago' "$SN2_LOCK_DIR/queue/1.ghost"
 as C acquire game;                           expect "18 queue entry of a dead waiter (no poll > QTTL) is pruned, C acquires" 0
+
+echo "== orphan guard: a caller whose own session is dead is refused (2026-11-29)"
+reset
+"$FAKE" -n 1 localhost >/dev/null 2>&1 & DP=$!; WP=$(cat /proc/$DP/winpid); wait $DP
+SN2_LOCK_OWNER_PID=$WP as O acquire game --wait 5;  expect "19 orphan caller refused at once (rc 3), even with --wait" 3
+[ ! -f "$SN2_LOCK_DIR/heavy.info" ] && ok "19b orphan left no holder entry" || bad "19b orphan wrote heavy.info"
+grep -q 'REFUSE_ORPHAN' "$SN2_LOCK_DIR/history.log" && ok "19c REFUSE_ORPHAN logged" || bad "19c REFUSE_ORPHAN missing"
 
 echo; echo "RESULT: $PASS passed, $FAILN failed"
 [ "$FAILN" = 0 ]
