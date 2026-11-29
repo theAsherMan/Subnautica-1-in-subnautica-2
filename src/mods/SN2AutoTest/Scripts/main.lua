@@ -1599,6 +1599,45 @@ function verbs.tadpole()
     if not chunk then return false, shortErr(err) end
     local okc, spawn = pcall(chunk)
     if not okc or type(spawn) ~= "function" then return false, shortErr(spawn) end
+-- TEMPORARY (2026-11-28, sun/exposure diagnostic): verbs tod / sunread / ppx run data/sundiag.lua (lines SUNDIAG / SUNREAD). Delete with the data file when the investigation ends.
+for _, n in ipairs({ "tod", "sunread", "ppx", "sunrot" }) do
+    verbs[n] = function(args)
+        local chunk, err = loadfile(MOD_DIR .. "\\data\\sundiag.lua")
+        if not chunk then return false, shortErr(err) end
+        local env = setmetatable({ log = log, getPC = getPC, getPawn = getPawn, findAll = findAll, nameOf = nameOf, isValid = isValid, str = str, try = try,
+            toList = toList, fmtV = fmtV, after = after, verbs = verbs, MOD_DIR = MOD_DIR, MODE = n, ARGS = args or "" }, { __index = _G })
+        debug.setupvalue(chunk, 1, env)
+        local ok, a, b = pcall(chunk)
+        if not ok then log("SUNDIAG ERROR " .. n .. " " .. tostring(a)) end
+        return ok and a ~= false, shortErr(ok and (b or a) or a)
+    end
+end
+-- TEMPORARY (2026-11-28, WaterLightSettings test): verbs wls_read / wls_set / fogab run data/wls.lua (lines WLS ...). Delete with the data file when the investigation ends.
+for _, n in ipairs({ "wls_read", "wls_set", "fogab", "fogread", "weather", "fogset", "leak", "ppread", "ppv" }) do
+    verbs[n] = function(args)
+        local chunk, err = loadfile(MOD_DIR .. "\\data\\wls.lua")
+        if not chunk then return false, shortErr(err) end
+        local env = setmetatable({ log = log, getPC = getPC, getPawn = getPawn, findAll = findAll, nameOf = nameOf, isValid = isValid, str = str, try = try,
+            toList = toList, fmtV = fmtV, after = after, verbs = verbs, MOD_DIR = MOD_DIR, MODE = n, ARGS = args or "" }, { __index = _G })
+        debug.setupvalue(chunk, 1, env)
+        local ok, a, b = pcall(chunk)
+        if not ok then log("WLS ERROR " .. n .. " " .. tostring(a)) end
+        return ok and a ~= false, shortErr(ok and (b or a) or a)
+    end
+end
+-- TEMPORARY (2026-11-29, biome ambience investigation): verbs bp_read / bp_set / bp_pp run data/biomeprobe.lua (lines BPROBE ...). Delete with the data file when the investigation ends.
+for _, n in ipairs({ "bp_read", "bp_set", "bp_pp", "bp_fix" }) do
+    verbs[n] = function(args)
+        local chunk, err = loadfile(MOD_DIR .. "\\data\\biomeprobe.lua")
+        if not chunk then return false, shortErr(err) end
+        local env = setmetatable({ log = log, getPC = getPC, getPawn = getPawn, findAll = findAll, nameOf = nameOf, isValid = isValid, str = str, try = try,
+            toList = toList, fmtV = fmtV, after = after, verbs = verbs, MOD_DIR = MOD_DIR, MODE = n, ARGS = args or "" }, { __index = _G })
+        debug.setupvalue(chunk, 1, env)
+        local ok, a, b = pcall(chunk)
+        if not ok then log("BPROBE ERROR " .. n .. " " .. tostring(a)) end
+        return ok and a ~= false, shortErr(ok and (b or a) or a)
+    end
+end
     local ok, a, b = pcall(spawn)
     return ok and a and true or false, tostring(b or a)
 end

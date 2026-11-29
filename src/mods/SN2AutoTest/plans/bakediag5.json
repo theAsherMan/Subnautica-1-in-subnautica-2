@@ -1,0 +1,183 @@
+{
+ "name": "bakediag5",
+ "worldLevel": null,
+ "start": "new",
+ "settleSeconds": 15,
+ "_note": "Investigation 2026-11-29 hypothesis: pre-bake PPV_0 had AutoExposureBias 2.4 (log 20261129_005244), the bake set bias 0 + min=max=0, and the pawn ppx component never wins over the PPV (priority not re-sorted), so calib3 effectively ran bias 2.4. Test: runtime ppv bias=2.4 on the cooked map.",
+ "waypoints": [
+  {
+   "name": "e0_cooked_nt",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 67.84",
+    "weather Clear auto",
+    "ppread e0_cooked_nt",
+    "fogread e0_cooked_nt",
+    "wls_read e0_cooked_nt"
+   ],
+   "sunlog": true,
+   "preWait": 10,
+   "_sun": {
+    "dayScalar": 0.592353,
+    "sn1_hour": 13.478,
+    "sn1_elev": 67.84,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "e1_bias24_nt",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 67.84",
+    "weather read",
+    "ppv bias=2.4",
+    "ppread e1_bias24_nt",
+    "fogread e1_bias24_nt",
+    "wls_read e1_bias24_nt"
+   ],
+   "sunlog": true,
+   "preWait": 8,
+   "_sun": {
+    "dayScalar": 0.592353,
+    "sn1_hour": 13.478,
+    "sn1_elev": 67.84,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "e2_bias24_auto_nt",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 67.84",
+    "weather read",
+    "ppv bias=2.4 min=-10 max=20",
+    "ppread e2_bias24_auto_nt",
+    "fogread e2_bias24_auto_nt",
+    "wls_read e2_bias24_auto_nt"
+   ],
+   "sunlog": true,
+   "preWait": 8,
+   "_sun": {
+    "dayScalar": 0.592353,
+    "sn1_hour": 13.478,
+    "sn1_elev": 67.84,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "e3_bias24_fixed_rav",
+   "at": [
+    4190,
+    10850,
+    -4971
+   ],
+   "views": "fixed",
+   "yaw": -97.76,
+   "pitch": 1.99,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 83.30",
+    "weather read",
+    "ppv bias=2.4 min=0 max=0",
+    "ppread e3_bias24_fixed_rav",
+    "fogread e3_bias24_fixed_rav",
+    "wls_read e3_bias24_fixed_rav"
+   ],
+   "sunlog": true,
+   "preWait": 8,
+   "_sun": {
+    "dayScalar": 0.47206974,
+    "sn1_hour": 11.553,
+    "sn1_elev": 83.3,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "e4_bias24_fixed_sh",
+   "at": [
+    -11511,
+    -2871,
+    -213
+   ],
+   "views": "fixed",
+   "yaw": 147.49,
+   "pitch": -31.65,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 85.06",
+    "weather read",
+    "ppv bias=2.4 min=0 max=0",
+    "ppread e4_bias24_fixed_sh",
+    "fogread e4_bias24_fixed_sh",
+    "wls_read e4_bias24_fixed_sh"
+   ],
+   "sunlog": true,
+   "preWait": 8,
+   "_sun": {
+    "dayScalar": 0.47206974,
+    "sn1_hour": 11.553,
+    "sn1_elev": 83.3,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  }
+ ]
+}

@@ -1,0 +1,250 @@
+{
+ "name": "biomeprobe2",
+ "worldLevel": null,
+ "start": "new",
+ "settleSeconds": 15,
+ "_note": "Biome ambience 2026-11-29 run 2: in-memory fix of the box size convention (actor scale = half/50, BoxExtent 100) then boxes-only extreme extinction and region PP test at natures_table (verbs bp_fix/bp_set/bp_pp/bp_read, data/biomeprobe.lua).",
+ "waypoints": [
+  {
+   "name": "warmup_nt",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "pre": [
+    "tod 12:00",
+    "sunrot 67.84",
+    "ppx ev=0",
+    "fogset VolumetricFogExtinctionScale=0",
+    "weather Clear auto",
+    "bp_read warmup_nt"
+   ],
+   "sunlog": true,
+   "preWait": 18,
+   "_sun": {
+    "dayScalar": 0.592353,
+    "sn1_hour": 13.478,
+    "sn1_elev": 67.84,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "base_nt",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "pre": [
+    "tod 12:00",
+    "sunrot 67.84",
+    "ppx ev=0",
+    "bp_read base_nt"
+   ],
+   "sunlog": true,
+   "preWait": 8,
+   "_sun": {
+    "dayScalar": 0.592353,
+    "sn1_hour": 13.478,
+    "sn1_elev": 67.84,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "boxonly_dark_nt",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "pre": [
+    "tod 12:00",
+    "sunrot 67.84",
+    "ppx ev=0",
+    "bp_fix boxonly",
+    "bp_set 0.02,0.5,0.9 0.02,0.5,0.9 boxes",
+    "bp_read boxonly_dark_nt"
+   ],
+   "sunlog": true,
+   "preWait": 10,
+   "_sun": {
+    "dayScalar": 0.592353,
+    "sn1_hour": 13.478,
+    "sn1_elev": 67.84,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "full_dark_nt",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "pre": [
+    "tod 12:00",
+    "sunrot 67.84",
+    "ppx ev=0",
+    "bp_fix full",
+    "bp_read full_dark_nt"
+   ],
+   "sunlog": true,
+   "preWait": 10,
+   "_sun": {
+    "dayScalar": 0.592353,
+    "sn1_hour": 13.478,
+    "sn1_elev": 67.84,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "full_dark_nt2",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "pre": [
+    "tod 12:00",
+    "sunrot 67.84",
+    "ppx ev=0",
+    "bp_read full_dark_nt2"
+   ],
+   "sunlog": true,
+   "preWait": 10,
+   "_sun": {
+    "dayScalar": 0.592353,
+    "sn1_hour": 13.478,
+    "sn1_elev": 67.84,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "full_pp_gray_nt",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "pre": [
+    "tod 12:00",
+    "sunrot 67.84",
+    "ppx ev=0",
+    "bp_set orig both",
+    "bp_pp 1 0",
+    "bp_read full_pp_gray_nt"
+   ],
+   "sunlog": true,
+   "preWait": 10,
+   "_sun": {
+    "dayScalar": 0.592353,
+    "sn1_hour": 13.478,
+    "sn1_elev": 67.84,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "full_base_nt",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "pre": [
+    "tod 12:00",
+    "sunrot 67.84",
+    "ppx ev=0",
+    "bp_pp orig",
+    "bp_read full_base_nt"
+   ],
+   "sunlog": true,
+   "preWait": 10,
+   "_sun": {
+    "dayScalar": 0.592353,
+    "sn1_hour": 13.478,
+    "sn1_elev": 67.84,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "full_dark_rav",
+   "at": [
+    4190,
+    10850,
+    -4971
+   ],
+   "views": "fixed",
+   "yaw": -97.76,
+   "pitch": 1.99,
+   "fov": 91.49,
+   "o2": true,
+   "pre": [
+    "tod 12:00",
+    "sunrot 83.30",
+    "ppx ev=0",
+    "bp_set 0.02,0.5,0.9 0.02,0.5,0.9 boxes",
+    "bp_read full_dark_rav"
+   ],
+   "sunlog": true,
+   "preWait": 10,
+   "_sun": {
+    "dayScalar": 0.47206974,
+    "sn1_hour": 11.553,
+    "sn1_elev": 83.3,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  }
+ ]
+}

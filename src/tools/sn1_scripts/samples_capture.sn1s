@@ -1,0 +1,48 @@
+# SN1 reference captures for 3 SN2 views the user took with the F1 bug report on 2026-11-29 (UNTESTED). Writes view_<name>.png/.json
+# (HUD-less shot + camera pose + biome + water settings) into the run folder's shots/; then:
+#   python -I src/tools/sn1_live.py import-captures <run folder> kelp_forest_view=view_kelp plateaus_view=view_plateaus mushroom_cave_view=view_mushroom
+# UE (cm) -> Unity (m): x = UE.Y/100, y = UE.Z/100, z = UE.X/100; yaw = UE yaw (wrapped to 0..360), pitch + = up.
+# teleport sets the PLAYER position; y = camera y - 0.023 (camera-minus-player y offset in samples/safeShallows/shallow_ravine/SN1/info.json).
+# daytime 0.472 = the time of the existing safeShallows SN1 samples (dayScalar 0.472, 11.55 h); verb added 2026-11-29.
+wait menu 300
+cmd newgame creative
+wait ingame 600
+sleep 3
+cmd daytime 0.472
+
+# view 1: "kelp forrest" bugshot 20261129_190326_001, UE cam (4103.17, -26871.74, -4507.24), yaw 87.81, pitch -21.66, SN2 depth 45.3 m
+cmd teleport -268.72 -45.10 41.03
+sleep 3
+wait ingame 120
+nearpoll 90 30 20
+sleep 8
+cmd look 87.81 -21.66
+sleep 2
+cmd daytime 0.472
+cmd capture view_kelp
+cmd pos
+
+# view 2: "platues" bugshot 20261129_190821_002, UE cam (-2896.65, -49098.86, -8006.65), yaw -134.49 = 225.51, pitch -15.53, depth 80.3 m
+cmd teleport -490.99 -80.09 -28.97
+sleep 3
+wait ingame 120
+nearpoll 90 30 20
+sleep 8
+cmd look 225.51 -15.53
+sleep 2
+cmd daytime 0.472
+cmd capture view_plateaus
+cmd pos
+
+# view 3: "mushroom cave" bugshot 20261129_190944_003, UE cam (-18571.48, -35607.81, -21172.41), yaw -17.08 = 342.92, pitch -20.78, depth 212 m
+cmd teleport -356.08 -211.75 -185.71
+sleep 3
+wait ingame 120
+nearpoll 90 30 20
+sleep 8
+cmd look 342.92 -20.78
+sleep 2
+cmd daytime 0.472
+cmd capture view_mushroom
+cmd pos
+cmd quit

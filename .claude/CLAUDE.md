@@ -15,3 +15,5 @@ Ask the user only when there is a meaningful decision to make:
 - large financial cost.
 
 Everything else (test runs, cooks, installs, follow-up fixes, calibration loops) just gets done, then reported.
+This includes SN1 reference shots for `samples/`: capture them yourself with an automated SN1 run (`src/tools/sn1_run.sh` + a capture
+script, heavy lock); do not ask the user to launch SN1 or capture them (user, 2026-11-29).

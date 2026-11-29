@@ -98,14 +98,28 @@ Probe (ENVPROBE at this view): ...
 
 ## Adding a sample (needs Subnautica 1)
 
-The SN1 side is taken only from a Subnautica 1 session the user starts themselves:
-- The user gets SN1 in game at the view and says "capture <shot>".
+The agent captures the SN1 side itself (user, 2026-11-29: the user need not capture them). Default: the scripted run in the next section.
+Alternative, when the user already has SN1 open at the view and says "capture <shot>":
 - You run `python src/tools/sn1_live.py capture <shot> [--biome <b>]`.
 - This writes `<biome>/<shot>/SN1/{shot.png, info.json}` and `SN2/plan.json`.
 - It refuses if that shot already has an SN1 picture, so an existing reference can never be overwritten.
 
 The SN1 water settings of every biome can be dumped with `python src/tools/sn1_live.py waterbiomes <name>`, written to
 `<Workspace>/sn1_shots/<name>.json`. The `SN2/shot.png` side is filled in by the next "use the samples" run.
+
+## New SN1 references by script (2026-11-29, UNTESTED)
+
+The default way to add SN1 references (user, 2026-11-29). Needs the heavy lock, no user input; `sn1_run.sh` launches SN1 on the hidden desktop:
+1. Pick the SN2 views (F1 bug reports in `<bugshots>/<id>/report.json`). `python -I src/tools/sn1_live.py bugshot-coords <folder>...` prints the
+   SN1 `teleport` / `look` numbers (UE.X = 100 z, UE.Y = 100 x, UE.Z = 100 y; yaw as is; player y = camera y - 0.023).
+2. Write a `.sn1s` script from those numbers (model: `src/tools/sn1_scripts/samples_capture.sn1s`: `newgame creative`, `daytime`, then per view
+   `teleport`, `nearpoll`, `look`, `cmd capture <tag>`, `quit`).
+3. `bash src/tools/sn1_run.sh --timeout 420 --script src/tools/sn1_scripts/samples_capture.sn1s` (3 views; timeout = 3 x about 105 s + launch 90 s + margin).
+4. `python -I src/tools/sn1_live.py import-captures <sn1 run folder> kelp_forest_view=view_kelp plateaus_view=view_plateaus mushroom_cave_view=view_mushroom --sn2-ref kelp_forest_view=<bugshot>/engine_shot.png ...`
+   writes the same files as `capture` (biome folder = SN1 biome at the camera) and, with `--sn2-ref`, the user's SN2 photo as `SN2/user_reference.png`
+   (fixed reference of what the user saw; the normal `SN2/shot.png` is still made by "use the samples"). Existing SN1 shots are never overwritten.
+5. Time of day: the Inspector verb `daytime <scalar>` sets it (the script uses 0.472, as the safeShallows samples). SN1 FOV is its own (fovV 60); the SN2 bug
+   reports carry no FOV, so the plan uses the SN1 FOV.
 
 ## info.json fields
 

@@ -1,0 +1,521 @@
+{
+ "name": "calib2",
+ "worldLevel": null,
+ "start": "new",
+ "waypoints": [
+  {
+   "name": "warmup",
+   "at": [
+    4190,
+    10850,
+    -4971
+   ],
+   "views": "fixed",
+   "yaw": -97.76,
+   "pitch": 1.99,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 83.30",
+    "ppx ev=-1",
+    "fogset VolumetricFogExtinctionScale=0",
+    "weather Clear auto",
+    "wls_read warmup"
+   ],
+   "sunlog": true,
+   "preWait": 18,
+   "_sun": {
+    "dayScalar": 0.47206974,
+    "sn1_hour": 11.553,
+    "sn1_elev": 83.3,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "A_rav_ev0",
+   "at": [
+    4190,
+    10850,
+    -4971
+   ],
+   "views": "fixed",
+   "yaw": -97.76,
+   "pitch": 1.99,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 83.30",
+    "ppx ev=0",
+    "wls_set 0.75,0.9165,0.9708 0.65,0.885,0.9594",
+    "weather read",
+    "wls_read A_rav_ev0",
+    "fogread A_rav_ev0"
+   ],
+   "sunlog": true,
+   "preWait": 8,
+   "_sun": {
+    "dayScalar": 0.47206974,
+    "sn1_hour": 11.553,
+    "sn1_elev": 83.3,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "A_rav_evm0p5",
+   "at": [
+    4190,
+    10850,
+    -4971
+   ],
+   "views": "fixed",
+   "yaw": -97.76,
+   "pitch": 1.99,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 83.30",
+    "ppx ev=-0.5",
+    "wls_set 0.75,0.9165,0.9708 0.65,0.885,0.9594",
+    "weather read",
+    "wls_read A_rav_evm0p5",
+    "fogread A_rav_evm0p5"
+   ],
+   "sunlog": true,
+   "preWait": 8,
+   "_sun": {
+    "dayScalar": 0.47206974,
+    "sn1_hour": 11.553,
+    "sn1_elev": 83.3,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "A_rav_evm1",
+   "at": [
+    4190,
+    10850,
+    -4971
+   ],
+   "views": "fixed",
+   "yaw": -97.76,
+   "pitch": 1.99,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 83.30",
+    "ppx ev=-1",
+    "wls_set 0.75,0.9165,0.9708 0.65,0.885,0.9594",
+    "weather read",
+    "wls_read A_rav_evm1",
+    "fogread A_rav_evm1"
+   ],
+   "sunlog": true,
+   "preWait": 8,
+   "_sun": {
+    "dayScalar": 0.47206974,
+    "sn1_hour": 11.553,
+    "sn1_elev": 83.3,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "A_nt_ev0",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 67.84",
+    "ppx ev=0",
+    "wls_set 0.75,0.9165,0.9708 0.65,0.885,0.9594",
+    "weather read",
+    "wls_read A_nt_ev0",
+    "fogread A_nt_ev0"
+   ],
+   "sunlog": true,
+   "preWait": 8,
+   "_sun": {
+    "dayScalar": 0.592353,
+    "sn1_hour": 13.478,
+    "sn1_elev": 67.84,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "A_nt_evm0p5",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 67.84",
+    "ppx ev=-0.5",
+    "wls_set 0.75,0.9165,0.9708 0.65,0.885,0.9594",
+    "weather read",
+    "wls_read A_nt_evm0p5",
+    "fogread A_nt_evm0p5"
+   ],
+   "sunlog": true,
+   "preWait": 8,
+   "_sun": {
+    "dayScalar": 0.592353,
+    "sn1_hour": 13.478,
+    "sn1_elev": 67.84,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "A_sh_ev0",
+   "at": [
+    -11511,
+    -2871,
+    -213
+   ],
+   "views": "fixed",
+   "yaw": 147.49,
+   "pitch": -31.65,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 85.06",
+    "ppx ev=0",
+    "wls_set 0.75,0.9165,0.9708 0.65,0.885,0.9594",
+    "weather read",
+    "wls_read A_sh_ev0",
+    "fogread A_sh_ev0"
+   ],
+   "sunlog": true,
+   "preWait": 8,
+   "_sun": {
+    "sn1_elev": 85.06,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "A_sh_evm0p5",
+   "at": [
+    -11511,
+    -2871,
+    -213
+   ],
+   "views": "fixed",
+   "yaw": 147.49,
+   "pitch": -31.65,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 85.06",
+    "ppx ev=-0.5",
+    "wls_set 0.75,0.9165,0.9708 0.65,0.885,0.9594",
+    "weather read",
+    "wls_read A_sh_evm0p5",
+    "fogread A_sh_evm0p5"
+   ],
+   "sunlog": true,
+   "preWait": 8,
+   "_sun": {
+    "sn1_elev": 85.06,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "B_rav_ev0",
+   "at": [
+    4190,
+    10850,
+    -4971
+   ],
+   "views": "fixed",
+   "yaw": -97.76,
+   "pitch": 1.99,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 83.30",
+    "ppx ev=0",
+    "wls_set 0.75,0.90,0.97 0.65,0.87,0.96",
+    "weather read",
+    "wls_read B_rav_ev0",
+    "fogread B_rav_ev0"
+   ],
+   "sunlog": true,
+   "preWait": 8,
+   "_sun": {
+    "dayScalar": 0.47206974,
+    "sn1_hour": 11.553,
+    "sn1_elev": 83.3,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "B_rav_evm0p5",
+   "at": [
+    4190,
+    10850,
+    -4971
+   ],
+   "views": "fixed",
+   "yaw": -97.76,
+   "pitch": 1.99,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 83.30",
+    "ppx ev=-0.5",
+    "wls_set 0.75,0.90,0.97 0.65,0.87,0.96",
+    "weather read",
+    "wls_read B_rav_evm0p5",
+    "fogread B_rav_evm0p5"
+   ],
+   "sunlog": true,
+   "preWait": 8,
+   "_sun": {
+    "dayScalar": 0.47206974,
+    "sn1_hour": 11.553,
+    "sn1_elev": 83.3,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "B_nt_ev0",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 67.84",
+    "ppx ev=0",
+    "wls_set 0.75,0.90,0.97 0.65,0.87,0.96",
+    "weather read",
+    "wls_read B_nt_ev0",
+    "fogread B_nt_ev0"
+   ],
+   "sunlog": true,
+   "preWait": 8,
+   "_sun": {
+    "dayScalar": 0.592353,
+    "sn1_hour": 13.478,
+    "sn1_elev": 67.84,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "B_nt_evm0p5",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 67.84",
+    "ppx ev=-0.5",
+    "wls_set 0.75,0.90,0.97 0.65,0.87,0.96",
+    "weather read",
+    "wls_read B_nt_evm0p5",
+    "fogread B_nt_evm0p5"
+   ],
+   "sunlog": true,
+   "preWait": 8,
+   "_sun": {
+    "dayScalar": 0.592353,
+    "sn1_hour": 13.478,
+    "sn1_elev": 67.84,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "B_sh_ev0",
+   "at": [
+    -11511,
+    -2871,
+    -213
+   ],
+   "views": "fixed",
+   "yaw": 147.49,
+   "pitch": -31.65,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 85.06",
+    "ppx ev=0",
+    "wls_set 0.75,0.90,0.97 0.65,0.87,0.96",
+    "weather read",
+    "wls_read B_sh_ev0",
+    "fogread B_sh_ev0"
+   ],
+   "sunlog": true,
+   "preWait": 8,
+   "_sun": {
+    "sn1_elev": 85.06,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "B_sh_evm0p5",
+   "at": [
+    -11511,
+    -2871,
+    -213
+   ],
+   "views": "fixed",
+   "yaw": 147.49,
+   "pitch": -31.65,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 85.06",
+    "ppx ev=-0.5",
+    "wls_set 0.75,0.90,0.97 0.65,0.87,0.96",
+    "weather read",
+    "wls_read B_sh_evm0p5",
+    "fogread B_sh_evm0p5"
+   ],
+   "sunlog": true,
+   "preWait": 8,
+   "_sun": {
+    "sn1_elev": 85.06,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "Aall_nt_ev0",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 67.84",
+    "ppx ev=0",
+    "wls_set 0.75,0.9165,0.9708 0.65,0.885,0.9594 all",
+    "weather read",
+    "wls_read Aall_nt_ev0",
+    "fogread Aall_nt_ev0"
+   ],
+   "sunlog": true,
+   "preWait": 8,
+   "_sun": {
+    "dayScalar": 0.592353,
+    "sn1_hour": 13.478,
+    "sn1_elev": 67.84,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  }
+ ],
+ "settleSeconds": 15,
+ "_note": "Calibration 2026-11-29: weather pin (auto methods m1-m3) at warmup, ext-scale 0, candidate A (SN1 green/blue) vs control B, then A on all regions at nt. 15 waypoints."
+}

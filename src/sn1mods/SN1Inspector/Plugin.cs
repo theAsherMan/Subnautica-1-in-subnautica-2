@@ -212,6 +212,14 @@ namespace SN1Inspector
                         return null;
                     }
                 case "cam": NeedIngame(); return CamInfo();
+                case "daytime":
+                    {
+                        // daytime [scalar 0..1]: no argument = report DayNightCycle.GetDayScalar(); with one = SetDayNightTime(scalar) (sun position, then time keeps running)
+                        NeedIngame();
+                        if (DayNightCycle.main == null) return "ERR no DayNightCycle";
+                        if (a.Length >= 1) DayNightCycle.main.SetDayNightTime(Mathf.Clamp01(Pf(a[0])));
+                        return "OK dayScalar=" + DayNightCycle.main.GetDayScalar().ToString("0.0000", IC);
+                    }
                 case "chunkinfo": NeedIngame(); return ChunkInfo();
                 case "dumpterrain": NeedIngame(); return DumpTerrain(a);
                 case "waterbiomes": NeedIngame(); return WaterBiomes(a);

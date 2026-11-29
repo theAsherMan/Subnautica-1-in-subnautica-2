@@ -366,7 +366,10 @@ def region_target():
 
 # Values read from the COOKED shipped L_Main (retoc to-legacy + UAssetAPI): export <ocean child actor "WaterVolumeComponent_BP_UWEOceanBiomeRegionActor_C_CAT_0">.BiomeVolumeComponent
 # property WaterLightSettings (only the non-default fields are stored in the cooked file, so this text is the complete delta from the class default).
-WATER_LIGHT_SETTINGS = "(BiomeExtinction=(R=0.9072499871253967,G=0.9451580047607422,B=0.9549999833106995,A=1.0),BiomeExtinctionSkylight=(R=0.6000000238418579,G=0.7607219815254211,B=0.800000011920929,A=1.0),BiomeExtinctionScaleDirectionalLight=12.5,BiomeExtinctionScaleSkylight=17.5,BiomeAlbedo=(R=0.10000000149011612,G=0.29499998688697815,B=1.0,A=1.0),WaterFogDistance=7500.0,WaterFogThickness=10.0,WaterFogBaseThickness=4.0,BiomeBlendType=XYSeperateZ,BiomeBlendDistanceXYAndZ=(X=2000.0,Y=100.0),CausticsSettings=(DepthFadeMax=45000.0))"
+# Calibrated extinction (redsweep/calib2/calib3, 2026-11-29, research/features/sn2_water_calibration.md): BiomeExtinction red 0.75 fits the ravine B/R, green 0.90 /
+# blue 0.97 are the SN1-derived values; BiomeExtinctionSkylight (0.65,0.87,0.96). The shipped L_Main values are (0.9072,0.9452,0.9550) / (0.6000,0.7607,0.8000);
+# every other field is the L_Main value. Keep in sync with EXT / EXT_SKY in sn2world_water_light.py (which patches the saved map without rebuilding it).
+WATER_LIGHT_SETTINGS = "(BiomeExtinction=(R=0.75,G=0.90,B=0.97,A=1.0),BiomeExtinctionSkylight=(R=0.65,G=0.87,B=0.96,A=1.0),BiomeExtinctionScaleDirectionalLight=12.5,BiomeExtinctionScaleSkylight=17.5,BiomeAlbedo=(R=0.10000000149011612,G=0.29499998688697815,B=1.0,A=1.0),WaterFogDistance=7500.0,WaterFogThickness=10.0,WaterFogBaseThickness=4.0,BiomeBlendType=XYSeperateZ,BiomeBlendDistanceXYAndZ=(X=2000.0,Y=100.0),CausticsSettings=(DepthFadeMax=45000.0))"
 
 
 def paste_region_with_water_light(actor):

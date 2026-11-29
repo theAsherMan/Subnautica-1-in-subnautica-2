@@ -1,0 +1,40 @@
+{
+ "name": "ppcheck",
+ "worldLevel": null,
+ "start": "new",
+ "settleSeconds": 15,
+ "_note": "read-only post-process defaults check",
+ "waypoints": [
+  {
+   "name": "ppcheck",
+   "at": [
+    4190,
+    10850,
+    -4971
+   ],
+   "views": "fixed",
+   "yaw": -97.76,
+   "pitch": 1.99,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 83.30",
+    "ppread default"
+   ],
+   "sunlog": true,
+   "preWait": 5,
+   "_sun": {
+    "dayScalar": 0.47206974,
+    "sn1_hour": 11.553,
+    "sn1_elev": 83.3,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  }
+ ]
+}

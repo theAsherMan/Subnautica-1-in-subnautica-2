@@ -1100,7 +1100,7 @@ def run_plan(plan_path):
         prev_shot = [None]; views_done = {}; vstate = {}
         def do_waypoint(wi, wp):
             nonlocal n
-            if wi < 5:
+            if ENG or wi < 5:   # engine mode teleports by plan index (any count); the hotkey fallback has only 5 keys (zxcvb)
                 if ENG: send_cmd("teleport", str(wi + 1))
                 else: combo("ctrl+shift+" + "zxcvb"[wi])
             if ENG and wp.get("cmd"):   # test-only: run one engine-mode verb at this waypoint (e.g. 'tadpole'), then wait cmdWait s
@@ -1144,7 +1144,7 @@ def run_plan(plan_path):
                     ok_c, d_c, _ = send_cmd("terraincensus", "%s_%s" % (wp["name"], tag), 30)
                     say("TCENSUS t=%.0f %s -> ok=%s %s" % (el(), tag, ok_c, d_c))
                 def v_shot(tag):
-                    if wi < 5 and ENG: send_cmd("teleport", str(wi + 1))
+                    if ENG: send_cmd("teleport", str(wi + 1))
                     if ENG and wp.get("o2"): send_cmd("o2fill")
                     chk(wi, wp)
                     if wp.get("yaw") is not None: turn_to(wrap(float(wp["yaw"])), float(wp.get("pitch", 0.0)), cal, tol=1.5)
@@ -1286,6 +1286,15 @@ def run_plan(plan_path):
                 o2(); chk(wi, wp)
                 wait_frames(6, 0.0, "wp_%s" % wp["name"])
                 chk(wi, wp)
+                # 2026-11-28: "pre" = list of "verb args" strings sent before the shot (e.g. "tod 11:55", "ppx ev=0.8"), then wait "preWait" s (default 4,
+                # time of day / auto-exposure need frames to settle); "sunlog" = true logs SUNREAD <name> after that wait (applied time + measured sun rotation)
+                if ENG and wp.get("pre"):
+                    for _p in wp["pre"]:
+                        _v, _, _a = str(_p).partition(" ")
+                        ok_c, d_c, _ = send_cmd(_v, _a, 30); say("PRE %s %s -> ok=%s %s" % (_v, _a, ok_c, d_c))
+                    time.sleep(float(wp.get("preWait", 4)))
+                if ENG and wp.get("sunlog"):
+                    ok_c, d_c, _ = send_cmd("sunread", wp["name"], 30); say("SUNLOG %s -> ok=%s %s" % (wp["name"], ok_c, d_c))
                 if ENG and wp.get("cmdAfter"):
                     ok_c, d_c, _ = send_cmd(wp["cmdAfter"], "", 60); say("CMDAFTER %s -> ok=%s %s" % (wp["cmdAfter"], ok_c, d_c)); time.sleep(float(wp.get("cmdWait", 3)))
                 if ENG: send_cmd("camlog", "%s_k0" % wp["name"])
@@ -1342,7 +1351,7 @@ def run_plan(plan_path):
             say("waypoint %s front yaw %.1f" % (wp["name"], front)); mouse_probe("waypoint_" + wp["name"])
             for k in range(8):
                 chk(wi, wp)
-                if wi < 5:
+                if ENG or wi < 5:
                     if ENG: send_cmd("teleport", str(wi + 1))
                     else: combo("ctrl+shift+" + "zxcvb"[wi])
                 st = turn_to(wrap(front + 45 * k), 0.0, cal)

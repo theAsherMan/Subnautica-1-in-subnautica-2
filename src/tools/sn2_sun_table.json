@@ -1,0 +1,33 @@
+{
+ "_note": "measured 2026-11-28 with verb sunread (run 20261128_181448_sundiag): SN2 clock hour -> sun elevation (deg), morning side. Peak is 51.3 at 12:00.",
+ "points": [
+  [
+   6,
+   22.41
+  ],
+  [
+   7,
+   29.65
+  ],
+  [
+   8,
+   36.37
+  ],
+  [
+   9,
+   42.29
+  ],
+  [
+   10,
+   47.05
+  ],
+  [
+   11,
+   50.2
+  ],
+  [
+   12,
+   51.31
+  ]
+ ]
+}

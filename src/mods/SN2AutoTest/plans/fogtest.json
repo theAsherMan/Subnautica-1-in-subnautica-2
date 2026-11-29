@@ -1,0 +1,378 @@
+{
+ "name": "fogtest",
+ "worldLevel": null,
+ "start": "new",
+ "waypoints": [
+  {
+   "name": "warmup",
+   "at": [
+    4190,
+    10850,
+    -4971
+   ],
+   "views": "fixed",
+   "yaw": -97.76,
+   "pitch": 1.99,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 83.30",
+    "ppx ev=-2",
+    "weather Clear",
+    "wls_read warmup",
+    "fogread warmup"
+   ],
+   "sunlog": true,
+   "preWait": 20,
+   "_sun": {
+    "dayScalar": 0.47206974,
+    "sn1_hour": 11.553,
+    "sn1_elev": 83.3,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "rav_clear",
+   "at": [
+    4190,
+    10850,
+    -4971
+   ],
+   "views": "fixed",
+   "yaw": -97.76,
+   "pitch": 1.99,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 83.30",
+    "ppx ev=-2",
+    "fogset restore",
+    "wls_read rav_clear",
+    "fogread rav_clear"
+   ],
+   "sunlog": true,
+   "preWait": 8,
+   "_sun": {
+    "dayScalar": 0.47206974,
+    "sn1_hour": 11.553,
+    "sn1_elev": 83.3,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "rav_clear_again",
+   "at": [
+    4190,
+    10850,
+    -4971
+   ],
+   "views": "fixed",
+   "yaw": -97.76,
+   "pitch": 1.99,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 83.30",
+    "ppx ev=-2",
+    "fogread rav_clear_again"
+   ],
+   "sunlog": true,
+   "preWait": 20,
+   "_sun": {
+    "dayScalar": 0.47206974,
+    "sn1_hour": 11.553,
+    "sn1_elev": 83.3,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "rav_cloudyA",
+   "at": [
+    4190,
+    10850,
+    -4971
+   ],
+   "views": "fixed",
+   "yaw": -97.76,
+   "pitch": 1.99,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 83.30",
+    "ppx ev=-2",
+    "weather CloudyA",
+    "fogread rav_cloudyA"
+   ],
+   "sunlog": true,
+   "preWait": 10,
+   "_sun": {
+    "dayScalar": 0.47206974,
+    "sn1_hour": 11.553,
+    "sn1_elev": 83.3,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "rav_ext0",
+   "at": [
+    4190,
+    10850,
+    -4971
+   ],
+   "views": "fixed",
+   "yaw": -97.76,
+   "pitch": 1.99,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 83.30",
+    "ppx ev=-2",
+    "weather Clear",
+    "fogset VolumetricFogExtinctionScale=0",
+    "fogread rav_ext0"
+   ],
+   "sunlog": true,
+   "preWait": 8,
+   "_sun": {
+    "dayScalar": 0.47206974,
+    "sn1_hour": 11.553,
+    "sn1_elev": 83.3,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "nt_base",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 67.84",
+    "ppx ev=0",
+    "weather Clear",
+    "fogset restore",
+    "fogread nt_base"
+   ],
+   "sunlog": true,
+   "preWait": 8,
+   "_sun": {
+    "dayScalar": 0.592353,
+    "sn1_hour": 13.478,
+    "sn1_elev": 67.84,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "nt_ext0",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 67.84",
+    "ppx ev=0",
+    "fogset VolumetricFogExtinctionScale=0",
+    "fogread nt_ext0"
+   ],
+   "sunlog": true,
+   "preWait": 8,
+   "_sun": {
+    "dayScalar": 0.592353,
+    "sn1_hour": 13.478,
+    "sn1_elev": 67.84,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "nt_dens1e-4",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 67.84",
+    "ppx ev=0",
+    "fogset restore",
+    "fogset FogDensity=0.0001",
+    "fogread nt_dens1e-4"
+   ],
+   "sunlog": true,
+   "preWait": 8,
+   "_sun": {
+    "dayScalar": 0.592353,
+    "sn1_hour": 13.478,
+    "sn1_elev": 67.84,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "nt_dens10x",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 67.84",
+    "ppx ev=0",
+    "weather Clear",
+    "fogset restore",
+    "fogset FogDensity=x10",
+    "fogread nt_dens10x"
+   ],
+   "sunlog": true,
+   "preWait": 8,
+   "_sun": {
+    "dayScalar": 0.592353,
+    "sn1_hour": 13.478,
+    "sn1_elev": 67.84,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "nt_albedo_blue",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 67.84",
+    "ppx ev=0",
+    "weather Clear",
+    "fogset restore",
+    "fogset VolumetricFogAlbedo=10,119,254",
+    "fogread nt_albedo_blue"
+   ],
+   "sunlog": true,
+   "preWait": 8,
+   "_sun": {
+    "dayScalar": 0.592353,
+    "sn1_hour": 13.478,
+    "sn1_elev": 67.84,
+    "sn2_max_elev": 51.31,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  },
+  {
+   "name": "sh_clear",
+   "at": [
+    -11511,
+    -2871,
+    -213
+   ],
+   "views": "fixed",
+   "yaw": 147.49,
+   "pitch": -31.65,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 85.06",
+    "ppx ev=0",
+    "weather Clear",
+    "fogset restore",
+    "fogread sh_clear"
+   ],
+   "sunlog": true,
+   "preWait": 8,
+   "_sun": {
+    "sn1_elev": 85.06,
+    "hhmm": "12:00",
+    "sn2_hour": 12
+   }
+  }
+ ],
+ "settleSeconds": 15,
+ "_note": "fogtest 2026-11-28: weather pinned, sky fog vs water volume (research/features/sn2_water_fog.md)"
+}

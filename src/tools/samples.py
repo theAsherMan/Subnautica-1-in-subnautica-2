@@ -2,9 +2,12 @@
 """SN1 vs SN2 comparison samples in the repo's samples/ folder (procedure: samples/README.md).
 
   python -I src/tools/samples.py list
-  python -I src/tools/samples.py plan    [--biome B] [--shot a,b] [--no-env]     -> src/mods/SN2AutoTest/plans/samples.json
+  python -I src/tools/samples.py plan    [--biome B] [--shot a,b] [--no-env] [--sun [--no-sunrot]] [--ppx EV_ARGS]  -> src/mods/SN2AutoTest/plans/samples.json
   python -I src/tools/samples.py import  <autotest run dir> [--move] [--biome B] [--shot a,b]
   python -I src/tools/samples.py analyze [--biome B] [--shot a,b]                -> <shot>/compare.png + <shot>/metrics.json, table on stdout
+
+plan options: none of --sun / --ppx = the plain game as a player sees it (use this for the shipped-settings samples). --sun freezes SN2 time of day at the clock whose sun
+elevation matches the SN1 shot (+ `sunrot` when SN1's sun is higher than SN2's arc peak; --no-sunrot skips that); --ppx "ev=0.8" (repeatable) sends an in-memory `ppx` fixed-exposure verb before each shot.
 
 Layout: samples/<biome>/<shot>/SN1/{shot.png, info.json}, samples/<biome>/<shot>/SN2/{shot.png, info.json, plan.json}.
 SN1 side: written by `sn1_live.py capture <shot>` (never by this tool). SN2 side: `plan` -> autotest run -> `import`.
@@ -99,6 +102,38 @@ def cmd_list(args):
 
 
 # ------------------------------------------------------------------ plan
+SUN_TABLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sn2_sun_table.json")
+
+
+def sn1_sun(day_scalar):
+    """SN1 sun elevation (deg) from camera.dayScalar: timeline hour T = 6 + 16*(d - 0.125) (sunRise 0.125, sunSet 0.875),
+    elevation = 90 - |15*T - 180| (peak 90 at T=12; azimuth is fixed in SN1). Source: research/sn1/lighting.md (static analysis, UNTESTED)."""
+    t = 6.0 + 16.0 * (day_scalar - 0.125)
+    return t, 90.0 - abs(15.0 * t - 180.0)
+
+
+def sun_for(shot):
+    """{'dayScalar','sn1_hour','sn1_elev','hhmm','sn2_hour'} for a samples shot: the SN2 clock whose sun elevation (src/tools/sn2_sun_table.json,
+    measured with the sunread verb: points [[hour, elev_deg], ...] on one side of noon, hour ascending) matches SN1's. None if no dayScalar/table."""
+    for _, s, d in shots(None, {shot}):
+        ip = os.path.join(d, "SN1", "info.json")
+        ds = (jload(ip).get("camera") or {}).get("dayScalar") if os.path.isfile(ip) else None
+        if ds is None or not os.path.isfile(SUN_TABLE):
+            return None
+        t1, e1 = sn1_sun(float(ds))
+        pts = sorted(jload(SUN_TABLE)["points"])
+        best = None
+        for (h0, e0), (h1, e1b) in zip(pts, pts[1:]):   # linear interpolation inside the segment that brackets the target elevation
+            if min(e0, e1b) <= e1 <= max(e0, e1b) and e0 != e1b:
+                best = h0 + (h1 - h0) * (e1 - e0) / (e1b - e0); break
+        if best is None:   # outside the measured range: clamp to the nearest point
+            best = min(pts, key=lambda p: abs(p[1] - e1))[0]
+        hh = int(best); mm = int(round((best - hh) * 60))
+        if mm == 60: hh, mm = hh + 1, 0
+        return {"dayScalar": float(ds), "sn1_hour": round(t1, 3), "sn1_elev": round(e1, 2), "sn2_max_elev": max(p[1] for p in pts), "hhmm": "%02d:%02d" % (hh, mm), "sn2_hour": round(best, 3)}
+    return None
+
+
 def cmd_plan(args):
     wps, missing = [], []
     for b, s, d in shots(args.get("biome"), args.get("shot")):
@@ -110,6 +145,15 @@ def cmd_plan(args):
             if not args.get("no_env"):
                 w["cmdAfter"], w["cmdWait"] = "envprobe", 3
             w["probeAfter"] = "sn1"   # terrain check (sn1probe) right after the shot; read back by `import` into info.json terrain_check
+            if args.get("sun"):   # 2026-11-28: freeze SN2 time of day at the clock whose sun elevation matches the SN1 shot's (research/sn1/lighting.md)
+                sun = sun_for(s)
+                if sun:
+                    w["pre"] = ["tod " + sun["hhmm"]] + list(w.get("pre", [])); w["sunlog"] = True; w["preWait"] = 4
+                    if sun["sn1_elev"] > sun["sn2_max_elev"] + 0.5 and not args.get("no_sunrot"):   # SN2's arc peaks at ~51 deg: rotate the sun itself
+                        w["pre"].insert(1, "sunrot %.2f" % sun["sn1_elev"])
+                    w["_sun"] = sun
+            for x in args.get("ppx") or []:   # --ppx "ev=0.8" (all waypoints) : in-memory fixed-exposure override sent before the shot
+                w["pre"] = list(w.get("pre", [])) + ["ppx " + x]
             wps.append(w)
     if not wps:
         print("no shots with SN2/plan.json selected"); return 1
@@ -186,6 +230,23 @@ def terrain_check(run, wp, when="after"):
     return out
 
 
+def sunread(run, wp):
+    """Last 'SUNREAD <wp> k=v ...' line of the run's UE4SS.log as a dict of floats (verb sunread, driver waypoint field sunlog)."""
+    p = os.path.join(run, "UE4SS.log")
+    if not os.path.isfile(p):
+        return None
+    tag = "SUNREAD %s " % wp
+    out = None
+    for line in open(p, encoding="utf-8", errors="replace"):
+        i = line.find(tag)
+        if i >= 0:
+            kv = {}
+            for m in re.finditer(r"(\w+)=(-?[\d.]+(?:e-?\d+)?)", line[i + len(tag):]):
+                kv[m.group(1)] = float(m.group(2))
+            out = kv
+    return out
+
+
 def cmd_import(args):
     run = os.path.abspath(args["pos"][0])
     c = cfg()
@@ -224,9 +285,15 @@ def cmd_import(args):
         st = st[-1] if st else None
         target = dict(wps[wp]) if wp in wps else None
         if target:
-            for k in ("cmdAfter", "cmdWait", "probeAfter"):
+            for k in ("cmdAfter", "cmdWait", "probeAfter", "pre", "preWait", "sunlog", "_sun"):
                 target.pop(k, None)
         tc = terrain_check(run, wp)
+        diag = {}   # 2026-11-28: diagnostic pre-shot verbs of the run's plan (frozen time of day, in-memory exposure) + the measured sun
+        w0 = wps.get(wp) or {}
+        if w0.get("pre"): diag["pre"] = w0["pre"]
+        if w0.get("_sun"): diag["sn1_sun_target"] = w0["_sun"]
+        sr = sunread(run, wp)
+        if sr: diag["sn2_sun_measured"] = sr
         info = {
             "game": "SN2", "shot": wp, "biome": os.path.basename(os.path.dirname(d)), "image": name,
             "capture_time_utc": utc, "capture_time_local": local,
@@ -238,6 +305,7 @@ def cmd_import(args):
             "terrain_check": tc,
             "notes": "",
         }
+        if diag: info["diag"] = diag
         ip = os.path.join(out, "info.json")
         if os.path.isfile(ip):
             try:
@@ -332,6 +400,12 @@ def main():
             args["move"] = True; i += 1
         elif x == "--no-env":
             args["no_env"] = True; i += 1
+        elif x == "--no-sunrot":
+            args["no_sunrot"] = True; i += 1
+        elif x == "--sun":
+            args["sun"] = True; i += 1
+        elif x == "--ppx":
+            args.setdefault("ppx", []).append(rest[i + 1]); i += 2
         else:
             args["pos"].append(x); i += 1
     if verb == "import" and len(args["pos"]) != 1:

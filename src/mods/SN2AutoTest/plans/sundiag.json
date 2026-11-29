@@ -1,0 +1,279 @@
+{
+ "name": "sundiag",
+ "worldLevel": null,
+ "start": "new",
+ "settleSeconds": 15,
+ "_note": "TEMPORARY 2026-11-28 sun elevation scan: SN2 time -> sun rotation (research/sn1/lighting.md)",
+ "waypoints": [
+  {
+   "name": "scan_0600",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "pre": [
+    "tod 06:00"
+   ],
+   "preWait": 2,
+   "sunlog": true
+  },
+  {
+   "name": "scan_0700",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "pre": [
+    "tod 07:00"
+   ],
+   "preWait": 2,
+   "sunlog": true
+  },
+  {
+   "name": "scan_0800",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "pre": [
+    "tod 08:00"
+   ],
+   "preWait": 2,
+   "sunlog": true
+  },
+  {
+   "name": "scan_0900",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "pre": [
+    "tod 09:00"
+   ],
+   "preWait": 2,
+   "sunlog": true
+  },
+  {
+   "name": "scan_1000",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "pre": [
+    "tod 10:00"
+   ],
+   "preWait": 2,
+   "sunlog": true
+  },
+  {
+   "name": "scan_1100",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "pre": [
+    "tod 11:00"
+   ],
+   "preWait": 2,
+   "sunlog": true
+  },
+  {
+   "name": "scan_1200",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "pre": [
+    "tod 12:00"
+   ],
+   "preWait": 2,
+   "sunlog": true
+  },
+  {
+   "name": "scan_1300",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "pre": [
+    "tod 13:00"
+   ],
+   "preWait": 2,
+   "sunlog": true
+  },
+  {
+   "name": "scan_1400",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "pre": [
+    "tod 14:00"
+   ],
+   "preWait": 2,
+   "sunlog": true
+  },
+  {
+   "name": "scan_1500",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "pre": [
+    "tod 15:00"
+   ],
+   "preWait": 2,
+   "sunlog": true
+  },
+  {
+   "name": "scan_1600",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "pre": [
+    "tod 16:00"
+   ],
+   "preWait": 2,
+   "sunlog": true
+  },
+  {
+   "name": "scan_1700",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "pre": [
+    "tod 17:00"
+   ],
+   "preWait": 2,
+   "sunlog": true
+  },
+  {
+   "name": "scan_1800",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "pre": [
+    "tod 18:00"
+   ],
+   "preWait": 2,
+   "sunlog": true
+  },
+  {
+   "name": "scan_1900",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "pre": [
+    "tod 19:00"
+   ],
+   "preWait": 2,
+   "sunlog": true
+  },
+  {
+   "name": "scan_2000",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "pre": [
+    "tod 20:00"
+   ],
+   "preWait": 2,
+   "sunlog": true
+  }
+ ]
+}

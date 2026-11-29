@@ -455,6 +455,16 @@ def run_script(a, pid, proc):
                         if os.path.exists(os.path.join(IO, fn)):
                             time.sleep(0.5); shutil.copyfile(os.path.join(IO, fn), os.path.join(shots, fn)); log("copied shot " + fn); break
                         time.sleep(0.25)
+            if rest.startswith("capture ") and reply.startswith("OK"):
+                # capture <tag>: Inspector writes <tag>.png + <tag>.json into IO; keep both in the run folder (sn1_live.py import-captures reads them)
+                tag = os.path.basename(rest.split()[1])
+                for _ in range(80):
+                    if os.path.exists(os.path.join(IO, tag + ".png")) and os.path.exists(os.path.join(IO, tag + ".json")):
+                        time.sleep(1.0)
+                        for ext in (".png", ".json"):
+                            shutil.copyfile(os.path.join(IO, tag + ext), os.path.join(shots, tag + ext))
+                        log("copied capture " + tag); break
+                    time.sleep(0.25)
             if rest.startswith("quit"):
                 t0 = time.time()
                 while wait_exit_nonblock(pid) and time.time() - t0 < 60:

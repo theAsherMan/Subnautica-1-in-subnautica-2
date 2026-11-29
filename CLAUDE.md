@@ -23,7 +23,8 @@ If it is missing, ask the user for the paths and create it.
 - Watch results with the Monitor tool on `bash src/tools/watch_log.sh`; re-arm it after expiry and after any session restart.
 - SN1 vs SN2 comparison samples: `samples/<biome>/<shot>/{SN1,SN2}/` (picture + info.json each). When the user says **"use the samples"**, follow
   `samples/README.md` step by step (take the prescribed SN2 photos with one autotest run, `src/tools/samples.py` import + analyze, write each
-  `analysis.md`, record the result in `research/`). New SN1 references come only from `src/tools/sn1_live.py capture` in the user's own SN1 session.
+  `analysis.md`, record the result in `research/`). New SN1 references come from the SN1Inspector `capture` verb: either an automated run (`src/tools/sn1_run.sh` with a capture script,
+  heavy job, takes the lock) or `src/tools/sn1_live.py capture` in an SN1 session the user started. Capturing them is the agent's job; the user need not do it.
 - Modkit (Unreal editor) work: `src/modkit/` — editor Python scripts in `scripts/`, runner `tools/ue_run.py` (runs them inside the open editor),
   `tools/cook_install.sh <Mod> <ChunkId>`, `tools/launch_editor.sh` (opens the editor; use it instead of double-clicking `Launch-Editor.cmd`), editor add-on source `plugins/SN2GraphTools` (copied into the modkit project). See `research/code/modkit_setup.md`.
 - Static analysis: `src/tools/static_analysis.sh` = a conversation with the `static-analyst` agent (Fable, medium, read-only) about the installed SN1/SN2

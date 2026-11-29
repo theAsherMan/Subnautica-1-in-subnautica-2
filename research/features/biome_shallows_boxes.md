@@ -37,7 +37,7 @@ The "dry land at dusk" look is gone; all three views are underwater-blue but dar
 2. Hue too violet/navy, no green: SN1 aquamarine (G 157 vs B 191 at natures_table; SN2 G 43 vs B 71). Raise the green share of BiomeAlbedo from (0.1,0.295,1.0) toward about (0.15,0.55,1.0) (SN1 cyan G/B about 0.8, SN2 0.6).
 3. Sight distance too short (haze swallows 30-60 m): raise WaterFogDistance well above 7500 or lower FogThickness (10) toward SN1's about 60 m flat-blue fade; keep the extinction change small so deep views stay blue.
 4. Depth: at 51 m (ravine) the sunlit orange rock is not attenuated to blue; terrain albedo is flat rust-orange (no SN1 texture), which also pulls B/R down everywhere. Calibrate the ravine last; the biggest lever there is the terrain material colour.
-5. The 42 SN1 boxes: make them active (runtime-set `BiomeRegionVolumeType`=1 as for the ocean) to test a local per-biome look.
+5. The 42 SN1 boxes: make them active (runtime-set `BiomeRegionVolumeType`=1 as for the ocean) to test a local per-biome look. **Update 2026-11-29:** volType is 1 now; the boxes stay inactive because they are built with actor scale 1 and an explicit BoxExtent (tracker needs actor scale = size: box half = 50 x scale). Fix and evidence: `research/features/biome_ambience.md` sections 2 and 4.
 Change one parameter group per run and compare B/R (target 1.5-2.3), luminance (target about 140) and colour distance (target < 60) with `src/tools/samples.py analyze`.
 
 ## Mechanism of the water look (VERIFIED 2026-11-27, UE4SS.log `UWPROBE uw REGION ... MAT` lines + cooked L_Main export; condensed)

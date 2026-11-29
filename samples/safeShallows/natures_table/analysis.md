@@ -1,19 +1,21 @@
-# safeShallows/natures_table - analysis 2026-11-28
+# safeShallows/natures_table - analysis 2026-11-29
 
-SN2 shot run `<Workspace>/autotest/20261128_162423_samples`, world L_SN2World, build 131439; calibration iteration 5 (research/features/biome_look.md §6c). SN2 terrain: loaded.
+SN2 shot run `<Workspace>/autotest/20261129_213038_samples`, world L_SN2World, build 131439. Shipped settings: baked water light, fixed EV 0 + volume bias 2.4, no runtime writes, no sunrot, no ppx, no weather pin. SN2 terrain: loaded (112/112 tiles visible, downward trace hit an SN1Terrain tile), pose matches. Weather and time of day were not logged (no pin; ENVPROBE prints regions only); the nature's-table shot shows a partly cloudy sky at the surface, so weather is clear/partial.
 
 | Metric | SN1 | SN2 |
 |---|---|---|
-| mean RGB | (83, 157, 191) | (88, 151, 173) |
-| blue/red | 2.30 | 1.97 |
-| mean luminance | 144 | 139 |
-| colour distance | 19.1 | |
+| mean RGB | (83, 157, 191) | (20, 115, 130) |
+| blue/red | 2.30 | 6.41 |
+| mean luminance | 144 | 96 |
+| colour distance | | 97.4 |
 
 | Aspect | Verdict |
 |---|---|
-| Water colour / tint | CLOSE: blue-aquamarine haze; slightly less saturated blue than SN1 |
-| Fog / sight distance | DIFFERENT: the table structure is a soft silhouette within ~25 m, SN1 is crisp |
-| Light | PARTIAL: brightness matches; no caustics, god rays or surface sparkle |
-| Terrain shape | MATCH (same camera pose) |
+| Water colour / tint | DIFFERENT: SN2 is green-teal, not SN1 blue-aquamarine; red is nearly gone (R 20) so B/R is far above SN1 |
+| Fog / sight distance | CLOSE: table structure readable at distance |
+| Light | PARTIAL: caustic patterns visible on the sand; frame L 88-96 vs SN1 144 (bakeverify run measured 150 on the same pose, so the sample view varies with weather) |
+| Terrain shape | MATCH |
+| Objects | DIFFERENT: no plants, coral or pipes (SN1 prefabs not imported) |
 
-Result: acceptance MET (luminance within 4%, B/R in 1.5-2.3, colour distance under 60). Remaining: sight distance, no light rays.
+Change since the previous analysis (2026-11-28, runtime-tuned): colour distance 19.1 -> 97.4, B/R 1.97 -> 6.41, L 139 -> 96. WORSE on colour: the old numbers came from runtime ppx/sun overrides; this is the shipped bake. Caustics now appear. Hue is too green and dark, needs fog/extinction retune at source.
+Probe: region WLS BiomeExtinction (0.75, 0.90, 0.97), WaterFogDistance 7500.
