@@ -1,0 +1,173 @@
+{
+ "name": "biomestamp_verify",
+ "worldLevel": null,
+ "start": "new",
+ "settleSeconds": 15,
+ "_note": "Verify stamped biome boxes 2026-11-29: bp_read at 3 Safe Shallows poses (inside=true, PP weight 1), brightness vs bakeverify 20261129_212543, then bias 0 shot at sh pose (in-memory bp_pp) to prove the box PP drives exposure.",
+ "waypoints": [
+  {
+   "name": "warmup",
+   "at": [
+    4190,
+    10850,
+    -4971
+   ],
+   "views": "fixed",
+   "yaw": -97.76,
+   "pitch": 1.99,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 83.30",
+    "weather Clear auto",
+    "leak read",
+    "bp_read warmup",
+    "ppread warmup",
+    "wls_read warmup"
+   ],
+   "sunlog": true,
+   "preWait": 10
+  },
+  {
+   "name": "bs_rav",
+   "at": [
+    4190,
+    10850,
+    -4971
+   ],
+   "views": "fixed",
+   "yaw": -97.76,
+   "pitch": 1.99,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 83.30",
+    "weather read",
+    "leak read",
+    "bp_read bs_rav",
+    "ppread bs_rav",
+    "wls_read bs_rav"
+   ],
+   "sunlog": true,
+   "preWait": 8
+  },
+  {
+   "name": "bs_nt",
+   "at": [
+    8376,
+    -14108,
+    -1095
+   ],
+   "views": "fixed",
+   "yaw": 155.36,
+   "pitch": 5.47,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 67.84",
+    "weather read",
+    "leak read",
+    "bp_read bs_nt",
+    "ppread bs_nt",
+    "wls_read bs_nt"
+   ],
+   "sunlog": true,
+   "preWait": 8
+  },
+  {
+   "name": "bs_sh",
+   "at": [
+    -11511,
+    -2871,
+    -213
+   ],
+   "views": "fixed",
+   "yaw": 147.49,
+   "pitch": -31.65,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 85.06",
+    "weather read",
+    "leak read",
+    "bp_read bs_sh",
+    "ppread bs_sh",
+    "wls_read bs_sh"
+   ],
+   "sunlog": true,
+   "preWait": 8
+  },
+  {
+   "name": "bs_sh_bias0",
+   "at": [
+    -11511,
+    -2871,
+    -213
+   ],
+   "views": "fixed",
+   "yaw": 147.49,
+   "pitch": -31.65,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 85.06",
+    "weather read",
+    "leak read",
+    "ppread bs_sh_bias0",
+    "wls_read bs_sh_bias0",
+    "bp_read bs_sh_bias0",
+    "bp_pp 1.0 1.0 0.0"
+   ],
+   "sunlog": true,
+   "preWait": 8
+  },
+  {
+   "name": "bs_sh_restore",
+   "at": [
+    -11511,
+    -2871,
+    -213
+   ],
+   "views": "fixed",
+   "yaw": 147.49,
+   "pitch": -31.65,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "tod 12:00",
+    "sunrot 85.06",
+    "weather read",
+    "leak read",
+    "bp_read bs_sh_restore",
+    "ppread bs_sh_restore",
+    "wls_read bs_sh_restore",
+    "bp_pp orig"
+   ],
+   "sunlog": true,
+   "preWait": 8
+  }
+ ]
+}

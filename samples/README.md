@@ -107,7 +107,7 @@ Alternative, when the user already has SN1 open at the view and says "capture <s
 The SN1 water settings of every biome can be dumped with `python src/tools/sn1_live.py waterbiomes <name>`, written to
 `<Workspace>/sn1_shots/<name>.json`. The `SN2/shot.png` side is filled in by the next "use the samples" run.
 
-## New SN1 references by script (2026-11-29, UNTESTED)
+## New SN1 references by script (2026-11-29, VERIFIED: run 20261129_214342, DONE in 180 s, no fix needed)
 
 The default way to add SN1 references (user, 2026-11-29). Needs the heavy lock, no user input; `sn1_run.sh` launches SN1 on the hidden desktop:
 1. Pick the SN2 views (F1 bug reports in `<bugshots>/<id>/report.json`). `python -I src/tools/sn1_live.py bugshot-coords <folder>...` prints the
@@ -120,6 +120,10 @@ The default way to add SN1 references (user, 2026-11-29). Needs the heavy lock, 
    (fixed reference of what the user saw; the normal `SN2/shot.png` is still made by "use the samples"). Existing SN1 shots are never overwritten.
 5. Time of day: the Inspector verb `daytime <scalar>` sets it (the script uses 0.472, as the safeShallows samples). SN1 FOV is its own (fovV 60); the SN2 bug
    reports carry no FOV, so the plan uses the SN1 FOV.
+
+## SN2 shots for kelp_forest_view, plateaus_view, mushroom_cave_view - OPEN (2026-11-29)
+
+The three SN1 references are imported (`samples/kelpForest/kelp_forest_view`, `samples/GrassyPlateaus/plateaus_view`, `samples/JellyshroomCaves/mushroom_cave_view`; each has `SN1/shot.png`, `SN1/info.json`, `SN2/plan.json`, `SN2/user_reference.png`). SN1 side VERIFIED 2026-11-29 (SN1 run `20261129_214342`): kelp = SN1 biome kelpForest, depth 45 m, tall kelp stalks and a mossy rock pillar in green water; plateaus = GrassyPlateaus, 80 m, mesa rocks left and right with a central pillar, blue water, red plants (the user's SN2 shot shows the same two mesas and pillar, very dark); mushroom = JellyshroomCaves, 212 m, purple jellyshroom caps and stalactites (the user's SN2 shot is almost black). The paired SN2 autotest shots were NOT taken (the run waited for the heavy lock behind another session and was cancelled when the PC shut down). To do: `python -I src/tools/samples.py plan --shot kelp_forest_view,plateaus_view,mushroom_cave_view`, `bash src/tools/autotest.sh samples --input engine --timeout 600`, then steps 4-7 above (import, analyze, compare.png, analysis.md). Plain shipped settings, O2 on for the 212 m view.
 
 ## info.json fields
 

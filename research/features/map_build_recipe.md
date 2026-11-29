@@ -60,6 +60,7 @@ from the superseded `<Workspace>\WORLD_MODDING_NOTES.md` (outside git, history o
    (box regions and converted water light) (`research/features/biome_shallows_boxes.md`).
 2. Place the box regions (`BP_UWEWaterBiomeRegionActor_C`) and bake the water MIC values at source with `sn2world_water_mats.py`.
    `BiomeRegionVolumeType` = 1 is set at runtime by the ModActor graph.
+2b. Stamp the biome look (added 2026-11-29): regions tagged `SN1Biome_<biome>` get WaterLightSettings, MIC and region post-process from `src/modkit/biomes/<biome>.json` via `sn1biome_stamp.py` (`src/modkit/biomes/README.md`; `research/features/biome_ambience.md` section 4). Re-bake the ocean tick after the save, then cook.
 3. Exposure: the `SN2_ExposurePPV` post-process volume (`sn2world_exposure.py`). Luminance comes from the exposure bias, hue from the MICs
    (`research/features/biome_look.md` "6c. Underwater calibration").
 4. Sun and sky extinction, fog: the ocean region `WaterLightSettings` and the sky fog `VolumetricFogExtinctionScale` (`sn2world_water_light.py`;

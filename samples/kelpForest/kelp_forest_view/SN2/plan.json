@@ -1,0 +1,39 @@
+{
+ "name": "sn1cmp_kelp_forest_view",
+ "worldLevel": null,
+ "start": "new",
+ "waypoints": [
+  {
+   "name": "kelp_forest_view",
+   "at": [
+    4103,
+    -26872,
+    -4538
+   ],
+   "views": "fixed",
+   "yaw": 87.81,
+   "pitch": -21.66,
+   "fov": 91.49,
+   "o2": true
+  }
+ ],
+ "settleSeconds": 15,
+ "_sn1": {
+  "player": [
+   -268.72,
+   -45.3766174,
+   41.03
+  ],
+  "camera": [
+   -268.836151,
+   -45.27176,
+   41.02555
+  ],
+  "biome": "kelpForest",
+  "fovV": 60,
+  "screen": [
+   1280,
+   720
+  ]
+ }
+}

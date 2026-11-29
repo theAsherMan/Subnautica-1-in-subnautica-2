@@ -1,0 +1,39 @@
+{
+ "name": "sn1cmp_mushroom_cave_view",
+ "worldLevel": null,
+ "start": "new",
+ "waypoints": [
+  {
+   "name": "mushroom_cave_view",
+   "at": [
+    -18571,
+    -35608,
+    -21175
+   ],
+   "views": "fixed",
+   "yaw": -17.08,
+   "pitch": -20.78,
+   "fov": 91.49,
+   "o2": true
+  }
+ ],
+ "settleSeconds": 15,
+ "_sn1": {
+  "player": [
+   -356.08,
+   -211.75,
+   -185.71
+  ],
+  "camera": [
+   -356.045319,
+   -211.638458,
+   -185.822769
+  ],
+  "biome": "JellyshroomCaves",
+  "fovV": 60,
+  "screen": [
+   1280,
+   720
+  ]
+ }
+}

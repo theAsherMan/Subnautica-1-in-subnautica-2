@@ -4,9 +4,9 @@ BP_UWEWaterBiomeRegionActor_C actors, each carrying the converted WaterLightSett
   * input   : <Workspace>/sn1_biomes/<biome>.json, written by src/tools/sn1_biome_transfer.py (boxes in UE cm + water_light_t3d). Refuses if
               water_light_t3d is null (run the converter with --settings <SN1 waterbiomes dump> first).
   * biome   : first line of <Workspace>/sn1_biome_set.txt, default "safeShallows" (ue_run.py does not forward environment variables).
-  * actors  : one region per box; location = center_ue, scale 1, WaterBoxVolumeComponent BoxExtent = half_ue (class default 0; the modkit C++ is a stub,
-              so SetBoxExtent does nothing in the editor; the component is a UWEVolumeTracker.BoxVolumeComponent, not an engine BoxComponent,
-              and box_extent is not exposed: set in the T3D text), BiomeRegionVolumeType = BRVT_Shape (class default BRVT_Brush; not exposed to Python, set in the
+  * actors  : one region per box; location = center_ue, ACTOR SCALE = half_ue / 50 per axis (the volume's half extent = 50 x actor scale: box component
+              relative scale 0.5 x BoxExtent 100; the tracker activates a region only when the camera is inside THAT volume, 2026-11-29; the old
+              scale-1 + explicit BoxExtent boxes were never active), no BoxExtent is written, BiomeRegionVolumeType = BRVT_Shape (class default BRVT_Brush; not exposed to Python, set in the
               T3D text), tags "SN1Biome" + "SN1Biome_<biome>", label "SN1Biome_<biome>_<i>", outliner folder "SN1Biome/<biome>".
   * settings: BiomeVolumeComponent.WaterLightSettings is not exposed to Python, so it goes in as T3D text (same method as sn2world_map.py
               paste_region_with_water_light): EDIT COPY all new regions -> add "WaterLightSettings=(...)" to every BiomeVolumeComponent property
@@ -154,18 +154,19 @@ for i, b in enumerate(BOXES):
     a = eas.spawn_actor_from_class(cls, unreal.Vector(*b["center_ue"]), unreal.Rotator(0, 0, 0))
     if a is None:
         die(f"spawn_actor_from_class failed for box {i}")
-    a.set_actor_scale3d(unreal.Vector(1, 1, 1))
+    h = b["half_ue"]
+    a.set_actor_scale3d(unreal.Vector(h[0] / 50.0, h[1] / 50.0, h[2] / 50.0))
     a.set_actor_label(f"{SET_TAG}_{i:03d}")
     a.tags = [unreal.Name(TAG), unreal.Name(SET_TAG)]
     a.set_folder_path(FOLDER)
     spawned.append(a)
 log(f"spawned {len(spawned)} regions")
 
-# ---------- 3. BoxExtent, volume type and WaterLightSettings through T3D ----------
-# The modkit's C++ is a stub: SetBoxExtent / GetUnscaledBoxExtent do nothing in the editor, and none of these properties is exposed to Python.
+# ---------- 3. volume type and WaterLightSettings through T3D ----------
+# Neither property is exposed to Python. (WaterLightSettings here is only the SN1-formula first guess; sn1biome_stamp.py applies the preset.)
 txt = copy_t3d(spawned)
-if "WaterLightSettings=" in txt or "BoxExtent=" in txt or "BRVT_Shape" in txt:
-    die("fresh regions already carry WaterLightSettings / BoxExtent / BRVT_Shape in T3D (unexpected; would duplicate)")
+if "WaterLightSettings=" in txt or "BRVT_Shape" in txt:
+    die("fresh regions already carry WaterLightSettings / BRVT_Shape in T3D (unexpected; would duplicate)")
 parts, n = [], 0
 for lab, blk in actor_blocks(txt):
     if lab is None:
@@ -174,12 +175,10 @@ for lab, blk in actor_blocks(txt):
     i = box_index(lab)
     if i is None or not lab.startswith(SET_TAG) or i >= len(BOXES):
         die(f"unexpected actor in the copied T3D: {lab!r}")
-    h = BOXES[i]["half_ue"]
     if blk.count("BiomeRegionVolumeType=BRVT_Brush") != 1:
         die(f"{lab}: T3D has no single 'BiomeRegionVolumeType=BRVT_Brush' line")
     # a fresh spawn exports BRVT_Brush; after the paste the line is gone = equals the class default, BRVT_Shape (2026-11-26 T3D dump)
     blk = blk.replace("BiomeRegionVolumeType=BRVT_Brush", "BiomeRegionVolumeType=BRVT_Shape")
-    blk = insert_after_line(blk, 'Begin Object Name="WaterBoxVolumeComponent"', f"BoxExtent=(X={h[0]:.6f},Y={h[1]:.6f},Z={h[2]:.6f})")
     blk = insert_after_line(blk, 'Begin Object Name="BiomeVolumeComponent"', "WaterLightSettings=" + WL)
     parts.append(blk)
     n += 1
@@ -206,9 +205,9 @@ def check(tag):
         b = BOXES[i]
         l, s = a.get_actor_location(), a.get_actor_scale3d()
         okt = all(abs(v - w) <= 1.0 for v, w in zip((l.x, l.y, l.z), b["center_ue"])) and \
-            all(abs(v - 1.0) <= 1e-3 for v in (s.x, s.y, s.z)) and a.get_class().get_name() == REGION_CLS
+            all(abs(v - w / 50.0) <= 1e-3 for v, w in zip((s.x, s.y, s.z), b["half_ue"])) and a.get_class().get_name() == REGION_CLS
         if not okt:
-            log(f"[{tag}] BAD {lab}: loc ({l.x:.0f},{l.y:.0f},{l.z:.0f}) scale ({s.x:.2f},{s.y:.2f},{s.z:.2f}) want {b['center_ue']} scale 1")
+            log(f"[{tag}] BAD {lab}: loc ({l.x:.0f},{l.y:.0f},{l.z:.0f}) scale ({s.x:.2f},{s.y:.2f},{s.z:.2f}) want {b['center_ue']} scale half_ue/50")
             ok = False
     back = copy_t3d(regs)
     eas.set_selected_level_actors([])
@@ -218,10 +217,8 @@ def check(tag):
             continue
         nblk += 1
         i = box_index(lab)
-        m = re.search(r"BoxExtent=\(X=([-0-9.eE+]+),Y=([-0-9.eE+]+),Z=([-0-9.eE+]+)\)", blk)
         fog = fog_values(blk)
-        good = i is not None and i < len(BOXES) and m is not None and \
-            all(abs(float(m.group(k + 1)) - BOXES[i]["half_ue"][k]) <= 0.5 for k in range(3)) and \
+        good = i is not None and i < len(BOXES) and "BoxExtent=" not in blk and \
             ("BRVT_Brush" not in blk or tag != "in memory") and len(fog) == 1 and \
             (WANT_FOG is None or abs(fog[0] - WANT_FOG) <= 1e-3 * abs(WANT_FOG) + 1e-3)
         if not good:
@@ -230,9 +227,7 @@ def check(tag):
     # 2026-11-26), so only the in-memory check requires "no BRVT_Brush". Which value the cooked game uses: see research/features/README.md.
     log(f"[{tag}] regions showing BRVT_Brush: {back.count('BiomeRegionVolumeType=BRVT_Brush')}")
     okf = nblk == len(BOXES) and not bad
-    k = back.find("BoxExtent=")
-    log(f"[{tag}] T3D: {nblk} region blocks, bad (BoxExtent / no BRVT_Brush / WaterFogDistance {WANT_FOG}): {bad[:5]} -> {'ok' if okf else 'BAD'}; "
-        f"sample {back[k:k + 120]!r}")
+    log(f"[{tag}] T3D: {nblk} region blocks, bad (BoxExtent present / BRVT_Brush / WaterFogDistance {WANT_FOG}): {bad[:5]} -> {'ok' if okf else 'BAD'}")
     return ok and okf
 
 if not check("in memory"):

@@ -1,25 +1,12 @@
-"""Runs INSIDE the Unreal editor. Bakes a water-volume material (MaterialInstanceConstant of /Game/Materials/Water/MI_OceanVolume) into every
-water region of L_SN2World: the standalone BP_UWEOceanBiomeRegionActor_C_1 (L_Main values) and the SN1Biome_<biome> boxes (converted SN1 values
-from <Workspace>/sn1_biomes/<biome>.json "water_light_t3d"). Why: native AUWEWaterBiomeRegionActor::RecreateMaterials builds that MID only in the
-editor construction script and the modkit C++ is a stub, so without this every region shipped a generic MID with 2 scalars (research/features/biome_look.md §6
-"Brown / dry-land water").
-
-  * assets : /Game/Mods/SN2EmptyWorld/WaterVolume/MI_WV_Ocean and MI_WV_SS_<NNN> (one per box; <NNN> = box index). Re-run replaces their values.
-  * regions: WaterStaticMeshComponent.OverrideMaterials[0] = the MIC (component.set_material(0, mic)); level saved.
-  * mapping WaterLightSettings field -> MI_OceanVolume parameter:
-      BiomeExtinction (RGB)                      -> vector BiomeExtinctionColorDirectionalLight
-      BiomeExtinctionSkylight (RGB)              -> vector BiomeExtinctionColorSkylight
-      BiomeExtinctionScaleDirectionalLight       -> scalar BiomeExtinctionDistanceDirectionalLight
-      BiomeExtinctionScaleSkylight               -> scalar BiomeExtinctionDistanceSkylight
-      BiomeAlbedo (RGB)                          -> vector BiomeAlbedo
-      WaterFogDistance                           -> scalar WaterFogDistance, and 1/x -> WaterFogDistanceRcp
-      WaterFogThickness                          -> scalar WaterFogThickness
-      WaterFogBaseThickness                      -> scalar BaseWaterFogThickness
-    All other parameters take the L_Main values (BiomeAlbedoDesaturation 0, BiomeAlbedoBrightness 1, BiomeNeutralizationNear/Far 0,
-    WaterFogOpacityWeight 1, CurrentWaterBodyIndex 0, CurrentWaterBodyBlendType 1, BiomeAlbedoPower/Tint (1,1,1,1), BiomeEmissive (0,0,0,1)).
-    BasePropertyOverrides.BlendMode = BLEND_TranslucentGreyTransmittance on every MIC.
-  * biome  : first line of <Workspace>/sn1_biome_set.txt, default "safeShallows".
-Self-check: reload the map, assert every region's component material is its MIC with the wanted parameter values.
+"""Runs INSIDE the Unreal editor. Bakes a water-volume material (MaterialInstanceConstant of /Game/Materials/Water/MI_OceanVolume) into the OCEAN region of
+L_SN2World (/Game/Mods/SN2EmptyWorld/WaterVolume/MI_WV_Ocean, L_Main values + the TUNE_V calibration overrides below). Why: native
+AUWEWaterBiomeRegionActor::RecreateMaterials builds that MID only in the editor construction script and the modkit C++ is a stub
+(research/features/biome_look.md section 6 "Brown / dry-land water").
+Since 2026-11-29 the SN1 biome boxes are NOT handled here: sn1biome_stamp.py bakes one MI_WV_<biome>_<NNN> per tagged box from the
+volume_material block of src/modkit/biomes/<biome>.json (research/features/biome_ambience.md). Keep TUNE_V and that block in step.
+Parameter names are those of MI_OceanVolume (BiomeExtinctionColorDirectionalLight / Skylight, BiomeAlbedo, WaterFogDistance(+Rcp), WaterFogThickness,
+BaseWaterFogThickness, ...); BasePropertyOverrides.BlendMode = Translucent (alias of BLEND_TranslucentGreyTransmittance) on every MIC.
+Self-check: reload the map, assert the ocean region's component material is its MIC with the wanted parameter values.
 Run:  python -I src/modkit/tools/ue_run.py src/modkit/scripts/sn2world_water_mats.py        Output lines start with [WaterMats].
 """
 import json
@@ -42,30 +29,6 @@ def die(m):
     raise RuntimeError(m)
 
 
-def _workspace():
-    w = os.environ.get("SN2_WORKSPACE")
-    if w:
-        return w
-    repo = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-    with open(os.path.join(repo, "local.config"), encoding="utf-8") as f:
-        for line in f:
-            if line.startswith("SN2_WORKSPACE="):
-                return line.split("=", 1)[1].strip().strip('"')
-    die("SN2_WORKSPACE not set and not in local.config")
-
-
-WS = _workspace()
-try:
-    with open(os.path.join(WS, "sn1_biome_set.txt"), encoding="utf-8") as f:
-        BIOME = f.readline().strip() or "safeShallows"
-except OSError:
-    BIOME = "safeShallows"
-SET_TAG = f"SN1Biome_{BIOME}"
-with open(os.path.join(WS, "sn1_biomes", BIOME + ".json"), encoding="utf-8") as f:
-    WL = json.load(f).get("water_light_t3d")
-if not WL:
-    die("plan json has no water_light_t3d")
-
 # L_Main values (UWPROBE CAT_0 MAT, run 20261127_170201_uwprobe_lmain)
 BASE_S = {
     "BiomeExtinctionDistanceDirectionalLight": 12.5, "BiomeExtinctionDistanceSkylight": 17.5, "BiomeAlbedoDesaturation": 0.0,
@@ -80,39 +43,14 @@ BASE_V = {
 }
 
 
-def rgb(name):
-    m = re.search(name + r"=\(R=([-0-9.eE+]+),G=([-0-9.eE+]+),B=([-0-9.eE+]+)", WL)
-    if not m:
-        die(f"WaterLightSettings has no {name}")
-    return (float(m.group(1)), float(m.group(2)), float(m.group(3)), 1.0)
-
-
-def num(name):
-    m = re.search(r"[(,]" + name + r"=([-0-9.eE+]+)", WL)
-    if not m:
-        die(f"WaterLightSettings has no {name}")
-    return float(m.group(1))
-
-
-SS_S, SS_V = dict(BASE_S), dict(BASE_V)
-SS_V["BiomeExtinctionColorDirectionalLight"] = rgb("BiomeExtinction")
-SS_V["BiomeExtinctionColorSkylight"] = rgb("BiomeExtinctionSkylight")
-SS_V["BiomeAlbedo"] = rgb("BiomeAlbedo")
-SS_S["BiomeExtinctionDistanceDirectionalLight"] = num("BiomeExtinctionScaleDirectionalLight")
-SS_S["BiomeExtinctionDistanceSkylight"] = num("BiomeExtinctionScaleSkylight")
-SS_S["WaterFogDistance"] = num("WaterFogDistance")
-SS_S["WaterFogDistanceRcp"] = 1.0 / SS_S["WaterFogDistance"]
-SS_S["WaterFogThickness"] = num("WaterFogThickness")
-SS_S["BaseWaterFogThickness"] = num("WaterFogBaseThickness")
-
 # ---- calibration overrides (2026-11-28): applied to the ocean MIC and the box MICs alike, edited per bake iteration ----
 TUNE_S = {}
 TUNE_V = {"BiomeAlbedo": (0.02, 0.45, 1.0, 1.0),
           "BiomeExtinctionColorDirectionalLight": (0.40, 0.92, 0.97, 1.0), "BiomeExtinctionColorSkylight": (0.40, 0.92, 0.97, 1.0)}
 TUNE_MUL = {}  # empty = original L_Main ocean values / converted SN1 box values (reset 2026-11-28)
-for _d, _t in ((BASE_S, TUNE_S), (SS_S, TUNE_S), (BASE_V, TUNE_V), (SS_V, TUNE_V)):
+for _d, _t in ((BASE_S, TUNE_S), (BASE_V, TUNE_V)):
     _d.update(_t)
-for _d in (BASE_S, SS_S):
+for _d in (BASE_S,):
     for _k, _m in TUNE_MUL.items():
         _d[_k] *= _m
 
@@ -155,16 +93,10 @@ def make_mic(name, S, V):
 if not unreal.EditorLoadingAndSavingUtils.load_map(MAP):
     die("load_map failed")
 
-targets = []  # (actor, mic name, S, V)
-boxes = sorted([a for a in eas.get_all_level_actors() if SET_TAG in [str(t) for t in a.tags]], key=lambda a: a.get_actor_label())
 ocean = [a for a in eas.get_all_level_actors() if a.get_class().get_name() == OCEAN_CLASS]  # object names are not stable across saves (_1, _3 ...)
 if len(ocean) != 1:
     die(f"{len(ocean)} actors of class {OCEAN_CLASS} (expected 1)")
-targets.append((ocean[0], "MI_WV_Ocean", BASE_S, BASE_V))
-for a in boxes:
-    i = int(a.get_actor_label().rsplit("_", 1)[1])
-    targets.append((a, f"MI_WV_SS_{i:03d}", SS_S, SS_V))
-log(f"{len(boxes)} {SET_TAG} boxes + ocean region")
+targets = [(ocean[0], "MI_WV_Ocean", BASE_S, BASE_V)]
 
 
 def smc(actor):
@@ -205,7 +137,7 @@ for a0n, name, S, V, _stale in targets:
         ok = ns == len(S) and nv == len(V) and abs(fd - S["WaterFogDistance"]) < 1e-3 * S["WaterFogDistance"]
         bo = m.get_editor_property("base_property_overrides")
         ok = ok and bo.get_editor_property("override_blend_mode")
-        if name == "MI_WV_Ocean" or name.endswith("_000"):
+        if True:
             log(f"{name}: {ns} scalars {nv} vectors fog={fd} blend={bo.get_editor_property('blend_mode')} parent={m.get_editor_property('parent').get_name()}")
     if not ok:
         log(f"BAD {a0n} material={m.get_path_name() if m else None} want {name}")

@@ -251,7 +251,10 @@ if MODE == "bp_pp" then
         P(tag .. " " .. nameOf(target) .. " weight=" .. str(try(function() return c.BlendWeight end)) .. " prio=" .. str(try(function() return c.Priority end))
             .. " enabled=" .. str(try(function() return c.bEnabled end)) .. " unbound=" .. str(try(function() return c.bUnbound end))
             .. " ovSat=" .. str(try(function() return s.bOverride_ColorSaturation end)) .. " sat=" .. vec(try(function() return s.ColorSaturation end))
-            .. " satW=" .. str(try(function() return s.ColorSaturation.W end)))
+            .. " satW=" .. str(try(function() return s.ColorSaturation.W end))
+            .. " bias=" .. str(try(function() return s.AutoExposureBias end)) .. " ovBias=" .. str(try(function() return s.bOverride_AutoExposureBias end))
+            .. " expMin=" .. str(try(function() return s.AutoExposureMinBrightness end)) .. " expMax=" .. str(try(function() return s.AutoExposureMaxBrightness end))
+            .. " skyLeak=" .. str(try(function() return s.LumenSkylightLeaking end)))
     end
     if ARGS:match("^orig") then
         pcall(function() c.Settings.bOverride_ColorSaturation = false end)
@@ -260,14 +263,15 @@ if MODE == "bp_pp" then
         rb("RESTORE")
         return true, "bp_pp restore"
     end
-    local w, sat = ARGS:match("^(%S+)%s+(%S+)")
-    w, sat = tonumber(w), tonumber(sat)
-    if not w or not sat then return false, "usage: bp_pp <weight> <sat> | orig" end
+    local w, sat, bias = ARGS:match("^(%S+)%s+(%S+)%s*(%S*)")
+    w, sat, bias = tonumber(w), tonumber(sat), tonumber(bias)
+    if not w or not sat then return false, "usage: bp_pp <weight> <sat> [bias] | orig" end
     pcall(function() c.bEnabled = true; c.BlendWeight = w end)
     pcall(function()
         local s = c.Settings
         s.bOverride_ColorSaturation = true
         s.ColorSaturation.X = sat; s.ColorSaturation.Y = sat; s.ColorSaturation.Z = sat; s.ColorSaturation.W = 1.0
+        if bias then s.bOverride_AutoExposureBias = true; s.AutoExposureBias = bias end
     end)
     rb("SET")
     after(3, function() rb("AFTER3S") end)

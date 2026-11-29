@@ -1,0 +1,87 @@
+{
+ "game": "SN1",
+ "shot": "kelp_forest_view",
+ "biome": "kelpForest",
+ "image": "shot.png",
+ "capture_time_utc": "2026-11-29T13:46:01Z",
+ "capture_time_local": "2026-11-29T21:46:01+08:00",
+ "source": "src/tools/sn1_run.sh samples_capture.sn1s + sn1_live.py import-captures (SN1Inspector)",
+ "notes": "",
+ "name": "view_kelp",
+ "utc": "2026-11-29T13:46:01.3742179Z",
+ "camera": {
+  "pos": [
+   -268.836151,
+   -45.27176,
+   41.02555
+  ],
+  "euler": [
+   21.6600037,
+   87.81,
+   0
+  ],
+  "yaw": 87.81,
+  "pitch_up": -21.6600037,
+  "roll": 0,
+  "fovV": 60,
+  "fovH": 91.49284,
+  "aspect": 1.77777779,
+  "screen": [
+   1280,
+   720
+  ],
+  "player": [
+   -268.72,
+   -45.3766174,
+   41.03
+  ],
+  "depth": 45.3766174,
+  "playerBiome": "kelpForest",
+  "biome": "kelpForest",
+  "biomeVisual": "kelpForest",
+  "settingsFound": true,
+  "settings": {
+   "absorption": [
+    80,
+    25,
+    30
+   ],
+   "scattering": 1.4,
+   "scatteringColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "murkiness": 0.16,
+   "emissive": [
+    0.9337192,
+    1,
+    0,
+    1
+   ],
+   "emissiveScale": 0.01,
+   "startDistance": 25,
+   "sunlightScale": 1,
+   "ambientScale": 1.5,
+   "temperature": 27,
+   "derived_extinction_per_m": [
+    0.13024,
+    0.0422399975,
+    0.05024
+   ],
+   "derived_scattering_per_m": 0.00223999983,
+   "derived_scattering_rgb_per_m": [
+    0.00223999983,
+    0.00223999983,
+    0.00223999983
+   ],
+   "derived_emissive": [
+    8.5579406e-05,
+    0.0001,
+    0
+   ]
+  },
+  "dayScalar": 0.472365826
+ }
+}

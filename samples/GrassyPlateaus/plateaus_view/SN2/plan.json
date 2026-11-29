@@ -1,0 +1,39 @@
+{
+ "name": "sn1cmp_plateaus_view",
+ "worldLevel": null,
+ "start": "new",
+ "waypoints": [
+  {
+   "name": "plateaus_view",
+   "at": [
+    -2897,
+    -49099,
+    -8009
+   ],
+   "views": "fixed",
+   "yaw": -134.49,
+   "pitch": -15.53,
+   "fov": 91.49,
+   "o2": true
+  }
+ ],
+ "settleSeconds": 15,
+ "_sn1": {
+  "player": [
+   -490.99,
+   -80.09,
+   -28.97
+  ],
+  "camera": [
+   -490.8989,
+   -80.01993,
+   -28.8804932
+  ],
+  "biome": "GrassyPlateaus",
+  "fovV": 60,
+  "screen": [
+   1280,
+   720
+  ]
+ }
+}

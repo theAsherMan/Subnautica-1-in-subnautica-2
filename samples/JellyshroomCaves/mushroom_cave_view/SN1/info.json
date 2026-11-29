@@ -1,0 +1,87 @@
+{
+ "game": "SN1",
+ "shot": "mushroom_cave_view",
+ "biome": "JellyshroomCaves",
+ "image": "shot.png",
+ "capture_time_utc": "2026-11-29T13:46:37Z",
+ "capture_time_local": "2026-11-29T21:46:37+08:00",
+ "source": "src/tools/sn1_run.sh samples_capture.sn1s + sn1_live.py import-captures (SN1Inspector)",
+ "notes": "",
+ "name": "view_mushroom",
+ "utc": "2026-11-29T13:46:37.8945273Z",
+ "camera": {
+  "pos": [
+   -356.045319,
+   -211.638458,
+   -185.822769
+  ],
+  "euler": [
+   20.7800064,
+   342.92,
+   -6.848821e-07
+  ],
+  "yaw": 342.92,
+  "pitch_up": -20.7800064,
+  "roll": -6.848821e-07,
+  "fovV": 60,
+  "fovH": 91.49284,
+  "aspect": 1.77777779,
+  "screen": [
+   1280,
+   720
+  ],
+  "player": [
+   -356.08,
+   -211.75,
+   -185.71
+  ],
+  "depth": 211.75,
+  "playerBiome": "JellyshroomCaves",
+  "biome": "JellyshroomCaves",
+  "biomeVisual": "JellyshroomCaves",
+  "settingsFound": true,
+  "settings": {
+   "absorption": [
+    3,
+    3,
+    3
+   ],
+   "scattering": 0,
+   "scatteringColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "murkiness": 0.5,
+   "emissive": [
+    0.57,
+    0.33866784,
+    0.852941155,
+    1
+   ],
+   "emissiveScale": 0.05,
+   "startDistance": 25,
+   "sunlightScale": 0,
+   "ambientScale": 0,
+   "temperature": 24,
+   "derived_extinction_per_m": [
+    0.015,
+    0.015,
+    0.015
+   ],
+   "derived_scattering_per_m": 0,
+   "derived_scattering_rgb_per_m": [
+    0,
+    0,
+    0
+   ],
+   "derived_emissive": [
+    0.000142323348,
+    4.693275e-05,
+    0.000348740752
+   ]
+  },
+  "dayScalar": 0.4723664
+ }
+}

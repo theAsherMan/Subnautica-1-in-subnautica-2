@@ -1,0 +1,44 @@
+{
+ "biome": "safeShallows",
+ "_note": "Safe Shallows ambience bundle = the look calibrated 2026-11-28/29 (research/features/sn2_water_calibration.md 'At-source bake and verify'). water_light = the ocean region's WaterLightSettings (sn2world_map.py WATER_LIGHT_SETTINGS: BiomeExtinction (0.75,0.90,0.97), Skylight (0.65,0.87,0.96)). volume_material = the MI_WV_Ocean values (L_Main base + sn2world_water_mats.py TUNE_V). Stamp: src/modkit/scripts/sn1biome_stamp.py. Keys starting with _ are comments.",
+ "water_light": {
+  "BiomeExtinction": [0.75, 0.90, 0.97],
+  "BiomeExtinctionSkylight": [0.65, 0.87, 0.96],
+  "BiomeExtinctionScaleDirectionalLight": 12.5,
+  "BiomeExtinctionScaleSkylight": 17.5,
+  "BiomeAlbedo": [0.10000000149011612, 0.29499998688697815, 1.0],
+  "WaterFogDistance": 7500.0,
+  "WaterFogThickness": 10.0,
+  "WaterFogBaseThickness": 4.0,
+  "BiomeBlendType": "XYSeperateZ",
+  "BiomeBlendDistanceXYAndZ": [2000.0, 100.0],
+  "CausticsSettings": {"DepthFadeMax": 45000.0}
+ },
+ "volume_material": {
+  "_note": "Parameters of the baked MI_OceanVolume instance on WaterStaticMeshComponent (the fog / in-scatter shader inputs); one MIC per region, MI_WV_<biome>_<NNN>. Equal to MI_WV_Ocean (BASE_S/BASE_V + TUNE_V in sn2world_water_mats.py).",
+  "scalars": {
+   "BiomeExtinctionDistanceDirectionalLight": 12.5, "BiomeExtinctionDistanceSkylight": 17.5, "BiomeAlbedoDesaturation": 0.0,
+   "BiomeAlbedoBrightness": 1.0, "BiomeNeutralizationNear": 0.0, "BiomeNeutralizationFar": 0.0, "WaterFogDistanceRcp": 0.00013333333333333334,
+   "WaterFogDistance": 7500.0, "WaterFogThickness": 10.0, "BaseWaterFogThickness": 4.0, "WaterFogOpacityWeight": 1.0,
+   "CurrentWaterBodyIndex": 0.0, "CurrentWaterBodyBlendType": 1.0
+  },
+  "vectors": {
+   "BiomeExtinctionColorDirectionalLight": [0.40, 0.92, 0.97, 1.0], "BiomeExtinctionColorSkylight": [0.40, 0.92, 0.97, 1.0],
+   "BiomeAlbedo": [0.02, 0.45, 1.0, 1.0], "BiomeAlbedoPower": [1.0, 1.0, 1.0, 1.0], "BiomeAlbedoTint": [1.0, 1.0, 1.0, 1.0],
+   "BiomeEmissive": [0.0, 0.0, 0.0, 1.0]
+  }
+ },
+ "post_process": {
+  "_note": "Region PostProcessComponent: fixed exposure (min = max = EV 0, bias 2.4) and Lumen skylight leak 0.27, the values of the global SN2_ExposurePPV. blend_radius = stock Safe-Shallows-like region B (2000).",
+  "auto_exposure_min": 0.0,
+  "auto_exposure_max": 0.0,
+  "auto_exposure_bias": 2.4,
+  "lumen_skylight_leaking": 0.27,
+  "blend_radius": 2000.0
+ },
+ "audio": {
+  "_note": "Not stamped yet: needs a UWEMusicVolume actor with MusicVolumeComponent.Config = the asset (UNTESTED in L_SN2World). Stock assets exist for Safe Shallows.",
+  "music": "/Game/Data/AudioData/MusicData/DA_Music_Shallows_Playlist",
+  "ambience": "/Game/Data/AudioData/MusicData/DA_Ambience_Shallows_Coral_Gardens"
+ }
+}

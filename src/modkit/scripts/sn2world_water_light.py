@@ -2,7 +2,7 @@
 sn2_water_calibration.md "calib3 results"):
   1. the ocean region BP_UWEOceanBiomeRegionActor_C (the single one): BiomeVolumeComponent.WaterLightSettings.BiomeExtinction / BiomeExtinctionSkylight.
   2. the sky BP_UWESky_C_0: its ExponentialHeightFog component VolumetricFogExtinctionScale = 0 (removes the milky sky-fog volumetric veil underwater).
-  3. the unbound PostProcessVolume (label SN2_ExposurePPV, name PostProcessVolume_0, priority 10): LumenSkylightLeaking override, and fixed exposure
+  3. the unbound PostProcessVolume (label SN2_ExposurePPV, name PostProcessVolume_0, priority 0, below every region PP): LumenSkylightLeaking override, and fixed exposure
      (min = max = EV 0, bias 2.4 = the pre-bake volume value; bias 0 made the cooked map 5x too dark).
 All other fields stay. The map is loaded fresh from disk; it is NOT rebuilt (sn2world_map.py).
 Run (check, read only, default):  python -I src/modkit/tools/ue_run.py src/modkit/scripts/sn2world_water_light.py     Output lines start with [WaterLight].
@@ -27,6 +27,7 @@ FOG_EXT_SCALE = 0.0
 LEAK = 0.27
 EXPOSURE_EV = 0.0  # fixed exposure: min = max = this (volume bias below is 2.4)
 EXPOSURE_BIAS = 2.4
+PPV_PRIORITY = 0.0  # below every region PP (runtime 43 - slot >= 1), above ocean (-100) and sky (-1000); was 10 until 2026-11-29
 
 
 def log(m):
@@ -135,7 +136,7 @@ def ppv_state():
 
 def ppv_ok():
     s = ppv_state()
-    return (s["unbound"] and s["enabled"] and abs(s["priority"] - 10.0) < 1e-6 and s["ov_leak"] and abs(s["leak"] - LEAK) < 1e-5
+    return (s["unbound"] and s["enabled"] and abs(s["priority"] - PPV_PRIORITY) < 1e-6 and s["ov_leak"] and abs(s["leak"] - LEAK) < 1e-5
             and s["ov_min"] and abs(s["min"] - EXPOSURE_EV) < 1e-5 and s["ov_max"] and abs(s["max"] - EXPOSURE_EV) < 1e-5
             and s["ov_bias"] and abs(s["bias"] - EXPOSURE_BIAS) < 1e-5)
 
@@ -224,6 +225,7 @@ def apply_ppv():
     st.set_editor_property("override_auto_exposure_bias", True)
     st.set_editor_property("auto_exposure_bias", EXPOSURE_BIAS)
     p.set_editor_property("settings", st)
+    p.set_editor_property("priority", PPV_PRIORITY)
     log(f"ppv set -> {ppv_state()}")
 
 

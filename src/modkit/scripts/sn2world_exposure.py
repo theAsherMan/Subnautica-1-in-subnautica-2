@@ -9,7 +9,7 @@ import unreal
 MAP = "/Game/Mods/SN2EmptyWorld/L_SN2World"
 LABEL = "SN2_ExposurePPV"
 EXPOSURE_BIAS = 2.4
-PRIORITY = 10.0
+PRIORITY = 0.0  # was 10 until 2026-11-29: must stay below every region PP (runtime priority 43 - slot >= 1)
 
 
 def log(m):
