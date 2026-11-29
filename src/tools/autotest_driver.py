@@ -1310,6 +1310,49 @@ def run_plan(plan_path):
                 # 2026-11-26: terrain check right after the shot (not before, so the shot timing stays envprobe + cmdWait); log SN1PROBE <name>_<probeAfter>_after
                 if ENG and wp.get("probeAfter"): send_cmd("sn1probe", "%s_%s_after" % (wp["name"], wp["probeAfter"]), 30)
                 return
+            if views == "burst":
+                # 2026-11-28 (src/tools/burst.py): one pose (yaw/pitch as "fixed"), then "frames" captures (default 8) spread over "span" s (default 1.0),
+                # kept in memory during the burst (no disk I/O between captures) and saved afterwards as <wi>_<name>_b<k>.png. Logs BURST lines with
+                # the real capture times and the mean abs pixel change to the previous frame (0 = PrintWindow returned the same frame).
+                o2()
+                if ENG and wp.get("fov"):
+                    ok_f, d_f, _ = send_cmd("fov", str(wp["fov"]))
+                    say("FOV request %s -> ok=%s %s" % (wp["fov"], ok_f, d_f))
+                chk(wi, wp)
+                st = turn_to(wrap(float(wp["yaw"])), float(wp["pitch"]), cal, tol=1.0)
+                o2(); chk(wi, wp)
+                wait_frames(6, 0.0, "wp_%s" % wp["name"])
+                time.sleep(float(wp.get("burstWait", 0)))
+                chk(wi, wp)
+                st = get_state() or st or {"pawn": (0, 0, 0), "cam": (0, 0, 0), "yaw": float("nan"), "pitch": float("nan")}
+                say("VIEWERR burst target yaw=%.1f pitch=%.1f measured yaw=%.2f pitch=%.2f cam=(%.0f,%.0f,%.0f)" % (float(wp["yaw"]), float(wp["pitch"]), st["yaw"], st["pitch"], *st["cam"]))
+                nfr = int(wp.get("frames", 8)); step = float(wp.get("span", 1.0)) / nfr
+                from PIL import ImageChops, ImageStat
+                for attempt in (1, 2):
+                    ims = []; t0 = time.perf_counter()
+                    for k in range(nfr):
+                        due = t0 + k * step
+                        while time.perf_counter() < due: time.sleep(0.002)
+                        tc = time.perf_counter()
+                        ims.append((tc - t0, grab_win() if ENG else screen_grab(), time.perf_counter() - tc))
+                    # a render stall (seen 2026-11-28 in L_Main right after the teleport: frames 2..7 pixel-identical) makes the burst useless: redo once
+                    same = sum(1 for k in range(1, nfr) if ImageChops.difference(ims[k][1], ims[k - 1][1]).getbbox() is None)
+                    if same == 0 or attempt == 2: break
+                    say("BURST_STALL %s: %d of %d frames identical to the previous one; waiting 4 s and repeating the burst" % (wp["name"], same, nfr - 1))
+                    time.sleep(4)
+                prev = None
+                for k, (tk, im, dur) in enumerate(ims):
+                    fn = "%02d_%s_b%d.png" % (wi, wp["name"], k)
+                    im.save(os.path.join(shots_dir, fn))
+                    small = im.convert("L").resize((480, 270))
+                    dif = ImageStat.Stat(ImageChops.difference(small, prev)).mean[0] if prev is not None else float("nan")
+                    prev = small
+                    say("BURST %s t=%.0fms grab=%.0fms diff_prev=%.2f" % (fn, tk * 1000, dur * 1000, dif))
+                    with open(manifest, "a") as f:
+                        f.write("%d\t%s\t%d\t%.2f\t%.1f\t%.1f\t%.1f\t%.1f\t%.1f\t%.1f\t%d\t%s\n" % (wi, wp["name"], k, st["yaw"], *st["pawn"], *st["cam"], int(time.time()), fn))
+                    n += 1
+                print("[driver] BURST %s %d frames over %.0fms yaw=%.1f pitch=%.1f pawn=%s" % (wp["name"], nfr, ims[-1][0] * 1000, st["yaw"], st["pitch"], st["pawn"]), flush=True)
+                return
             if views in ("abs8ud", "down45"):
                 o2()
                 if ENG and wp.get("fov"):

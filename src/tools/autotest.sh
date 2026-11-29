@@ -82,7 +82,7 @@ T0=$(date +%s)   # the timeout covers the whole run: from here (before install/l
 record_slots_pre "$OUT" "$T0"   # slot names + mtimes + run start, for the end-of-run test-world cleanup
 
 if [ "$SN2_INPUT" = engine ]; then METHOD=engine-printwindow; else METHOD=driver-grab; fi
-EXPECTED=$(python -c "import json,sys;print(sum(len([t for t in w.get('steps',[]) if 'shot' in t]) if w.get('views')=='script' else 10 if w.get('views')=='abs8ud' else (1 if w.get('views')=='fixed' else (2 if w.get('views') in ('one','down45','vanish') else 8)) for w in json.load(open(sys.argv[1]))['waypoints']))" "$(cygpath -w "$PLANFILE")")
+EXPECTED=$(python -c "import json,sys;print(sum(len([t for t in w.get('steps',[]) if 'shot' in t]) if w.get('views')=='script' else 10 if w.get('views')=='abs8ud' else int(w.get('frames',8)) if w.get('views')=='burst' else (1 if w.get('views')=='fixed' else (2 if w.get('views') in ('one','down45','vanish') else 8)) for w in json.load(open(sys.argv[1]))['waypoints']))" "$(cygpath -w "$PLANFILE")")
 START=$(python -c "import json,sys;print(json.load(open(sys.argv[1])).get('start','new'))" "$(cygpath -w "$PLANFILE")")
 echo "plan=$PLAN input=$SN2_INPUT method=$METHOD expected=$EXPECTED out=$OUT"
 
