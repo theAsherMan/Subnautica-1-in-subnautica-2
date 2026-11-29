@@ -8,4 +8,4 @@ Where the Lua mods, the modkit and the SN1 tools live in src/.
 - [modkit_setup.md](modkit_setup.md) — Modkit install, layout, prerequisites.
 - [modkit_widgets.md](modkit_widgets.md) — SN2GraphTools widget functions.
 - [mods.md](mods.md) — Code map of the Lua mods.
-- [sn1_tools.md](sn1_tools.md) — SN1 mod and tools code map.
+- [sn1_tools.md](sn1_tools.md) — SN1 mod, area-import tools and SN1 tools code map.

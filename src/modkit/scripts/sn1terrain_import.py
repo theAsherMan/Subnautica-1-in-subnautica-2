@@ -16,6 +16,7 @@ straight down from spot + 3 m.
 Run:  python -I src/modkit/tools/ue_run.py src/modkit/scripts/sn1terrain_import.py        Output lines start with [SN1Terrain].
 """
 import glob
+import json
 import math
 import os
 import re
@@ -74,12 +75,34 @@ def _set_name():
 
 
 SET = _set_name()
-if SET not in SETS:
-    raise RuntimeError(f"unknown set {SET!r}; known: {sorted(SETS)}")
 SET_TAG = f"SN1Terrain_{SET}"
 PREFIX = f"SM_{SET}_tile_"
-SPOT = SETS[SET]["spot"]
 TILE_DIR = os.environ.get("SN1_TILE_DIR", os.path.join(WORKSPACE, "sn1_extract", SET))
+
+
+def _spot_for(set_name):
+    """Known sets: table above. Grid cells (src/tools/sn1_areas.json): the extractor's own open-water point (summary.json
+    selfcheck.water_point_unity, x/z) at its ray-hit height (water_ray_hit_y), so the normal check and the trace start in open water above
+    the seabed and hit this cell's own surface (a cube centre is often buried in rock). Fallback: the cube centre at spot_ray_hit_y."""
+    if set_name in SETS:
+        return SETS[set_name]["spot"]
+    sj = os.path.join(TILE_DIR, "summary.json")
+    if not os.path.isfile(sj):
+        raise RuntimeError(f"unknown set {set_name!r} and no {sj}")
+    with open(sj, encoding="utf-8") as fh:
+        sm = json.load(fh)
+    lo, hi = sm["cube_unity_min"], sm["cube_unity_max"]
+    cx, cy, cz = (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2
+    sc = sm.get("selfcheck") or {}
+    wp, wh = sc.get("water_point_unity"), sc.get("water_ray_hit_y")
+    if wp is not None and wh is not None and not sc.get("water_voxel_inside_solid"):
+        # open-water voxel inside the cube with seabed below it: the cube centre itself is often buried in rock (no ray hit)
+        return (100.0 * wp[2], 100.0 * wp[0], 100.0 * wh)
+    hit = sc.get("spot_ray_hit_y")
+    return (100.0 * cz, 100.0 * cx, 100.0 * (hit if hit is not None else cy))   # unity (x,y,z) -> UE (100z, 100x, 100y)
+
+
+SPOT = _spot_for(SET)
 
 T0 = time.time()
 eal = unreal.EditorAssetLibrary
@@ -288,11 +311,16 @@ for a in got:
     assert flag == unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE, f"{lab}: collision {flag}"
     assert a.get_editor_property("tags")[0] == TAG, lab
     assert a.actor_has_tag(SET_TAG), f"{lab}: missing tag {SET_TAG}"
+    assert U.has_ground_udata(sm), f"{lab}: mesh has no ground user data (Habitat Builder)"
     assert str(a.get_folder_path()) == FOLDER, f"{lab}: folder {a.get_folder_path()}"
     nanite = sm.get_editor_property("nanite_settings").get_editor_property("enabled")
     log(f"  ok {lab}: loc ({l.x:.1f},{l.y:.1f},{l.z:.1f}) complex-as-simple nanite={nanite} folder={a.get_folder_path()} "
         f"material={comp.get_material(0).get_name() if comp.get_material(0) else None}")
-log(f"RELOAD CHECK PASSED: {EXPECTED_TILES} actors of set {SET}, locations, complex-as-simple collision; total tagged {TAG}: {len(every)}")
+log(f"RELOAD CHECK PASSED: {EXPECTED_TILES} actors of set {SET}, locations, complex-as-simple collision, ground user data; total tagged {TAG}: {len(every)}")
+os.makedirs(os.path.join(WORKSPACE, "sn1_import"), exist_ok=True)
+with open(os.path.join(WORKSPACE, "sn1_import", f"result_{SET}.json"), "w", encoding="utf-8") as fh:
+    json.dump({"set": SET, "actors": len(got), "tiles": EXPECTED_TILES, "triangles": tri_total, "triangles_lost": tri_lost,
+               "complex_as_simple": True, "ground_udata": True, "seconds": round(time.time() - T0, 1)}, fh)
 
 world = ues.get_editor_world()
 start = unreal.Vector(SPOT[0], SPOT[1], SPOT[2] + 300.0)

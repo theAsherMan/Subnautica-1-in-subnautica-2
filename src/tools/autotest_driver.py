@@ -1444,6 +1444,11 @@ def run_plan(plan_path):
         if fguard: fguard.stop()
         print("[driver] RESULT DONE"); return 0
     except MenuFail as e:
+        if e.kind == "quit" and not game_pids():
+            # the quit click worked: the game process is gone (the step's end condition just could not see the menu any more)
+            say("CLEAN QUIT path=main_quit exe_exited=True (quit step end condition not seen, but the game process has exited)")
+            if fguard: fguard.stop()
+            print("[driver] RESULT DONE"); return 0
         reason = "quit" if e.kind == "quit" else "menu"
         if ENG and game_pids():
             try:   # evidence for the planner: what the engine sees as visible buttons at the stall

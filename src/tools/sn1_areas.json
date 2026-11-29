@@ -1,0 +1,23 @@
+{
+  "_doc": [
+    "Registry for the SN1 -> SN2 terrain import (src/tools/sn1_import_area.sh, skill import-area). No machine paths.",
+    "Cell grid: cell (i,j,k) is the cube Unity x in [-250+500i, 250+500i], y in [-400+500j, 100+500j], z in [-250+500k, 250+500k] (metres).",
+    "Set name of a cell: c<i>_<j>_<k>, with 'm' replacing the minus sign (cm1_0_2 = cell (-1,0,2)). Each set becomes the editor actor tag SN1Terrain_<set>.",
+    "Legacy sets keep their own names and exact bounds: origin = cell (0,0,0) (already imported, never re-imported under another name); spot1 is NOT on the grid (research/terrain/extract.md §7).",
+    "places: {name: {center:[x,y,z] (Unity metres), radius_m}} - add your own; 'import <name>' then imports every cell the sphere touches that holds terrain surface.",
+    "calibration: constants used only for the plan estimates (from the origin cell: 1,885,806 triangles, 16 tiles, about 4 min editor import, 348 MB installed .ucas)."
+  ],
+  "cell_size_m": 500,
+  "cell_min_offset_m": [-250, -400, -250],
+  "legacy": {
+    "origin": {"cell": [0, 0, 0], "umin": [-250, -400, -250], "umax": [250, 100, 250], "imported": true},
+    "spot1": {"cell": null, "umin": [-1495.47, -517.33, -39.55], "umax": [-995.47, -17.33, 460.45], "imported": true}
+  },
+  "places": {},
+  "calibration": {
+    "origin_triangles": 1885806,
+    "editor_minutes_per_mtri": 2.2,
+    "cooked_mb_per_mtri": 185,
+    "min_mixed_trees_for_surface": 10
+  }
+}

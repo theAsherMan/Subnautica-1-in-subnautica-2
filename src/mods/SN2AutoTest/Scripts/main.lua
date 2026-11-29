@@ -737,7 +737,7 @@ function verbs.sn1probe(args)
         for _, a in ipairs(findAll("StaticMeshActor")) do
             all = all + 1
             local nm = nameOf(a)
-            if tagHas(a, "SN1Terrain") or nm:find("spot1_tile", 1, true) then
+            if tagHas(a, "SN1Terrain") then
                 tagged = tagged + 1
                 local loc, hid, mesh, mat, vis, hig, col, reg = "?", "?", "nil", "nil", "?", "?", "?", "?"
                 local comp = nil
@@ -1467,7 +1467,7 @@ function verbs.storygoal(args)
     end
     return false, "all methods failed"
 end
--- terraincensus <label>: read-only, one line per prefix (SM_origin_tile_, SM_spot1_tile_) + the lifepod. Distinguishes gone / hidden / not rendered.
+-- terraincensus <label>: read-only, one line for SM_origin_tile_ and one for ALL SN1Terrain tiles of any set (tag SN1Terrain or mesh SM_<set>_tile_) + the lifepod. Distinguishes gone / hidden / not rendered.
 function verbs.terraincensus(args)
     local label = tostring(args ~= "" and args or "census")
     local function P(s) log("TCENSUS " .. label .. " " .. s) end
@@ -1500,7 +1500,7 @@ function verbs.terraincensus(args)
             if S.minAge == nil or age < S.minAge then S.minAge = age end
         end
     end
-    local prefixes = { "SM_origin_tile_", "SM_spot1_tile_" }
+    local prefixes = { "SM_origin_tile_", "SN1Terrain_any" }
     local S = {}
     for _, p in ipairs(prefixes) do S[p] = { found = 0, valid = 0, hidden = 0, vis = 0, hig = 0, reg = 0, nocomp = 0, recent = 0, rcallable = 0, lcallable = 0 } end
     local okA, errA = pcall(function()
@@ -1513,7 +1513,13 @@ function verbs.terraincensus(args)
                 if isValid(m) then mnm = nameOf(m) end
             end)
             for _, p in ipairs(prefixes) do
-                if nm:sub(1, #p) == p or mnm:sub(1, #p) == p then stats(a, S[p]) end
+                local hit
+                if p == "SN1Terrain_any" then
+                    hit = tagHas(a, "SN1Terrain") or mnm:match("^SM_.+_tile_%d+_%d+") ~= nil
+                else
+                    hit = nm:sub(1, #p) == p or mnm:sub(1, #p) == p
+                end
+                if hit then stats(a, S[p]) end
             end
         end
     end)
@@ -1541,7 +1547,7 @@ function verbs.terraincensus(args)
     local pawnz = "?"
     pcall(function() local l = getPawn(pc):K2_GetActorLocation(); pawnz = string.format("%.0f,%.0f,%.0f", l.X, l.Y, l.Z) end)
     P("PAWN " .. pawnz)
-    return true, string.format("origin=%d/%d spot1=%d/%d pods=%d", S[prefixes[1]].valid, S[prefixes[1]].found, S[prefixes[2]].valid, S[prefixes[2]].found, pods)
+    return true, string.format("origin=%d/%d allsets=%d/%d pods=%d", S[prefixes[1]].valid, S[prefixes[1]].found, S[prefixes[2]].valid, S[prefixes[2]].found, pods)
 end
 function verbs.exec(args)
     local name = args:match("^([%w_%-%.]+)$")

@@ -17,6 +17,7 @@ If it is missing, ask the user for the paths and create it.
 ## Where the code lives
 - Lua mods: `src/mods/<Mod>/Scripts/main.lua` (SN2BugShot = F1 bug report, SN2Tadpole = F4, SN2AutoTest + SN2Census = test-only; old SN2WorldProbe/SN2IntroProbe/SN2WorldLevel deleted 2026-11-23, recover with `git show 40820f3:src/mods/<Mod>/Scripts/main.lua`). Terrain is done by the modkit mod `SN2Terrain` (`src/modkit`); the old Lua terrain mod SN2TerrainEdit was deleted 2026-11-16 (recover with `git show e30f3d0:src/mods/SN2TerrainEdit/Scripts/main.lua`). Shell/Python tools: `src/tools/` (all source `src/tools/sn2_env.sh` for paths).
   `src/tools/bin`, `downloads`, `sn2_packaged_files.txt` are gitignored. Code map: `research/code/README.md`.
+- Import SN1 terrain: say "import <area>" -> skill `import-area` -> `bash src/tools/sn1_import_area.sh "<area>" [--dry-run]` (resolve cells, extract, seam check, editor import, cook, in-game check; `research/terrain/import.md` "Import an area").
 - Launch: `bash src/tools/launch_game.sh` (adds `-OverridePlayerStart=Shallows` = intro skipped, empty hotbar; no mod involved).
 - Install: `bash src/tools/install_mod.sh <Mod>`. UE4SS reads Lua only at game launch — a full quit + relaunch is required
   (`src/tools/relaunch_on_exit.sh` in the background, then ask the tester to quit). Save backup: `bash src/tools/backup_saves.sh`.

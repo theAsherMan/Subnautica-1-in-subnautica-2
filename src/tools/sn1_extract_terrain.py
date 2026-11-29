@@ -224,7 +224,93 @@ def edge_table(tris, nv):
     return uk // nv, uk % nv, cnt, tot
 
 
-def make_manifold(verts, tris, ttype, max_pass=4):
+def _resolve_stalled(tris, nv, bad_tris, fan, tl_of, max_combos=50000):
+    """Pass made no split but bad edges remain: the greedy pairing joined everything into one class.
+
+    Per connected cluster of bad edges, try every opposite-direction pairing of each bad edge's triangles,
+    join the pairs at both endpoints on top of the good-edge fans, split vertices by class, and keep the
+    pairing that leaves the fewest bad edges among the edges around the cluster (more classes wins a tie).
+    Geometry is unchanged: only vertex copies are made. Returns {(tri, vertex): copy_index} (0 = keep the
+    vertex id). Raises RuntimeError when a cluster cannot be reduced, so a broken cut never passes silently.
+    """
+    import itertools
+    cpar = {}
+
+    def cf(x):
+        cpar.setdefault(x, x)
+        while cpar[x] != x:
+            cpar[x] = cpar[cpar[x]]
+            x = cpar[x]
+        return x
+    for k in bad_tris:
+        v, u = divmod(k, nv)
+        cpar[cf(v)] = cf(u)
+    clusters = {}
+    for k in bad_tris:
+        clusters.setdefault(cf(divmod(k, nv)[0]), []).append(k)
+    assign = {}
+    for keys in clusters.values():
+        cv = sorted({x for k in keys for x in divmod(k, nv)})
+        cvs = set(cv)
+        opts = []
+        for k in keys:
+            lst = bad_tris[k]
+            plus = [t for t, d in lst if d > 0]
+            minus = [t for t, d in lst if d < 0]
+            a, b = (plus, minus) if len(plus) <= len(minus) else (minus, plus)
+            o = set()
+            for perm in itertools.permutations(b, len(a)):
+                o.add(tuple(sorted(zip(a, perm))) if a is plus else tuple(sorted((p, q) for q, p in zip(a, perm))))
+            opts.append(sorted(o))
+        total = 1
+        for o in opts:
+            total *= len(o)
+        if total > max_combos:
+            raise RuntimeError("make_manifold: %d pairing combinations for one bad-edge cluster (cap %d)" % (total, max_combos))
+        tset = sorted({t for v in cv for t in tl_of[v]})
+        nodes = [(t, v) for t in tset for v in tris[t].tolist() if v in cvs]
+        best = None
+        for combo in itertools.product(*opts):
+            par = {}
+
+            def f(x):
+                par.setdefault(x, x)
+                while par[x] != x:
+                    par[x] = par[par[x]]
+                    x = par[x]
+                return x
+            for k, pairs in zip(keys, combo):
+                v, u = divmod(k, nv)
+                for tp, tm in pairs:
+                    par[f(fan[(tp, v)])] = f(fan[(tm, v)])
+                    par[f(fan[(tp, u)])] = f(fan[(tm, u)])
+            cls = {}
+            copy = {}
+            for (t, v) in nodes:
+                r = f(fan[(t, v)])
+                copy[(t, v)] = cls.setdefault((v, r), sum(1 for kk in cls if kk[0] == v))
+            ids = {}
+            edges = {}
+            for t in tset:
+                tv = [(copy[(t, v)], v) if v in cvs else (0, v) for v in tris[t].tolist()]
+                for i in range(3):
+                    a_, b_ = tv[i], tv[(i + 1) % 3]
+                    if a_[1] not in cvs and b_[1] not in cvs:
+                        continue
+                    key = (a_, b_) if a_ < b_ else (b_, a_)
+                    c, s = edges.get(key, (0, 0))
+                    edges[key] = (c + 1, s + (1 if a_ < b_ else -1))
+            nbad = sum(1 for c, s in edges.values() if c > 2 or (c == 2 and s != 0))
+            score = (nbad, -len(cls))
+            if best is None or score < best[0]:
+                best = (score, dict(copy))
+        if best[0][0] != 0:
+            raise RuntimeError("make_manifold: bad-edge cluster at vertices %s cannot be made manifold by pairing (best %d bad edges left)" % (cv[:6], best[0][0]))
+        assign.update(best[1])
+    return assign
+
+
+def make_manifold(verts, tris, ttype, max_pass=8):
     """Split vertices so no edge is shared by 3+ triangles or by 2 triangles of the same direction.
 
     Surface nets (one vertex per cell) makes such edges where a cell face is ambiguous (checkerboard: two
@@ -248,6 +334,8 @@ def make_manifold(verts, tris, ttype, max_pass=4):
         info["bad_edges_per_pass"].append(nbad)
         if nbad == 0:
             break
+        if len(info["bad_edges_per_pass"]) > 1 and nbad >= info["bad_edges_per_pass"][-2]:
+            raise RuntimeError("make_manifold: pass did not reduce bad edges (%s)" % info["bad_edges_per_pass"])
         badkey = set((lo[bad] * nv + hi[bad]).tolist())
         bv = np.unique(np.concatenate([lo[bad], hi[bad]]))
         flat = tris.reshape(-1)
@@ -318,13 +406,43 @@ def make_manifold(verts, tris, ttype, max_pass=4):
                 if seen[r] != v:
                     tris[t][tris[t] == v] = seen[r]
         if not newv:
-            break
+            assign = _resolve_stalled(tris, nv, bad_tris, fan, tl_of)
+            made = {}
+            for (t, v), c in sorted(assign.items()):
+                if c == 0:
+                    continue
+                if (v, c) not in made:
+                    made[(v, c)] = nv + len(newv)
+                    newv.append(verts[v])
+                tris[t][tris[t] == v] = made[(v, c)]
+            if not newv:
+                raise RuntimeError("make_manifold: stalled with %d bad edges and no split found" % nbad)
         verts = np.concatenate([verts, np.array(newv, verts.dtype)])
     info["vertices_added"] = int(len(verts) - nv0)
     lo, hi, cnt, tot = edge_table(tris, len(verts))
     info["final_bad_edges"] = int(((cnt > 2) | ((cnt == 2) & (tot != 0))).sum())
+    if info["final_bad_edges"]:
+        raise RuntimeError("make_manifold: %d bad edges left after %d passes (per pass %s)" % (info["final_bad_edges"], max_pass, info["bad_edges_per_pass"]))
     info["final_open_edges_total"] = int((cnt == 1).sum())
     return verts, tris, info
+
+
+def dump_bad_edges(verts, tris, off):
+    """Diagnostic (SN1X_DIAG=1): print every remaining bad edge with its triangles, positions and the fan state."""
+    nv = len(verts)
+    lo, hi, cnt, tot = edge_table(tris, nv)
+    bad = (cnt > 2) | ((cnt == 2) & (tot != 0))
+    e = np.concatenate([tris[:, [0, 1]], tris[:, [1, 2]], tris[:, [2, 0]]])
+    tid = np.concatenate([np.arange(len(tris))] * 3)
+    for l, h, c, t in zip(lo[bad], hi[bad], cnt[bad], tot[bad]):
+        m = (np.minimum(e[:, 0], e[:, 1]) == l) & (np.maximum(e[:, 0], e[:, 1]) == h)
+        print("BADEDGE", int(l), int(h), "cnt", int(c), "signed", int(t), "pos", (verts[l] + off).tolist(), (verts[h] + off).tolist(), flush=True)
+        for t_i, ee in zip(tid[m], e[m]):
+            tv = tris[t_i].tolist()
+            print("   tri", int(t_i), tv, "dir", 1 if ee[0] < ee[1] else -1, "pos", [(verts[x] + off).round(3).tolist() for x in tv], flush=True)
+        for v in (int(l), int(h)):
+            tl = np.nonzero((tris == v).any(axis=1))[0]
+            print("   vertex", v, "has", len(tl), "triangles:", tl.tolist(), flush=True)
 
 
 def topo_check(vu, tris, lo_ue, hi_ue, tol_cm=300.0):
@@ -421,7 +539,8 @@ def previews(out, ins, vmin, center, spot, water):
         dr.ellipse([px - 6, py - 6, px + 6, py + 6], outline=col, width=2)
         dr.text((px + 8, py - 6), name, fill=col)
     mark(spot, (255, 255, 255), "spot")
-    mark(water, (255, 255, 0), "water")
+    if water is not None:
+        mark(water, (255, 255, 0), "water")
     dr.text((4, 4), "top surface height y %.0f (blue) .. %.0f (red) m, x right, z up" % (lo + vmin[1] - 3040, hi + vmin[1] - 3040), fill=(255, 255, 255))
     img.save(os.path.join(out, "preview_topdown.png"))
     # cross-section at z = spot z (x horizontal, y up)
@@ -438,7 +557,8 @@ def previews(out, ins, vmin, center, spot, water):
         d2.ellipse([px - 6, py - 6, px + 6, py + 6], outline=col, width=2)
         d2.text((px + 8, py - 6), name, fill=col)
     mark2(spot, (255, 0, 0), "spot")
-    mark2(water, (0, 0, 255), "water")
+    if water is not None:
+        mark2(water, (0, 0, 255), "water")
     d2.text((4, 4), "section at z=%.1f: dark=solid, light=water, x right, y up" % (kz + vmin[2] - 2048 + 0.5), fill=(255, 0, 0))
     img2.save(os.path.join(out, "preview_section.png"))
 
@@ -487,8 +607,13 @@ def main():
     ap.add_argument("--size", type=float, default=500.0)
     ap.add_argument("--tile", type=float, default=125.0)
     ap.add_argument("--out", default=None)
-    ap.add_argument("--water", nargs=3, type=float, default=[-1245.13, -251.99, 209.50])
-    a = ap.parse_args()
+    ap.add_argument("--water", nargs=3, type=float, default=None,
+                    help="Unity point in open water for the self-check; default = auto (non-solid voxel inside the cube nearest its centre)")
+    ap.add_argument("--parse-only", action="store_true", help="parse the arguments, print them and exit (offline check)")
+    a = ap.parse_args([x.strip() for x in sys.argv[1:]])  # strip stray CR/space: argparse treats a negative number plus a trailing CR as an option flag
+    if a.parse_only:
+        print("PARSED center", a.center, "water", a.water, "size", a.size)
+        return
     C = cfg()
     sn1 = C["SN1_GAME_DIR"]
     out = a.out or os.path.join(C["SN2_WORKSPACE"], "sn1_extract", "spot1")
@@ -509,6 +634,8 @@ def main():
     verts, tris, ttype = surface_nets(T, D)
     verts, tris, mfinfo = make_manifold(verts, tris, ttype)
     print("make_manifold", mfinfo, flush=True)
+    if mfinfo["final_bad_edges"] and os.environ.get("SN1X_DIAG"):
+        dump_bad_edges(verts, tris, vmin + ORIGIN + 0.5)
     t_mesh = time.time() - t0
     print("meshed %.1fs verts %d tris %d" % (t_mesh, len(verts), len(tris)), flush=True)
     # unity-metre world coords (voxel centres at +0.5)
@@ -518,6 +645,12 @@ def main():
     cen = (vu[tris[:, 0]] + vu[tris[:, 1]] + vu[tris[:, 2]]) / 3
     keep = np.all((cen >= umin) & (cen < umax), axis=1)
     tris, ttype, cen = tris[keep], ttype[keep], cen[keep]
+    if len(tris) == 0:
+        json.dump({"empty": True, "total_triangles": 0, "cube_unity_min": umin.tolist(), "cube_unity_max": umax.tolist(),
+                   "grid_origin_voxel_index": vmin.tolist(), "tiles": {},
+                   "timing_s": {"total": round(time.time() - t0, 1)}}, open(os.path.join(out, "summary.json"), "w"), indent=1)
+        print("EMPTY cell: 0 triangles", flush=True)
+        return
     ntile = int(np.ceil(a.size / a.tile))
     ti = np.clip(((cen[:, 0] - umin[0]) // a.tile).astype(int), 0, ntile - 1)
     tk = np.clip(((cen[:, 2] - umin[2]) // a.tile).astype(int), 0, ntile - 1)
@@ -535,10 +668,22 @@ def main():
                                             "unity_min_xz": [float(umin[0] + i * a.tile), float(umin[2] + k * a.tile)]}
     # self-checks
     spot = np.array(a.center)
-    water = np.array(a.water)
-    hs = ray_down(vu, tris, spot[0], spot[2], spot[1] + 50)
-    hw = ray_down(vu, tris, water[0], water[2], water[1])
-    wv = np.floor(water - ORIGIN).astype(int) - vmin
+    if a.water is not None:
+        water = np.array(a.water)
+    else:
+        # auto water point: non-solid voxel inside the cube (not the margin) nearest the cube centre
+        lo_i = np.maximum(np.ceil(umin - ORIGIN).astype(np.int64) - vmin, 0)
+        hi_i = np.minimum(np.floor(umax - ORIGIN).astype(np.int64) - vmin, np.array(ins.shape) - 1)
+        sub = ~ins[lo_i[0]:hi_i[0], lo_i[1]:hi_i[1], lo_i[2]:hi_i[2]]
+        water = None
+        if sub.any():
+            idx = np.argwhere(sub) + lo_i
+            cv = (c - ORIGIN) - vmin
+            j = int(np.argmin(((idx + 0.5 - cv) ** 2).sum(axis=1)))
+            water = (idx[j] + vmin + ORIGIN + 0.5).astype(np.float64)
+    hs = ray_down(vu, tris, spot[0], spot[2], spot[1] + 50) if len(tris) else None
+    hw = ray_down(vu, tris, water[0], water[2], water[1]) if (water is not None and len(tris)) else None
+    wv = None if water is None else np.floor(water - ORIGIN).astype(int) - vmin
     sv = np.floor(spot - ORIGIN).astype(int) - vmin
     ue_bmin = to_ue(umin[None])[0]
     ue_bmax = to_ue(umax[None])[0]
@@ -566,8 +711,9 @@ def main():
         "nan_vertices": nan,
         "selfcheck": {
             "spot_ray_hit_y": hs, "spot_height_above_surface_m": None if hs is None else float(spot[1] - hs),
-            "spot_voxel_inside_solid": bool(ins[tuple(sv)]),
-            "water_voxel_inside_solid": bool(ins[tuple(wv)]),
+            "spot_voxel_inside_solid": bool(ins[tuple(sv)]) if all(0 <= sv[i] < ins.shape[i] for i in range(3)) else None,
+            "water_point_unity": None if water is None else water.tolist(),
+            "water_voxel_inside_solid": None if wv is None else bool(ins[tuple(wv)]),
             "water_ray_hit_y": hw, "water_height_above_surface_m": None if hw is None else float(water[1] - hw),
             "seabed_normals_ue": seab, "tile_gap_check": gaps,
         },
