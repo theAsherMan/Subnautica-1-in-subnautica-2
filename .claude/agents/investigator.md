@@ -1,8 +1,8 @@
 ---
 name: investigator
 description: Investigates one focused question. Use it to find the root cause of a specific failure, crash, stall or wrong result, or to research one well-defined topic. Brief it with a single concrete question or symptom, plus pointers to any evidence not yet recorded in research/ (e.g. run folders from this session). Split open-ended or multi-part investigations into separate briefs. It reports the answer with evidence and a recommended fix; it does not apply fixes.
-model: opus
-effort: medium
+model: sonnet
+effort: xhigh
 autoCompactWindow: 500000
 ---
 
