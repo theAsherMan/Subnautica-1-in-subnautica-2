@@ -6,19 +6,23 @@
 #   Opt-in start override for manual use only: SN2_START=<Tag> bash src/tools/launch_game.sh   (adds -OverridePlayerStart=<Tag>; unset/none = nothing added)
 # History: steam://run/<id>//<args>/ did not start the game (2026-11-18); until 2026-11-22 the Shipping exe was started directly with SteamAppId set.
 . "$(dirname "$0")/sn2_env.sh"
-# RAM: only one heavy job (game/editor/cook) at a time across parallel sessions -> src/tools/heavy_lock.sh. SN2_LOCK_WAIT=<s> waits for it (default: try once).
-bash "$(dirname "$0")/heavy_lock.sh" acquire game --wait "${SN2_LOCK_WAIT:-0}" || { echo "NOT LAUNCHED: heavy lock busy (bash src/tools/heavy_lock.sh status)"; exit 4; }
+# RAM: only one heavy job at a time across parallel sessions. The launch is a heavy action (src/tools/heavy_action.sh): a direct call wraps
+# itself in a DETACHED one-step action and returns once the launch is sent; that action keeps the lock until the game exits (tester quits),
+# the claim timeout (SN2_ACTION_TIMEOUT, default 4 h), `heavy_action.sh end`, or the Claude session ends. Busy: exit 4 (SN2_LOCK_WAIT=<s> queues).
+. "$(dirname "$0")/heavy_enter.sh"
+heavy_enter --what game --wait "${SN2_LOCK_WAIT:-0}" --busy-exit 4 --timeout "${SN2_ACTION_TIMEOUT:-14400}" --then wait --detach --note "launch_game" -- "$0" "$@"
+heavy_expect '^Subnautica2-Win64'   # the action keeps the lock for this process once it appears
 # Steam client must be running and logged in (else the game logs "Steam API failed to initialize" and exits, 2026-11-22): ensure_steam starts it
-# minimized (steam.exe -silent) if needed and waits up to SN2_STEAM_WAIT s (default 90); exit 6 (lock released) if it does not become ready.
+# minimized (steam.exe -silent) if needed and waits up to SN2_STEAM_WAIT s (default 90); exit 6 (the action then releases) if it does not become ready.
 . "$(dirname "$0")/autotest_lib.sh"
-ensure_steam "${SN2_STEAM_WAIT:-90}" || { echo "NOT LAUNCHED: Steam not ready"; bash "$(dirname "$0")/heavy_lock.sh" release >/dev/null 2>&1; exit 6; }
+ensure_steam "${SN2_STEAM_WAIT:-90}" || { echo "NOT LAUNCHED: Steam not ready"; exit 6; }
 # steam.exe path: registry HKCU\Software\Valve\Steam\SteamExe, else the path of the running steam.exe process
 STEAMEXE=$(reg query 'HKCU\Software\Valve\Steam' //v SteamExe 2>/dev/null | tr -d '\r' | sed -n 's/^ *SteamExe *REG_SZ *//p')
 if [ -z "$STEAMEXE" ] || ! [ -f "$(cygpath -u "$STEAMEXE" 2>/dev/null)" ]; then
   STEAMEXE=$(powershell -NoProfile -c "(Get-Process steam -ErrorAction SilentlyContinue | Select-Object -First 1).Path" | tr -d '\r')
 fi
 STEAMEXE_U=$(cygpath -u "$STEAMEXE" 2>/dev/null)
-if [ -z "$STEAMEXE" ] || [ ! -f "$STEAMEXE_U" ]; then echo "NOT LAUNCHED: steam.exe path not found"; bash "$(dirname "$0")/heavy_lock.sh" release >/dev/null 2>&1; exit 6; fi
+if [ -z "$STEAMEXE" ] || [ ! -f "$STEAMEXE_U" ]; then echo "NOT LAUNCHED: steam.exe path not found"; exit 6; fi
 ARGS="$*"
 case "${SN2_START:-none}" in none|"") ;; *) ARGS="-OverridePlayerStart=$SN2_START $ARGS";; esac
 # shellcheck disable=SC2086

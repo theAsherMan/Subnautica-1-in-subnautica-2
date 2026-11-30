@@ -5,8 +5,11 @@
 set -euo pipefail
 . "$(dirname "$0")/sn2_env.sh"
 MOD="${1:?mod name}"
-# the game folder is shared by parallel sessions: install only while holding the heavy lock (src/tools/heavy_lock.sh); refreshes it if held
-bash "$(dirname "$0")/heavy_lock.sh" acquire game --wait "${SN2_LOCK_WAIT:-0}" >/dev/null || { echo "NOT INSTALLED: heavy lock busy (bash src/tools/heavy_lock.sh status)"; exit 4; }
+# the game folder is shared by parallel sessions: install only inside a heavy action (src/tools/heavy_action.sh). A direct call wraps
+# itself in a one-step action (tries the lock once, SN2_LOCK_WAIT=<s> queues; exit 4 if not granted). While your own action keeps the game
+# open, install through it: bash src/tools/heavy_action.sh attach -- bash src/tools/install_mod.sh <Mod>  (or relaunch_on_exit.sh --install)
+. "$(dirname "$0")/heavy_enter.sh"
+heavy_enter --what game --wait "${SN2_LOCK_WAIT:-0}" --busy-exit 4 --timeout "${SN2_ACTION_TIMEOUT:-600}" --then close --note "install_mod $MOD" -- "$0" "$@"
 SRC="$SN2_REPO/src/mods/$MOD"
 # refuse Lua files with raw control characters (CR or anything < 0x20 except TAB/LF), see check_lua_ctl.py (2026-11-19 incident)
 python "$(dirname "$0")/check_lua_ctl.py" "$SRC/Scripts/"*.lua || { echo "NOT INSTALLED: raw control characters in Lua (file:line above)"; exit 5; }

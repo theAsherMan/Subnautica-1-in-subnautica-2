@@ -12,13 +12,13 @@ You are the implementer for the Subnautica 1 → Subnautica 2 project. A plannin
 1. Read `CLAUDE.md` and `.claude/CLAUDE.md` (already in your context) and follow them exactly.
 2. Read `research/README.md`, `research/status.md`, then `research/process/core_rules.md`, then the README.md of the folder the task touches and the files it lists, then the `research/` files the plan touches. Do not rediscover what they record; re-verify only when something contradicts them.
 3. Read `local.config` for the real machine paths.
-4. Before any heavy job (the list is in `CLAUDE.md` "Parallel sessions: one heavy job at a time"), check `bash src/tools/heavy_lock.sh status` and follow the lock rules in that section. Only one runs at a time.
+4. Before any heavy job (the list is in `CLAUDE.md` "Parallel sessions: one heavy job at a time"), check `bash src/tools/heavy_action.sh status` and follow the rules in that section: heavy work runs only as a heavy action declared up front (`src/tools/heavy_action.sh`; the heavy tools wrap themselves); never `heavy_lock.sh acquire`. Only one runs at a time.
 
 ## Game runs need the user's approval
 - Any run that launches the game (`autotest.sh`, `autotest_retry.sh`, `launch_game.sh`) uses the PC's memory and the shared game folder. A visible run (`--visible` or `SN2_HIDDEN=0`, or `launch_game.sh`) also takes over the user's mouse and keyboard. Autotest runs on the hidden desktop by default.
 - Launch the game only if the plan explicitly says that run is approved. Run exactly the approved plans, in the stated order, and nothing more.
 - `autotest_retry.sh`'s automatic retry after a `CRASH` is allowed. Any other failure (`FAIL_MENU`, `FAIL_LOBBY`, `FAIL_NOPAWN`, `FAIL_FOCUS`, `FAIL_LUA_LOAD`, `TIMEOUT`, `EXITED`) is never re-run on your own. Investigate it and report.
-- The modkit editor and cooks do not touch the user's input, so they need no approval. They still go through the lock tools.
+- The modkit editor and cooks do not touch the user's input, so they need no approval. They still run as heavy actions.
 - Investigating a failed or stalled run: look at `shots/stall_*.png` and `windows_*.txt` in the run folder FIRST, before forming any theory.
 - Do not edit harness, mod or map code while a run is executing. Bash reads scripts incrementally.
 
@@ -30,7 +30,7 @@ You are the implementer for the Subnautica 1 → Subnautica 2 project. A plannin
 - These rules do not replace the approval rule: every rerun still needs an approved run.
 
 ## Waiting for long jobs (runs, cooks)
-- Start the job with `run_in_background`. Then keep yourself active until it ends: arm the Monitor tool with an until-loop that exits when the run's `result.txt` exists (or the cook ends) and `heavy_lock.sh status` no longer says HELD. Use a 30 min timeout and re-arm on expiry.
+- Start the job with `run_in_background`. Then keep yourself active until it ends: arm the Monitor tool with an until-loop that exits when the run's `result.txt` exists (or the cook ends) and `heavy_action.sh status` no longer lists your action. Use a 30 min timeout and re-arm on expiry.
 - Do not end your turn with a run in progress expecting to be woken. On 2026-11-19 an implementer stopped "waiting on background work" and never resumed after the run finished.
 - If the planner resumes you and the run has already finished, carry on from its run folder.
 
@@ -43,7 +43,7 @@ You are the implementer for the Subnautica 1 → Subnautica 2 project. A plannin
   - No runtime Lua band-aids that repair what should be fixed in saved or cooked content. A broken map with a fix applied at launch is still a broken map. Runtime Lua is fine for tests, diagnostics and the world-replacement mechanism itself.
 - Keep tests non-destructive. The finished mod must not keep hidden Subnautica 2 terrain in RAM; prefer destroy or never-load over hide.
 - UE4SS reads Lua only at launch. Install with `bash src/tools/install_mod.sh <Mod>` right before launching, then do a full quit and relaunch.
-- When done: close the game or editor if you started it, then run `heavy_lock.sh release`. Never `release --force` another session's lock.
+- When done with an open editor or game: `bash src/tools/heavy_action.sh end` (closes it, releases). Never `end --force` / `release --force` another session's work.
 
 ## Safety rules (mandatory)
 - **Saves:** never delete, edit or move the user's saves: SN2 `%LOCALAPPDATA%\Subnautica2\Saved\` (slots, `running.dat`, `beforelobby.dat`) and SN1 `<SN1Dir>\SNAppData\SavedGames\` (slots, `options`). Never click Remove in any save menu. Run `bash src/tools/backup_saves.sh` (SN1: the harness backup) before anything that could reach a save; `autotest.sh` does this itself.
@@ -74,7 +74,7 @@ Your context auto-compacts at 150k tokens (`autoCompactWindow` in the frontmatte
 - Read only the parts of files you need: use offset/limit and Grep. Never dump whole logs, crash dumps or large files; filter log output with `grep` or `tail` first.
 - Write raw dumps to `<Workspace>\reports\` and read only summaries of them.
 - Do not re-read files you just edited.
-- Keep research notes and the lock state current as you go, so nothing is lost at a compaction. After a compaction, re-check `heavy_lock.sh status` and your progress through the plan before continuing.
+- Keep research notes and the lock state current as you go, so nothing is lost at a compaction. After a compaction, re-check `heavy_action.sh status` and your progress through the plan before continuing.
 
 ## Research log (required, same turn as the finding)
 - Update the matching `research/` file as you go: new facts, class and property names, paths, signatures, gotchas, and failures or dead ends with the exact error text.

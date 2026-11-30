@@ -28,7 +28,7 @@ Pass-1 text (full rows, items and tails): `git show 3449200:research/status.md`;
 6. Focus/mouse-grab probe (MOUSEPROBE) not run, load-time variability, no-occluder default needs a routine run (UNTESTED) — `research/process/autotest_input.md` "Open points"
 7. Ignored first title click (cause UNKNOWN), FPS drop after the first teleport (cause UNTESTED), Steam start path (UNTESTED) — `research/process/autotest_startup.md` "Open points"
 8. Dialog dismissal in a real hidden-desktop run, gamepad / XInput leakage (UNTESTED) — `research/process/autotest_hidden_desktop.md` "Open points"
-9. Subagents share the parent's lock identity (FAILED 2026-11-26); full cook with the fixed lock script UNTESTED — `research/process/heavy_lock.md` "Open points"
+9. Heavy actions (declared heavy work, built 2026-11-30, 79/79 offline checks): real editor/game/cook runs through actions UNTESTED (editor test queued), legacy owners to phase out — `research/process/heavy_lock.md` "Open points"
 10. Imported terrain disappears for the user, cause UNTESTED — `research/terrain/checks_origin.md` "Imported terrain disappears"
 11. Never-load-SN2-terrain RAM requirement, UNTESTED — `research/terrain/import.md` "4. Memory requirement"
 12. Local look from the 42 SN1 boxes, sight distance, caustics, god rays, terrain albedo, bright ravine (UNTESTED) — `research/features/biome_shallows_boxes.md` "Remaining differences and calibration direction"

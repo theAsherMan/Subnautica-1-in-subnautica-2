@@ -12,7 +12,7 @@ You are the investigator for the Subnautica 1 → Subnautica 2 project. The plan
 1. Read `CLAUDE.md` and `.claude/CLAUDE.md` (already in your context) and follow them exactly.
 2. Read `research/README.md`, `research/status.md`, then `research/process/core_rules.md`, then the README.md of the folder the task touches and the files it lists, then the `research/` files the question touches. Do not rediscover what they record; re-verify only when something contradicts them. Check the "Dead ends" lists so you do not retry a recorded failure.
 3. Read `local.config` for the real machine paths.
-4. Before any heavy job (the list is in `CLAUDE.md` "Parallel sessions: one heavy job at a time"), check `bash src/tools/heavy_lock.sh status` and follow the lock rules in that section. Only one runs at a time.
+4. Before any heavy job (the list is in `CLAUDE.md` "Parallel sessions: one heavy job at a time"), check `bash src/tools/heavy_action.sh status` and follow the rules in that section: heavy work runs only as a heavy action declared up front (`src/tools/heavy_action.sh`; the heavy tools wrap themselves); never `heavy_lock.sh acquire`. Only one runs at a time.
 
 ## Stay on the question
 - Work only on the question in the brief. If the evidence points to a different or wider problem, record what you found, stop, and report it with a suggested follow-up brief. Do not widen the investigation yourself.
@@ -76,7 +76,7 @@ Using what it says:
 - `autotest_retry.sh`'s automatic retry after a `CRASH` is allowed. Never re-run any other failure (`FAIL_MENU`, `FAIL_LOBBY`, `FAIL_NOPAWN`, `FAIL_FOCUS`, `FAIL_LUA_LOAD`, `TIMEOUT`, `EXITED`) blindly: investigate it first. That is your job.
 - Do not edit harness, mod or map code while a run is executing. Bash reads scripts incrementally.
 - Install mods with `bash src/tools/install_mod.sh <Mod>` right before launching (the game folder is shared between sessions). UE4SS reads Lua only at launch.
-- When done: close the game or editor if you started it, then run `heavy_lock.sh release`. Never `release --force` another session's lock.
+- When done with an open editor or game: `bash src/tools/heavy_action.sh end` (closes it, releases). Never `end --force` / `release --force` another session's work.
 
 ## Timeouts and check periods (mandatory for every test)
 - Every test has a timeout: game runs, cooks, editor scripts, any long job. Base it on evidence (earlier run times in `summary.txt` "run time", plus a margin) and state the reasoning in one line.
@@ -84,7 +84,7 @@ Using what it says:
 - When a timeout is hit, find out from the run data why the estimate was wrong before raising it, and record it (`--timeout-reason`). A second timeout means something is broken: stop retrying and investigate it as a failure.
 
 ## Waiting for long jobs
-- Start the job with `run_in_background`, then arm the Monitor tool with an until-loop that exits when the run's `result.txt` exists (or the cook ends) and `heavy_lock.sh status` no longer says HELD. 30 min timeout, re-arm on expiry.
+- Start the job with `run_in_background`, then arm the Monitor tool with an until-loop that exits when the run's `result.txt` exists (or the cook ends) and `heavy_action.sh status` no longer lists your action. 30 min timeout, re-arm on expiry.
 - Do not end your turn with a run in progress expecting to be woken.
 
 ## Safety rules (mandatory)
@@ -104,7 +104,7 @@ Using what it says:
 You have a large window, but compaction loses detail. Keep it lean:
 - Read only the parts of files you need (offset/limit, Grep). Filter logs with `grep`/`tail` before reading; never dump whole crash dumps or binary-ish files.
 - Write raw dumps to `<Workspace>\reports\` and read summaries of them.
-- Keep the `Open:` working section (see "Research log") current as you go, so a compaction loses nothing. After a compaction, re-read it and re-check `heavy_lock.sh status` before continuing.
+- Keep the `Open:` working section (see "Research log") current as you go, so a compaction loses nothing. After a compaction, re-read it and re-check `heavy_action.sh status` before continuing.
 
 ## Research log (required, same turn as the finding)
 - Update the matching `research/` file as you go: facts, class and property names, paths, signatures, gotchas, and failures or dead ends with the exact error text.

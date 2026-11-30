@@ -7,14 +7,10 @@
 set -euo pipefail
 . "$(dirname "$0")/../../tools/sn2_env.sh"
 MOD="${1:?mod name}"; CHUNK="${2:?chunk id}"
-# RAM: hold the heavy lock (src/tools/heavy_lock.sh) for the whole run; waits up to SN2_LOCK_WAIT s (default 3600). Released at exit only if taken here.
-HL="$SN2_REPO/src/tools/heavy_lock.sh"
-if bash "$HL" check; then
-  bash "$HL" acquire cook >/dev/null   # already ours: refresh the idle timer so the gap before UAT starts cannot look idle
-else
-  bash "$HL" acquire cook --wait "${SN2_LOCK_WAIT:-3600}" --note "cook_install $MOD" || { echo "heavy lock not acquired - abort"; exit 4; }
-  trap 'bash "$HL" release >/dev/null' EXIT
-fi
+# RAM: the cook is a heavy action (src/tools/heavy_action.sh). A direct call wraps itself in a one-step action (queues up to SN2_LOCK_WAIT s,
+# default 3600, exit 4 if not granted; claim timeout SN2_ACTION_TIMEOUT, default 2 h). Inside an action (e.g. after editor steps) it just runs.
+. "$SN2_REPO/src/tools/heavy_enter.sh"
+heavy_enter --what cook --wait "${SN2_LOCK_WAIT:-3600}" --busy-exit 4 --timeout "${SN2_ACTION_TIMEOUT:-7200}" --then close --note "cook_install $MOD" -- "$0" "$@"
 : "${SN2_MODKIT_DIR:?set SN2_MODKIT_DIR in local.config}"
 ENGINE="${SN2_ENGINE_DIR:-$SN2_MODKIT_DIR/UE_5.6_SN2}"
 PROJ="$SN2_MODKIT_DIR/Subnautica2-Project"

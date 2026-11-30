@@ -18,9 +18,9 @@ If it is missing, ask the user for the paths and create it.
 - Lua mods: `src/mods/<Mod>/Scripts/main.lua` (SN2BugShot = F1 bug report, SN2Tadpole = F4, SN2AutoTest + SN2Census = test-only; old SN2WorldProbe/SN2IntroProbe/SN2WorldLevel deleted 2026-11-23, recover with `git show 40820f3:src/mods/<Mod>/Scripts/main.lua`). Terrain is done by the modkit mod `SN2Terrain` (`src/modkit`); the old Lua terrain mod SN2TerrainEdit was deleted 2026-11-16 (recover with `git show e30f3d0:src/mods/SN2TerrainEdit/Scripts/main.lua`). Shell/Python tools: `src/tools/` (all source `src/tools/sn2_env.sh` for paths).
   `src/tools/bin`, `downloads`, `sn2_packaged_files.txt` are gitignored. Code map: `research/code/README.md`.
 - Import SN1 terrain: say "import <area>" -> skill `import-area` -> `bash src/tools/sn1_import_area.sh "<area>" [--dry-run]` (resolve cells, extract, seam check, editor import, cook, in-game check; `research/terrain/import.md` "Import an area").
-- Launch: `bash src/tools/launch_game.sh` (adds `-OverridePlayerStart=Shallows` = intro skipped, empty hotbar; no mod involved).
+- Launch: `bash src/tools/launch_game.sh` (adds `-OverridePlayerStart=Shallows` = intro skipped, empty hotbar; no mod involved). It is a heavy action that holds the lock until the tester quits the game; with installs: `bash src/tools/heavy_action.sh --what game --timeout 14400 --detach -- 'bash src/tools/install_mod.sh <Mod>' 'bash src/tools/launch_game.sh'`.
 - Install: `bash src/tools/install_mod.sh <Mod>`. UE4SS reads Lua only at game launch — a full quit + relaunch is required
-  (`src/tools/relaunch_on_exit.sh` in the background, then ask the tester to quit). Save backup: `bash src/tools/backup_saves.sh`.
+  (`bash src/tools/relaunch_on_exit.sh --install <Mod>` in the background, then ask the tester to quit: it queues for the lock, installs, relaunches). Save backup: `bash src/tools/backup_saves.sh`.
 - Watch results with the Monitor tool on `bash src/tools/watch_log.sh`; re-arm it after expiry and after any session restart.
 - SN1 vs SN2 comparison samples: `samples/<biome>/<shot>/{SN1,SN2}/` (picture + info.json each). When the user says **"use the samples"**, follow
   `samples/README.md` step by step (take the prescribed SN2 photos with one autotest run, `src/tools/samples.py` import + analyze, write each
@@ -32,15 +32,17 @@ If it is missing, ask the user for the paths and create it.
   game code. Investigator only (rules in `.claude/agents/investigator.md`); the planner does not use it. Recipe: `research/process/static_analysis.md` "Static analysis".
 
 ## Parallel sessions: one heavy job at a time
-RAM allows only one of these at a time: the game, the modkit editor, a cook, Subnautica 1 (any SN1 launch, incl. `sn1_run.sh`), or the SN1 builder / terrain extractor. Several sessions may run at once, so they share the lock `bash src/tools/heavy_lock.sh`.
-- This list is the single source of truth: `research/process/heavy_lock.md` and the agent files in `.claude/agents/` point here instead of copying it. When you change it, also update `SN2_HEAVY_PROCS` in `src/tools/heavy_lock.sh` (the process-name prefixes the lock counts as heavy work), and make sure the new job's launcher script takes the lock.
-- Check `heavy_lock.sh status` before planning heavy work.
+RAM allows only one of these at a time: the game, the modkit editor, a cook, Subnautica 1 (any SN1 launch, incl. `sn1_run.sh`), or the SN1 builder / terrain extractor. Several sessions may run at once, so they share one heavy lock. **You never take or release it by hand: declare the heavy work up front as a heavy action** (user rule 2026-11-30):
+  `bash src/tools/heavy_action.sh --what <game|editor|cook|sn1|...> --timeout <claim s> [--wait <queue s>] [--note T] -- '<step 1>' '<step 2>' ...`
+  It takes the lock, runs the steps in order, keeps the lock only while what the steps started still runs (game, editor), then closes it and releases, also on claim timeout, `heavy_action.sh end`, Claude session end, an editor idle 20 min, or a crash. Run it with `run_in_background` (it lasts as long as its steps). `heavy_lock.sh acquire` by hand is refused (exit 7).
+- This list is the single source of truth: `research/process/heavy_lock.md` and the agent files in `.claude/agents/` point here instead of copying it. When you change it, also update `SN2_HEAVY_PROCS` in `src/tools/heavy_lock.sh` (the process-name prefixes the lock counts as heavy work), and make sure the new job's launcher script calls `heavy_enter` (`src/tools/heavy_enter.sh`).
+- Check `bash src/tools/heavy_action.sh status` before planning heavy work.
 - Static analysis (`static_analysis.sh`) is not a heavy job: it only reads, never takes the lock, and may run while another session holds it.
-- launch_game / install_mod / launch_editor / ue_run / cook_install / autotest take or require the lock themselves, and refuse with exit 4, 5 or 2 when another session holds it.
-- To wait for the lock, run `heavy_lock.sh acquire <what> --wait <s>` in the background. Do not poll. Waiters are served in order (FIFO).
-- The lock is a lease: a holder that neither runs a heavy process nor renews (any `acquire`/`check`/`renew`) for 5 min is freed; a dead owner process is freed at once. For a long gap or a non-heavy job (Python extractor) run `heavy_lock.sh hold` in the background.
-- When done: close what you started (game or editor), then run `heavy_lock.sh release`. Never `release --force` another session's lock unless the user says so.
-- Install your mods right before you launch: the game folder is shared between sessions. Details: `research/process/heavy_lock.md` "Parallel sessions".
+- The heavy tools (launch_game, install_mod, launch_editor, cook_install, autotest, autotest_retry, sn1_run, sn1_import_area, burst, gc_ab_test) called directly wrap themselves into a one-step action, so their usual command lines still work (busy: exit 4 or 2; `SN2_LOCK_WAIT=<s>` queues). `launch_game.sh` / `launch_editor.sh` return once the launch is sent; their detached action holds the lock until the game / editor exits.
+- Interactive editor work: open it with `launch_editor.sh` (or as a step), then call `python -I src/modkit/tools/ue_run.py ...` as often as needed; from the session that opened it, ue_run attaches by itself. Any other command inside your open action: `heavy_action.sh attach -- <cmd>`. Finish with `heavy_action.sh end` (quits the editor cleanly, releases).
+- Nesting is safe: a heavy tool or a `heavy_action.sh` call made inside an action (as a step or attached command) runs inline under that action's lock; it never queues behind it.
+- To wait for the lock, give the action `--wait <s>` (FIFO queue); do not poll. Never `heavy_action.sh end --force` / `heavy_lock.sh release --force` another session's work unless the user says so.
+- Install your mods right before you launch, in the same action (the game folder is shared between sessions). Details: `research/process/heavy_lock.md`.
 
 ## Working with the tester
 - The tester (the person at the PC) plays and presses the in-game keys; you cannot. Give the exact key, where to be, and what should happen. Ask what is visible — the log only proves calls ran.

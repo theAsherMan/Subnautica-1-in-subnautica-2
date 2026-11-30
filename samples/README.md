@@ -32,9 +32,9 @@ Tool: `src/tools/samples.py` (`list`, `plan`, `import`, `analyze`; run `python -
 
 ## Procedure: "use the samples"
 
-0. Read `research/status.md` and `research/process/README.md` first, as for any task. Check `bash src/tools/heavy_lock.sh status`. The SN2 run is a
-   heavy job: if another session holds the lock, wait with `bash src/tools/heavy_lock.sh acquire game --wait 3600 --note samples` in the
-   background (do not poll). Never `release --force`.
+0. Read `research/status.md` and `research/process/README.md` first, as for any task. Check `bash src/tools/heavy_action.sh status`. The SN2 run is a
+   heavy job: `autotest.sh` wraps itself in a heavy action that queues up to `SN2_LOCK_WAIT` s (default 3600); run it in the
+   background (do not poll). Never `end --force` / `release --force` another session's work.
 1. `python -I src/tools/samples.py list` shows every sample and when each side was captured. Use all samples unless the user names a
    biome (`--biome <b>`) or shots (`--shot a,b`).
 2. `python -I src/tools/samples.py plan [--biome <b>] [--shot a,b]` writes `src/mods/SN2AutoTest/plans/samples.json` and prints the run command

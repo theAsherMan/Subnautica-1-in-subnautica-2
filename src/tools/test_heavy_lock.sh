@@ -6,7 +6,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 HL="${1:-$HERE/heavy_lock.sh}"
 T="$(mktemp -d)"
 export SN2_LOCK_DIR="$T/locks" SN2_HEAVY_PROCS="sn2testheavy sn2testadopt" SN2_HEAVY_DOTNET="sn2nomatchxyz" SN2_ADOPT_EDITOR="sn2testadopt"
-export SN2_LOCK_IDLE=6 SN2_LOCK_POLL=1 SN2_LOCK_QTTL=5
+export SN2_LOCK_IDLE=6 SN2_LOCK_POLL=1 SN2_LOCK_QTTL=5 SN2_LOCK_DIRECT=1   # direct acquires are refused since 2026-11-30 unless SN2_LOCK_DIRECT=1 (tests)
 unset CLAUDE_PID SN2_LOCK_OWNER SN2_LOCK_OWNER_PID
 FAKE="$T/sn2testheavy.exe"; cp "$(command -v ping)" "$FAKE" 2>/dev/null || cp /c/Windows/System32/PING.EXE "$FAKE"
 ADOPT="$T/sn2testadopt.exe"; cp "$FAKE" "$ADOPT"
@@ -115,7 +115,7 @@ as C acquire game;                           expect "18 queue entry of a dead wa
 
 echo "== orphan guard: a caller whose own session is dead is refused (2026-11-29)"
 reset
-"$FAKE" -n 1 localhost >/dev/null 2>&1 & DP=$!; WP=$(cat /proc/$DP/winpid); wait $DP
+"$FAKE" -n 3 localhost >/dev/null 2>&1 & DP=$!; sleep 0.3; WP=$(cat /proc/$DP/winpid); wait $DP
 SN2_LOCK_OWNER_PID=$WP as O acquire game --wait 5;  expect "19 orphan caller refused at once (rc 3), even with --wait" 3
 [ ! -f "$SN2_LOCK_DIR/heavy.info" ] && ok "19b orphan left no holder entry" || bad "19b orphan wrote heavy.info"
 grep -q 'REFUSE_ORPHAN' "$SN2_LOCK_DIR/history.log" && ok "19c REFUSE_ORPHAN logged" || bad "19c REFUSE_ORPHAN missing"

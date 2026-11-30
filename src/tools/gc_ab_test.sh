@@ -15,6 +15,7 @@
 . "$(dirname "$0")/sn2_env.sh"
 . "$SN2_REPO/src/tools/autotest_lib.sh"
 TOOLS="$SN2_REPO/src/tools"; HL="$TOOLS/heavy_lock.sh"
+GC_ORIG_ARGS=("$@")
 RUNS=10; TIMEOUT=420; STAY=20; FIRST=ON; DRY=0; ONLY=""; DIAG=""; STACKS=""; PASSES=0; WANT=5
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -105,20 +106,21 @@ say "runs=$RUNS timeout=${TIMEOUT}s stay=${STAY}s first-arm=$FIRST dry-run=$DRY"
 [ -f "$OFFDLL" ] && { echo "leftover $OFFDLL exists: resolve by hand first"; DONE_CLEAN=1; exit 2; }
 SHA0=$(sha256sum "$DLL" | cut -d' ' -f1); SIZE0=$(stat -c %s "$DLL")
 say "dwmapi.dll before the test: size $SIZE0 sha256 $SHA0"
-if ! bash "$HL" status | grep -q 'verdict: FREE'; then bash "$HL" status
-  if [ "$DRY" = 1 ]; then say "[dry-run] WARNING: heavy lock not free - a real run would abort here"; else echo "heavy lock not free - abort"; DONE_CLEAN=1; exit 4; fi; fi
+# a real run is one heavy action (src/tools/heavy_action.sh): a direct call wraps itself in it (tries the lock once, exit 4 if not granted)
+if [ "$DRY" = 1 ]; then bash "$HL" status | grep -q 'verdict: FREE' || say "[dry-run] WARNING: heavy lock not free - a real run would abort here"
+else . "$TOOLS/heavy_enter.sh"; DONE_CLEAN=1
+  heavy_enter --what gc_ab --wait 0 --busy-exit 4 --timeout "${SN2_ACTION_TIMEOUT:-$(( RUNS * (TIMEOUT + STAY + 600) + 1800 ))}" --then close --note "gc_ab_test $RUNS runs" -- "$0" "${GC_ORIG_ARGS[@]}"
+  DONE_CLEAN=""
+fi
 if game_up; then
   if [ "$DRY" = 1 ]; then say "[dry-run] WARNING: Subnautica2-Win64-Shipping.exe is running - a real run would abort here"; else echo "Subnautica2-Win64-Shipping.exe is running - abort"; DONE_CLEAN=1; exit 2; fi; fi
 MSYS_NO_PATHCONV=1 schtasks /query /tn SN2_FlushStandby >/dev/null 2>&1 || { echo "scheduled task SN2_FlushStandby not found (research/process/README.md cold-cache recipe) - abort"; DONE_CLEAN=1; exit 2; }
 if [ "$DRY" != 1 ]; then
-  bash "$HL" acquire gc_ab --wait 0 --note "gc_ab_test $RUNS runs" || { echo "heavy lock not acquired - abort"; DONE_CLEAN=1; exit 4; }
-  HL_TAKEN=1
-  # the lock counts as free after SN2_LOCK_IDLE s (10) without a heavy process: refresh it while the game is down between runs
-  ( while true; do sleep 4; bash "$HL" acquire gc_ab --wait 0 >/dev/null 2>&1; done ) & KA=$!
+  # the heavy action renews the lock itself while the game is down between runs
   bash "$TOOLS/backup_saves.sh" || echo "WARNING: save backup failed"
   mkdir -p "$REPORTS"
 else
-  say "[dry-run] heavy_lock acquire gc_ab --wait 0 ; keep-alive refresh every 4 s ; backup_saves.sh"
+  say "[dry-run] heavy_action (kind gc_ab, try once) ; backup_saves.sh"
 fi
 printf '#run\tarm\tverdict\trun_folder\tflush_ok\tflush_s\tboot_to_lobby_s\tlobby_to_world_s\tpurge_s\tresult\tgc_queue\trun_time_s\tforced_kill\n' > "$([ "$DRY" = 1 ] && echo /dev/null || echo "$TSV")"
 
@@ -159,7 +161,6 @@ run_one() {   # $1 index, $2 arm
     return 0
   fi
   mkdir -p "$OUT"
-  bash "$HL" acquire gc_ab --wait 0 >/dev/null 2>&1
   game_up && { echo "game running before run $idx - abort"; STOP=1; return 1; }
   if [ "$NOFLUSH" = 1 ]; then FLUSH_OK=0; FLUSH_S=""; say "warm boot: cold flush skipped (--noflush)"; echo "flush=skipped(noflush)" > "$OUT/flush_mode.txt"
   else

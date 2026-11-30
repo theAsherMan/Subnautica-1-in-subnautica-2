@@ -4,6 +4,7 @@
 # Usage: bash src/tools/autotest_retry.sh <plan-name> --timeout <s> [--check <s>] [--retry-menu] [--visible] [--input os|engine] [--timeout-reason ..] [--after-fix ..]  (options are forwarded to autotest.sh; --timeout is per attempt)
 # (old usage text follows) bash src/tools/autotest_retry.sh <plan-name>      Prints "RETRY_SUMMARY plan attempts=<n> crashes=<c> final=<result>" at the end.
 DIR="$(dirname "$0")"
+AR_ORIG_ARGS=("$@")
 ARGS_IN=(); PASS=(); RETRY_MENU=0
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -19,12 +20,11 @@ PLAN="${1:?plan name}"   # input mode: --input os|engine (default engine; or env
 . "$DIR/sn2_env.sh"
 # refusals (--timeout missing, no Steam, timeout raise/two-timeouts rules) BEFORE the lock is taken: autotest.sh --precheck-only
 bash "$DIR/autotest.sh" "${PASS[@]}" "$PLAN" --precheck-only || exit $?
-# RAM: hold the heavy lock (src/tools/heavy_lock.sh) for the whole run; waits up to SN2_LOCK_WAIT s (default 3600). Released at exit only if taken here.
-HL="$SN2_REPO/src/tools/heavy_lock.sh"
-if ! bash "$HL" check; then
-  bash "$HL" acquire game --wait "${SN2_LOCK_WAIT:-3600}" --note "autotest_retry $PLAN" || { echo "heavy lock not acquired - abort"; exit 2; }
-  trap 'bash "$HL" release >/dev/null' EXIT
-fi
+# RAM: all attempts run in ONE heavy action (src/tools/heavy_action.sh); a direct call wraps itself in it (queues up to SN2_LOCK_WAIT s,
+# default 3600, exit 2 if not granted; claim timeout SN2_ACTION_TIMEOUT, default 3 x (--timeout + 1800)).
+AR_TMO=1800; for ((i = 0; i < ${#PASS[@]}; i++)); do [ "${PASS[i]}" = --timeout ] && AR_TMO="${PASS[i + 1]}"; done
+. "$SN2_REPO/src/tools/heavy_enter.sh"
+heavy_enter --what game --wait "${SN2_LOCK_WAIT:-3600}" --busy-exit 2 --timeout "${SN2_ACTION_TIMEOUT:-$(( 3 * (AR_TMO + 1800) ))}" --then close --note "autotest_retry $PLAN" -- "$0" "${AR_ORIG_ARGS[@]}"
 ATT=0; CR=0; MF=0; RES=""
 while [ $ATT -lt 3 ]; do
   ATT=$((ATT + 1))

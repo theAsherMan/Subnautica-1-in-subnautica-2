@@ -4,7 +4,8 @@
 # <area> = a biome name ("safe shallows"), a place from src/tools/sn1_areas.json, "x y z [radius]" (Unity metres) or "cell:i,j,k;...".
 # Stages (one `STAGE <name> OK|FAIL|SKIP` line each in <Workspace>/reports/sn1import_<area>_<timestamp>.log):
 #   resolve  plan (src/tools/sn1_area_resolve.py); --dry-run stops here, takes no lock
-#   lock     heavy lock once (owner SN2_LOCK_OWNER, default sn1import-<pid>) + a background heartbeat; every child runs under that owner
+#   lock     the run wraps itself in ONE heavy action (src/tools/heavy_action.sh, kind sn1import; queues up to SN2_LOCK_WAIT s, default 10800;
+#            claim timeout SN2_ACTION_TIMEOUT, default 6 h); every child runs inside it, the action releases at the end
 #   extract  per new cell: src/tools/sn1_extract_terrain.py -> <Workspace>/sn1_extract/<set> (auto water point; 0 triangles = empty, skipped);
 #            gate topo_check nonmanifold_edges == 0 and interior_open_edges == 0
 #   seams    src/tools/sn1_seam_check.py between every face-sharing pair of (new + imported) sets: 0 open edges across the shared face
@@ -17,6 +18,7 @@
 # (actors + assets) first when a cell overlaps it. See research/terrain/import.md "Import an area" and .claude/skills/import-area/SKILL.md.
 . "$(dirname "$0")/sn2_env.sh"
 T="$SN2_REPO/src/tools"; MK="$SN2_REPO/src/modkit"; WS="$SN2_WORKSPACE"
+SIA_ORIG_ARGS=("$@")
 AREA=""; DRY=0; REPL=""; REALL=0; NOTEST=0; REGRESS=0
 while [ $# -gt 0 ]; do case "$1" in
   --dry-run) DRY=1; shift;; --replace-legacy) REPL="$2"; shift 2;; --reimport-all) REALL=1; shift;; --no-test) NOTEST=1; shift;;
@@ -54,11 +56,8 @@ stage_end OK "${#NEWSETS[@]} cells to process: ${NEWSETS[*]}$([ $RESUME = 1 ] &&
 
 # ---- lock
 stage_begin lock
-export SN2_LOCK_OWNER="${SN2_LOCK_OWNER:-sn1import-$$}"
-HL="$T/heavy_lock.sh"
-bash "$HL" acquire sn1import --wait "${SN2_LOCK_WAIT:-10800}" --note "sn1_import_area $SLUG" >> "$LOG" 2>&1 || fail "heavy lock not acquired"
-bash "$HL" hold --every 20 --max 21600 >/dev/null 2>&1 &
-HOLD_PID=$!
+. "$T/heavy_enter.sh"
+heavy_enter --what sn1import --wait "${SN2_LOCK_WAIT:-10800}" --busy-exit 1 --timeout "${SN2_ACTION_TIMEOUT:-21600}" --then close --note "sn1_import_area $SLUG" -- "$0" "${SIA_ORIG_ARGS[@]}"
 # Quit the editor after a clean save and wait on real signals. Measured 2026-11-28: quit request -> "Log file closed" took ~6 min
 # (graceful shutdown of a 4.9 GB editor), and the process then stayed alive (idle, no window) until killed. So: wait up to
 # QUIT_MAX s for the editor log to say "Log file closed"; then allow 30 s for the process to exit; if it is still alive its shutdown
@@ -90,11 +89,10 @@ cleanup() {
   if [ "$EDITOR_STARTED" = 1 ] && tasklist 2>/dev/null | grep -qi "^UnrealEditor.exe"; then
     quit_editor_wait
   fi
-  kill "$HOLD_PID" 2>/dev/null
-  if tasklist 2>/dev/null | grep -qi "^UnrealEditor.exe\|^Subnautica2-Win64"; then say "NOTE: a heavy process is still running; lock NOT released"; else bash "$HL" release >> "$LOG" 2>&1; fi
+  # the heavy action around this run closes anything still running and releases the lock
 }
 trap cleanup EXIT
-stage_end OK "owner $SN2_LOCK_OWNER"
+stage_end OK "heavy action $SN2_HEAVY_ACTION"
 
 # ---- extract
 stage_begin extract

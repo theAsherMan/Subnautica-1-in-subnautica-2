@@ -3,11 +3,12 @@
 # 8 frames over 1 s each (autotest view "burst"), compiled into <Workspace>/burst/<ts>/compare_<view>.png (mod above, stock below).
 # Usage: bash src/tools/burst.sh [--only mod|stock] [burst.py plan options: --offset X,Y,Z --mod-at X,Y,Z --views NAME:YAW:PITCH,... --frames N --span S]
 #   --mod-at = absolute camera position (UE cm) for the mod run only, instead of the pod offset (e.g. a shallow SN1 spot; pair with --only mod).
-# Run with run_in_background (two game runs, ~10 min). Takes the heavy lock for the whole job (waits up to SN2_LOCK_WAIT s, default 3600).
+# Run with run_in_background (two game runs, ~10 min). One heavy action for the whole job (queues up to SN2_LOCK_WAIT s, default 3600).
 # Stock run: the LogicMods paks (SN2EmptyWorld, SN2BugShot) are moved to Content/Paks_burst_disabled/ while the lock is held and moved back
 # on exit (trap; a leftover stash from an aborted run is restored first). UE4SS Lua mods (the harness) stay. Start = Shallows (Deep crashes in L_Main).
 . "$(dirname "$0")/sn2_env.sh"
-TOOLS="$SN2_REPO/src/tools"; HL="$TOOLS/heavy_lock.sh"
+TOOLS="$SN2_REPO/src/tools"
+BURST_ORIG_ARGS=("$@")
 ONLY=""; [ "$1" = --only ] && { ONLY="$2"; shift 2; }
 PAKS="$SN2_GAME_DIR/Subnautica2/Content/Paks/LogicMods"
 STASH="$SN2_GAME_DIR/Subnautica2/Content/Paks_burst_disabled"
@@ -22,15 +23,12 @@ restore_paks() {
   done
   rmdir "$STASH" 2>/dev/null
 }
-TAKEN=0
-cleanup() { restore_paks; rm -f "$SN2_REPO/src/mods/SN2AutoTest/plans/burst_mod.json" "$SN2_REPO/src/mods/SN2AutoTest/plans/burst_stock.json"; [ $TAKEN = 1 ] && bash "$HL" release >/dev/null; }
+# the whole job is one heavy action (src/tools/heavy_action.sh); a direct call wraps itself in it (exit 2 if the lock is not granted)
+. "$TOOLS/heavy_enter.sh"
+heavy_enter --what game --wait "${SN2_LOCK_WAIT:-3600}" --busy-exit 2 --timeout "${SN2_ACTION_TIMEOUT:-7200}" --then close --note "burst caustics compare" -- "$0" "${BURST_ORIG_ARGS[@]}"
+cleanup() { restore_paks; rm -f "$SN2_REPO/src/mods/SN2AutoTest/plans/burst_mod.json" "$SN2_REPO/src/mods/SN2AutoTest/plans/burst_stock.json"; }
 trap cleanup EXIT
 trap 'exit 130' INT TERM
-
-if ! bash "$HL" check; then
-  bash "$HL" acquire game --wait "${SN2_LOCK_WAIT:-3600}" --note "burst caustics compare" || { echo "heavy lock not acquired - abort"; exit 2; }
-  TAKEN=1
-fi
 restore_paks   # leftover from an aborted run
 python "$TOOLS/burst.py" plan "$@" || exit 2
 cp "$SN2_REPO/src/mods/SN2AutoTest/plans/burst_mod.json" "$SN2_REPO/src/mods/SN2AutoTest/plans/burst_stock.json" "$OUTD/"

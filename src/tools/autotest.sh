@@ -14,6 +14,7 @@
 #   --timeout-reason "<why>" (needed to raise a timeout after a TIMEOUT), --after-fix "<what>" (needed after two TIMEOUTs in a row),
 #   --keep-world (ONLY when the plan says so: keep the world/save slot the run created; default = the new slot is deleted after the game exited, see cleanup_test_slots in autotest_lib.sh),
 #   --precheck-only (run the refusal checks and exit 0; used by autotest_retry.sh). Exit codes: see autotest_lib.sh.
+AT_ORIG_ARGS=("$@")
 ARGS_IN=(); TIMEOUT=""; CHECK=""; T_REASON=""; AFTER_FIX=""; PRECHECK_ONLY=0; KEEP_WORLD=0
 SN2_HIDDEN="${SN2_HIDDEN:-1}"
 while [ $# -gt 0 ]; do
@@ -41,14 +42,12 @@ PLANFILE="$SN2_REPO/src/mods/SN2AutoTest/plans/$PLAN.json"
 # refusals: before the lock, before any install/launch (exit 8 no --timeout, 6 no Steam, 9 raise without reason, 10 two timeouts in a row)
 autotest_precheck "$PLAN" "$TIMEOUT" "$T_REASON" "$AFTER_FIX" "$SN2_HIDDEN"
 [ "$PRECHECK_ONLY" = 1 ] && { echo "precheck ok plan=$PLAN timeout=$TIMEOUT hidden=$SN2_HIDDEN"; exit 0; }
-# RAM: hold the heavy lock (src/tools/heavy_lock.sh) for the whole run; waits up to SN2_LOCK_WAIT s (default 3600). Released at exit only if taken here.
-HL="$SN2_REPO/src/tools/heavy_lock.sh"
-if ! bash "$HL" check; then
-  bash "$HL" acquire game --wait "${SN2_LOCK_WAIT:-3600}" --note "autotest $PLAN" || { echo "heavy lock not acquired - abort"; exit 2; }
-  HL_TAKEN=1
-fi
-# EXIT trap: record the script's own exit status (OUT/exit_code.txt), append the timeouts.tsv row (EVERY run end that got as far as creating a run folder),
-# release the lock if taken here; the status is preserved
+# RAM: the run is a heavy action (src/tools/heavy_action.sh). A direct call wraps itself in a one-step action that queues up to SN2_LOCK_WAIT s
+# (default 3600; exit 2 if not granted), holds the lock for at most SN2_ACTION_TIMEOUT s (default --timeout + 1800) and always releases.
+. "$SN2_REPO/src/tools/heavy_enter.sh"
+heavy_enter --what game --wait "${SN2_LOCK_WAIT:-3600}" --busy-exit 2 --timeout "${SN2_ACTION_TIMEOUT:-$(( TIMEOUT + 1800 ))}" --then close --note "autotest $PLAN" -- "$0" "${AT_ORIG_ARGS[@]}"
+# EXIT trap: record the script's own exit status (OUT/exit_code.txt), append the timeouts.tsv row (EVERY run end that got as far as creating a run folder);
+# the status is preserved (the heavy action around the run releases the lock)
 on_exit() {
   rc=$?
   if [ -n "${OUT:-}" ] && [ -d "$OUT" ]; then
@@ -60,7 +59,6 @@ on_exit() {
   fi
   # test-world cleanup also on aborted paths (idempotent; skips when the game still runs)
   [ -n "${OUT:-}" ] && [ -d "$OUT" ] && cleanup_test_slots "$OUT" "$KEEP_WORLD"
-  [ -n "${HL_TAKEN:-}" ] && bash "$HL" release >/dev/null 2>&1
   exit $rc
 }
 trap on_exit EXIT
