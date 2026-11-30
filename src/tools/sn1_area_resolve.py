@@ -58,22 +58,42 @@ def batch_path(sn1, bx, by, bz):
                         "CompiledOctreesCache", "compiled-batch-%d-%d-%d.optoctrees" % (bx, by, bz))
 
 
-def scan_batch(path):
-    """125 tree states in order tx*25+ty*5+tz, or None if missing/unsupported."""
+WORLD_TREES = (128, 100, 128)  # 32 m octrees per axis: the world is 4096 x 3200 x 4096 m, so batches at x or z 25 hold only 3 trees there
+
+
+def batch_dims(bx, by, bz):
+    """Octrees per axis stored in batch file (bx,by,bz); edge batches are shorter (3 instead of 5)."""
+    return tuple(min(5, WORLD_TREES[a] - 5 * b) for a, b in enumerate((bx, by, bz)))
+
+
+def scan_batch(path, dims=(5, 5, 5)):
+    """Tree states as a (5,5,5) list-order tx*25+ty*5+tz, or None if missing/unsupported.
+    Edge batches store only dims=(nx,ny,nz) trees, in order (tx*ny+ty)*nz+tz (z fastest); trees beyond the stored
+    ones lie outside the world (state 0 = empty). A tree count that does not match dims is an error."""
     if not os.path.exists(path):
         return None
     d = open(path, "rb").read()
     if struct.unpack_from("<i", d, 0)[0] < 4:
         return None
-    p, out = 4, []
-    for _ in range(125):
+    nx, ny, nz = dims
+    p, st = 4, []
+    for _ in range(nx * ny * nz):
         n = struct.unpack_from("<H", d, p)[0]
         t, dn, lo, hi = d[p + 2], d[p + 3], d[p + 4], d[p + 5]
         if n > 1 or (lo + (hi << 8)) != 0:
-            out.append(2)
+            st.append(2)
         else:
-            out.append(1 if ((t > 0) if dn == 0 else (dn >= 126)) else 0)
+            st.append(1 if ((t > 0) if dn == 0 else (dn >= 126)) else 0)
         p += 2 + 4 * n
+    if p != len(d):
+        raise ValueError("%s: parsed %d bytes of %d with dims %s" % (path, p, len(d), dims))
+    out = [0] * 125
+    i = 0
+    for tx in range(nx):
+        for ty in range(ny):
+            for tz in range(nz):
+                out[tx * 25 + ty * 5 + tz] = st[i]
+                i += 1
     return out
 
 
@@ -98,7 +118,7 @@ class TreeStates:
                     sl = (slice(bx * 5, bx * 5 + 5), slice(by * 5, by * 5 + 5), slice(bz * 5, bz * 5 + 5))
                     if (self.S[sl] >= 0).all():
                         continue
-                    st = scan_batch(batch_path(self.sn1, bx, by, bz))
+                    st = scan_batch(batch_path(self.sn1, bx, by, bz), batch_dims(bx, by, bz))
                     self.S[sl] = 0 if st is None else np.array(st, np.int8).reshape(5, 5, 5)
                     self.dirty = True
 
@@ -235,6 +255,9 @@ def resolve(args_query, a):
         if bname is None:
             return {"error": "no unique biome/place for %r" % q, "candidates": X}
         label = bname
+        if len(X) == 0:
+            return {"error": "biome %r has no footprint in biomeMap.bin (0 pixels, or no component >= 100 px); use Unity coordinates "
+                             "'x y z [radius_m]' or a place from sn1_areas.json" % bname, "candidates": []}
         allc = seabed_cells(ts, X, Z)
         keep = {kk: v for kk, v in allc.items() if v >= a.min_cell_px}
         notes.append("footprint %d px (4 m); the cells are those holding the topmost seabed surface under the footprint: %d cells hold >= %d px (%d smaller dropped)" % (

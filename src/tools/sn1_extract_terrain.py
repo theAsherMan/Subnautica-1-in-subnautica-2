@@ -34,19 +34,28 @@ def batch_path(sn1, bx, by, bz):
                         "CompiledOctreesCache", "compiled-batch-%d-%d-%d.optoctrees" % (bx, by, bz))
 
 
-def read_trees(path):
-    """Returns list of 125 trees, each a uint8 array (n,4) view: type, density, firstChild lo, hi."""
+WORLD_TREES = (128, 100, 128)  # 32 m octrees per axis (world 4096 x 3200 x 4096 m)
+
+
+def read_trees(path, bx, by, bz):
+    """Returns a dict {(tx,ty,tz): uint8 array (n,4)} (type, density, firstChild lo, hi).
+    Edge batches (x or z 25) store only 3 trees on that axis, in order (tx*ny+ty)*nz+tz; the rest lie outside the world."""
     d = open(path, "rb").read()
     ver = struct.unpack_from("<i", d, 0)[0]
     if ver < 4:
         return None
+    nx, ny, nz = (min(5, WORLD_TREES[a] - 5 * v) for a, v in enumerate((bx, by, bz)))
     p = 4
-    trees = []
-    for _ in range(125):
-        n = struct.unpack_from("<H", d, p)[0]
-        p += 2
-        trees.append(np.frombuffer(d, dtype=np.uint8, count=4 * n, offset=p).reshape(n, 4))
-        p += 4 * n
+    trees = {}
+    for tx in range(nx):
+        for ty in range(ny):
+            for tz in range(nz):
+                n = struct.unpack_from("<H", d, p)[0]
+                p += 2
+                trees[(tx, ty, tz)] = np.frombuffer(d, dtype=np.uint8, count=4 * n, offset=p).reshape(n, 4)
+                p += 4 * n
+    if p != len(d):
+        raise ValueError("%s: parsed %d of %d bytes with dims %s" % (path, p, len(d), (nx, ny, nz)))
     return trees
 
 
@@ -83,7 +92,7 @@ def build_grid(sn1, vmin, vmax):
                 if not os.path.exists(path):
                     read.append(((bx, by, bz), "missing"))
                     continue
-                trees = read_trees(path)
+                trees = read_trees(path, bx, by, bz)
                 read.append(((bx, by, bz), "ok" if trees else "badversion"))
                 if not trees:
                     continue
@@ -95,7 +104,9 @@ def build_grid(sn1, vmin, vmax):
                             hi = np.minimum(o + TREE, vmax)
                             if np.any(lo >= hi):
                                 continue
-                            nodes = trees[tx * 25 + ty * 5 + tz]  # Int3.Range order: z fastest, then y, then x
+                            nodes = trees.get((tx, ty, tz))  # missing = outside the world (edge batch)
+                            if nodes is None:
+                                continue
                             if len(nodes) == 1 and nodes[0][0] == 0:
                                 continue
                             decode_tree(nodes, lt, ld)

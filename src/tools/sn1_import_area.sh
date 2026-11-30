@@ -87,7 +87,14 @@ quit_editor_wait() {
 EDITOR_STARTED=0
 cleanup() {
   if [ "$EDITOR_STARTED" = 1 ] && tasklist 2>/dev/null | grep -qi "^UnrealEditor.exe"; then
-    quit_editor_wait
+    if [ "${QUIT_FAILED:-0}" = 1 ] || ! quit_editor_wait; then
+      # Quit request got no "Log file closed" within QUIT_MAX: the editor is hung or unreachable (2026-11-30: kelpForest run 1,
+      # editor idle 20+ min, lock leaked). Imported cells were saved earlier (each import ends with a reload check) and the
+      # run is idempotent, so kill our own editor instead of leaking the lock; failed cells are redone on the rerun.
+      powershell -NoProfile -Command "Get-Process UnrealEditor -ErrorAction SilentlyContinue | Stop-Process -Force" >/dev/null 2>&1
+      sleep 5
+      say "NOTE: editor did not close within ${QUIT_MAX}s after quit request - killed (cells saved before this point are kept)"
+    fi
   fi
   # the heavy action around this run closes anything still running and releases the lock
 }
@@ -156,7 +163,7 @@ for s in "${IMPORTSETS[@]}"; do
   V="$("${PYR[@]}" "$T/sn1_import_helper.py" verify "$WS" "$s")" || fail "state check: ${V//$'\r'/}"; V="${V//$'\r'/}"
   say "  $V"
 done
-quit_editor_wait || fail "editor did not finish shutting down within ${QUIT_MAX}s (log never closed)"
+quit_editor_wait || { QUIT_FAILED=1; fail "editor did not finish shutting down within ${QUIT_MAX}s (log never closed)"; }
 EDITOR_STARTED=0
 [ -n "$REPL" ] && printf '%s\n' "$REPL" > "$WS/sn1_import/legacy_replaced_${REPL}.txt"
 printf '%s\n' "${IMPORTSETS[*]}" > "$PEND"; rm -f "$PEND.cooked"
