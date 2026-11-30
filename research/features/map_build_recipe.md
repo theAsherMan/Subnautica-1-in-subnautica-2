@@ -30,7 +30,7 @@ from the superseded `<Workspace>\WORLD_MODDING_NOTES.md` (outside git, history o
 | 9 | Music and ambience | `UWEMusicVolume`, `FMODAmbientSound` | UNTESTED | `research/features/placement.md` "Music and ambience" |
 | 10 | Creature navigation | Mercuna nav volumes | UNTESTED, not started | `research/features/placement.md` "Creature spawns" |
 | 11 | PDA entries | content plugin | UNTESTED (2026-11-14 notes only) | this file, step 11 |
-| 12 | Boundary, streaming, RAM | edge ring, streamed sub-levels | OPEN | `research/terrain/import.md` "4. Memory requirement" |
+| 12 | Boundary, streaming, RAM | edge ring, World Partition cells | OPEN (recommendation 2026-12-01, UNTESTED) | `research/terrain/streaming.md` |
 | 13 | Verify the area | `sn1_import_area.sh` test stage, "use the samples", `uwconfirm_sn2` | VERIFIED tools 2026-11-27 / 2026-11-29 | `samples/README.md`, `research/process/autotest.md` |
 
 ### 0. Replacement map (once, already built)
@@ -116,9 +116,9 @@ from the superseded `<Workspace>\WORLD_MODDING_NOTES.md` (outside git, history o
 ### 12. World boundary, streaming and RAM
 - Boundary: `BP_EdgeOfWorldVolume_C` ring (58 in L_Main, z = +100 m); `BP_Ocean_C.BodySize` 10 km square. The SN1 map footprint needs the ring
   moved or rebuilt (`research/terrain/import.md` "5. SN1 import design", step 4). UNTESTED.
-- Whole map: 160 m cubes, a 26 x 20 x 26 world. Streaming in sub-levels so the whole map is never resident, and the cooked size (1.31 GB for 7 cells),
-  are open (`research/terrain/extract.md` "Whole-map pipeline"). Never-loaded SN2 terrain is proven by design (own level) but the RAM saving is UNTESTED
-  (`research/terrain/import.md` "4. Memory requirement").
+- Whole map: 160 m cubes, a 26 x 20 x 26 world. At 15 cell sets (240 tiles, 2.9 GB cooked) the game and the editor hit the RAM wall (2026-11-30); imports are paused until the
+  terrain streams by player distance. Recommendation (2026-12-01, UNTESTED): World Partition for L_SN2World, tiles in their own runtime partition, per-player sources built in,
+  plus NavCollision off per tile; plan, acceptance test and the ModActor blocker: `research/terrain/streaming.md`. Never-loaded SN2 terrain is solved by design (own level).
 - Alternative delivery: the first-launch builder builds meshes on the user's PC instead of shipping a cooked pak (`research/sn1/first_launch_builder.md` §10, UNTESTED).
 
 ### 13. Verify the area

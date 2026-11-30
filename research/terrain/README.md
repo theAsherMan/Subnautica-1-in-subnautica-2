@@ -8,3 +8,7 @@ SN1 terrain extraction, import and in-game checks, plus legacy Lua recipes.
 - [import.md](import.md) — Importing SN1 terrain into SN2: editor script, cook, import area.
 - [import_biome_batches.md](import_biome_batches.md) — Crater port batches by biome: run results, RAM/disk use, silent editor after large cells.
 - [legacy_lua.md](legacy_lua.md) — Old Lua terrain recipes and early terrain facts.
+- [streaming.md](streaming.md) — Streaming the imported terrain: per-tile cost, World Partition for L_SN2World (decision, options, plan, acceptance test).
+- [streaming_cost.md](streaming_cost.md) — Per-tile cost of the imported terrain and in-game RAM / VRAM measurements (SN2 lobby baseline, thrash, resident-tile budget).
+- [streaming_sn1.md](streaming_sn1.md) — How SN1 streams its terrain: batch window, clipmap levels, placed-object cells.
+- [streaming_sn2_wp.md](streaming_sn2_wp.md) — SN2 World Partition facts: L_Main grids, server cvars, per-player sources, editor Python API, ModActor streaming-source blocker.

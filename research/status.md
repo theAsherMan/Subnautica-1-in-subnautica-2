@@ -31,7 +31,7 @@ Pass-1 text (full rows, items and tails): `git show 3449200:research/status.md`;
 8. Dialog dismissal in a real hidden-desktop run, gamepad / XInput leakage (UNTESTED) — `research/process/autotest_hidden_desktop.md` "Open points"
 9. Heavy actions (declared heavy work, built 2026-11-30, 83/83 offline checks): only path to the lock (legacy owners, `hold`, bypasses removed); real editor + SN2GraphTools + auto-attach + graceful end VERIFIED 2026-11-30; game launch and cook through actions UNTESTED — `research/process/heavy_lock.md` "Open points"
 10. Imported terrain disappears for the user, cause UNTESTED — `research/terrain/checks_origin.md` "Imported terrain disappears"
-11. Never-load-SN2-terrain RAM requirement, UNTESTED — `research/terrain/import.md` "4. Memory requirement"
+11. Terrain streaming (RAM wall at 15 sets; imports paused): recommended World Partition for L_SN2World, UNTESTED, step 0 spike first, blocker found (ModActor freezes WP sources); measured 2026-12-01: SN2 lobby alone 11.5 GB private, 15 sets add at most 4.3 GB (about 19 MB per tile), VRAM not the limit — `research/terrain/streaming.md` "Streaming the imported terrain"
 12. Local look from the 42 SN1 boxes, sight distance, caustics, god rays, terrain albedo, bright ravine (UNTESTED) — `research/features/biome_shallows_boxes.md` "Remaining differences and calibration direction"
 
 13. Biome look: local look from the 42 boxes, regression rerun, haze/weather, next biomes (UNTESTED) — `research/features/biome_look.md` "Status and next steps"

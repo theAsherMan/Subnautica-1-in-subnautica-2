@@ -6,7 +6,7 @@ Open/design content (UNTESTED unless marked), kept in full in pass 2 (2026-11-28
 - **Ocean depth.** `BP_Ocean_C.BodySize` Z = 1 km (`research/sn2/world_systems.md`), but SN1 goes down to about −1.9 km. Check whether swim physics, pressure and fog work below 1 km, or whether `BodySize` can be raised.
   Note: L_SN2World currently has no water physics outside the pod (FAIL, `research/status.md` / `research/sn2/README.md`).
 - **Map footprint.** SN1 is 4.1 × 4.1 km. It fits inside the 10 × 10 km ocean body; the edge-of-world ring (`BP_EdgeOfWorldVolume_C`) needs to move to the SN1 void edge.
-- **Streaming.** A plain (non-WP) level with thousands of Nanite meshes plus collision keeps everything loaded. Decide between World Partition in a modkit level and level streaming, for the "no hidden map in RAM" rule.
+- **Streaming.** A plain (non-WP) level with thousands of Nanite meshes plus collision keeps everything loaded. Analysed 2026-12-01: World Partition in a modkit level is recommended (UNTESTED), volume-based level streaming ignores remote players; details and plan in `research/terrain/streaming.md`. A runtime builder would need the same per-player streaming manager.
 - **Triangle and disk budget** after decimation, and cook time and RAM for thousands of assets.
 - **Lifepod.** Align the SN1 lifepod start (Safe Shallows, near Unity origin) with SN2's lifepod (`research/sn2/README.md`).
 

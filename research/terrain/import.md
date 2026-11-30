@@ -49,11 +49,9 @@ mesh, outcome = unreal.GeometryScript_NewAssetUtils.create_new_static_mesh_asset
   - FAILED 2026-11-29 (run 6) `EXITED`/`FAIL_QUIT`: the game exited cleanly after the quit click but the driver's quit-step end condition was not seen. Fix in `autotest_driver.py` `except MenuFail`: kind quit with no game pid = `CLEAN QUIT`, DONE. Not separately exercised (run 7 ended DONE normally), so LOGGED only.
 - Run 7 attempt 1 and run 5 attempt 1 crashed with the known lobby-to-LoadMap GC watchdog crash (`FinishDestroy`, queue about 22.8k objects), retried automatically; rate not shown to rise with the 6-cell level: `research/crashes/gc_watchdog_instances.md`.
 
-## 4. Memory requirement: no hidden SN2 terrain in RAM in the finished mod (UNTESTED) — OPEN (2026-11-16)
-- Hide = everything stays resident -> testing only.
-- Destroy on stream-in (current) = actors/components freed after GC (VERIFIED by object counts), but each WP cell still loads and is torn down whenever it streams in; cell package and HLOD proxies remain. Process memory is too noisy to show the delta (`reports\memory_log.csv`, world load adds ~1.7 GB at the same moment).
-- Never load = data-level change, UNTESTED: (a) override `_Generated_` cell packages without landscape/dressing (modkit + IoStore; breaks on every game patch since cells are regenerated/renamed); (b) deactivate Data Layers that carry dressing; (c) **preferred end state: don't load `L_Main` at all, load our own level containing SN1 terrain plus the SN2 systems the game needs (BP_UWESky, BP_Ocean + ocean biome region, player start, WorldPop storage, edge-of-world ring)**. `L_SN2World` is this level (`research/sn2/l_sn2world_map.md`); the finished mod must still prove the RAM saving.
-- Streaming design for many chunks (the whole map) is open: project requirement that the finished mod must not keep a hidden SN2 map in RAM.
+## 4. Memory requirement: no hidden SN2 terrain in RAM in the finished mod (UNTESTED)
+- Never loading SN2 terrain is solved by design: the game opens our own level `L_SN2World` (not `L_Main`), which holds SN1 terrain plus the SN2 systems it needs (`research/sn2/l_sn2world_map.md`). The earlier options (hide, destroy on stream-in, override `_Generated_` cells, deactivate data layers) are not needed; hide keeps everything resident, destroy-on-stream-in still loads every cell.
+- The remaining RAM problem is OUR terrain: all imported tiles are persistent in L_SN2World and load at once (15 sets = 240 tiles, 4.6 GB export data uncompressed; world load 70 s). Streaming it by player distance, with multiplayer: `research/terrain/streaming.md` (recommendation World Partition, plan, acceptance test). Terrain imports stay paused until it exists.
 
 ## 5. SN1 import design (plan, UNTESTED beyond the two cubes)
 1. Extract SN1 terrain: voxel octrees per batch (160 m cubes, a 26x20x26 world); format decoded, pipeline in `research/sn1/README.md` and `extract.md`.

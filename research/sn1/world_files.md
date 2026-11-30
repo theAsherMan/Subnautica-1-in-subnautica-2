@@ -32,7 +32,7 @@ Legal: SN1 data must never be committed or distributed. The finished mod ships a
 | `meta.txt` | 18 B | `39 BlockPrefabs` |
 | `signals.csv` | 737 B | `biome,batch,position,description` rows (signal beacons). One row repeats the lava-zone position |
 | `..\prefabs.db` (in `SNUnmanagedData\`) | 344 KB, 3,336 entries | ClassId → prefab path (§5) |
-| `..\prefabpool.json`, `bytepool.json`, `streaming-*.json`, `clipmaps-*.json` | small | Streamer settings, not yet read |
+| `..\prefabpool.json`, `bytepool.json`, `streaming-*.json`, `clipmaps-*.json` | small | Streamer settings; `streaming-*` and `clipmaps-*` read 2026-12-01 (5x5x5 batch ring, clipmap levels 16 to 256 m cells, only level 0 has colliders): `research/terrain/streaming.md` section 2. `prefabpool.json`, `bytepool.json` not read |
 
 Batch index ranges actually present:
 
