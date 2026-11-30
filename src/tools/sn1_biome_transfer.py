@@ -153,6 +153,23 @@ def find_settings(dump, biome):
     sys.exit("biome %r not in the dump's biomeSettings %s" % (biome, names))
 
 
+def subtract(r, o):
+    """r, o = (x0, x1, z0, z1). r minus o as a list of rectangles (none overlap each other); slivers under 8 m wide are dropped."""
+    if not (r[0] < o[1] and o[0] < r[1] and r[2] < o[3] and o[2] < r[3]):
+        return [r]
+    out = []
+    if r[0] < o[0]:
+        out.append((r[0], o[0], r[2], r[3]))
+    if o[1] < r[1]:
+        out.append((o[1], r[1], r[2], r[3]))
+    mx0, mx1 = max(r[0], o[0]), min(r[1], o[1])
+    if r[2] < o[2]:
+        out.append((mx0, mx1, r[2], o[2]))
+    if o[3] < r[3]:
+        out.append((mx0, mx1, o[3], r[3]))
+    return [q for q in out if q[1] - q[0] >= 8.0 and q[3] - q[2] >= 8.0]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("biome")
@@ -162,15 +179,25 @@ def main():
     ap.add_argument("--y-top", type=float, default=5.0)
     ap.add_argument("--y-bottom", type=float, default=-200.0)
     ap.add_argument("--settings", help="waterbiomes dump (sn1_live.py waterbiomes)")
+    ap.add_argument("--box", nargs=4, type=float, action="append", metavar=("X0", "X1", "Z0", "Z1"),
+                    help="explicit box in Unity metres instead of the biome map (e.g. an AtmosphereVolume footprint; biome need not be in biomes.csv); repeatable; --overlap is ignored")
+    ap.add_argument("--avoid", action="append", metavar="PLAN_JSON",
+                    help="plan file of another biome: this plan's boxes are cut (rectangle subtraction, slivers under 8 m dropped) so no box overlaps one of that plan's boxes (only where the vertical spans also overlap); repeatable")
+    ap.add_argument("--carve", nargs=5, type=float, action="append", metavar=("X0", "X1", "Z0", "Z1", "Y"),
+                    help="every box whose XZ rectangle meets this one gets its bottom raised to Y (Unity metres), so a cave biome below can own the space under it; repeatable")
     ap.add_argument("--out")
     a = ap.parse_args()
     if a.cell % 4:
         sys.exit("--cell must be a multiple of 4")
     C = cfg()
     m, names = load_map(C["SN1_GAME_DIR"])
-    if a.biome not in names:
-        sys.exit("unknown biome %r; known: %s" % (a.biome, names))
-    idx = names.index(a.biome)
+    if a.box:
+        idx = names.index(a.biome) if a.biome in names else -1
+        m = np.full_like(m, 255)
+    else:
+        if a.biome not in names:
+            sys.exit("unknown biome %r; known: %s" % (a.biome, names))
+        idx = names.index(a.biome)
     mask = m == idx
     comps = components(mask)
     keep = np.zeros_like(mask)
@@ -188,12 +215,29 @@ def main():
     miss, extra = int((keep & ~back).sum()), int((back & ~keep).sum())
     boxes = []
     yc, hy = (a.y_top + a.y_bottom) / 2.0, (a.y_top - a.y_bottom) / 2.0
-    for (r0, c0, r1, c1) in rects:
-        x0, x1 = c0 * a.cell - 2048 - a.overlap, (c1 + 1) * a.cell - 2048 + a.overlap
-        z0, z1 = r0 * a.cell - 2048 - a.overlap, (r1 + 1) * a.cell - 2048 + a.overlap
-        boxes.append({"unity_x": [x0, x1], "unity_z": [z0, z1], "unity_y": [a.y_bottom, a.y_top],
-                      "center_ue": [50.0 * (z0 + z1), 50.0 * (x0 + x1), 100.0 * yc],
-                      "half_ue": [50.0 * (z1 - z0), 50.0 * (x1 - x0), 100.0 * hy]})
+    cells = [(c0 * a.cell - 2048 - a.overlap, (c1 + 1) * a.cell - 2048 + a.overlap, r0 * a.cell - 2048 - a.overlap, (r1 + 1) * a.cell - 2048 + a.overlap)
+             for (r0, c0, r1, c1) in rects]
+    cells += [tuple(b) for b in (a.box or [])]
+    avoid = []
+    for pth in (a.avoid or []):
+        avoid += [(bx["unity_x"][0], bx["unity_x"][1], bx["unity_z"][0], bx["unity_z"][1], bx["unity_y"][0], bx["unity_y"][1])
+                  for bx in json.load(open(pth, encoding="utf-8"))["boxes"]]
+    items = []
+    for (x0, x1, z0, z1) in cells:
+        yb = a.y_bottom
+        for (cx0, cx1, cz0, cz1, cy) in (a.carve or []):
+            if x0 < cx1 and cx0 < x1 and z0 < cz1 and cz0 < z1:
+                yb = max(yb, cy)
+        pieces = [(x0, x1, z0, z1)]
+        for (ax0, ax1, az0, az1, ay0, ay1) in avoid:
+            if yb < ay1 and ay0 < a.y_top:
+                pieces = [q for r in pieces for q in subtract(r, (ax0, ax1, az0, az1))]
+        items += [(q[0], q[1], q[2], q[3], yb) for q in pieces]
+    for (x0, x1, z0, z1, yb) in items:
+        yc_, hy_ = (a.y_top + yb) / 2.0, (a.y_top - yb) / 2.0
+        boxes.append({"unity_x": [x0, x1], "unity_z": [z0, z1], "unity_y": [yb, a.y_top],
+                      "center_ue": [50.0 * (z0 + z1), 50.0 * (x0 + x1), 100.0 * yc_],
+                      "half_ue": [50.0 * (z1 - z0), 50.0 * (x1 - x0), 100.0 * hy_]})
     plan = {"biome": a.biome, "biome_index": idx, "cell_m": a.cell, "overlap_m": a.overlap, "min_px": a.min_px, "components": kept,
             "mask_px": int(keep.sum()), "miss_px": miss, "extra_px": extra, "boxes": boxes,
             "formula": "v1 (UNTESTED 2026-11-24): see sn2_light() in src/tools/sn1_biome_transfer.py", "K_M": K_M, "FOG_FULL": FOG_FULL,

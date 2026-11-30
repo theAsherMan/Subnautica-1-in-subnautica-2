@@ -1,0 +1,129 @@
+{
+ "biome": "grassyPlateaus",
+ "_note": "First-guess preset (UNTESTED 2026-11-30): SN1 key 'grassyPlateaus' in WaterBiomeManager.biomeSettings, formula v1 + Safe Shallows anchor correction, see src/tools/sn1_preset_from_anchor.py. Keys starting with _ are comments.",
+ "sn1_settings": {
+  "absorption": [
+   10,
+   4.5,
+   3
+  ],
+  "scattering": 0.4,
+  "murkiness": 0.45,
+  "emissive": [
+   0.266666681,
+   0.498039216,
+   0.6627451,
+   1
+  ],
+  "emissiveScale": 0.06,
+  "sunlightScale": 1.75,
+  "ambientScale": 2,
+  "startDistance": 35
+ },
+ "water_light": {
+  "BiomeExtinction": [
+   0.9425,
+   0.9409,
+   0.9514
+  ],
+  "BiomeExtinctionSkylight": [
+   0.9151,
+   0.9227,
+   0.9354
+  ],
+  "BiomeExtinctionScaleDirectionalLight": 12.5,
+  "BiomeExtinctionScaleSkylight": 17.5,
+  "BiomeAlbedo": [
+   0.7934,
+   0.8345,
+   1.0
+  ],
+  "WaterFogDistance": 20000.0,
+  "WaterFogThickness": 10.0,
+  "WaterFogBaseThickness": 4.0,
+  "BiomeBlendType": "XYSeperateZ",
+  "BiomeBlendDistanceXYAndZ": [
+   2000.0,
+   100.0
+  ],
+  "CausticsSettings": {
+   "DepthFadeMax": 45000.0
+  },
+  "Advanced": {
+   "BiomeEmissive": [
+    3.46833e-05,
+    0.000127338,
+    0.000238053
+   ]
+  }
+ },
+ "volume_material": {
+  "_note": "Derived from water_light with the Safe Shallows relation (src/tools/sn1_preset_from_anchor.py step 3). UNTESTED first guess.",
+  "scalars": {
+   "BiomeExtinctionDistanceDirectionalLight": 12.5,
+   "BiomeExtinctionDistanceSkylight": 17.5,
+   "BiomeAlbedoDesaturation": 0.0,
+   "BiomeAlbedoBrightness": 1.0,
+   "BiomeNeutralizationNear": 0.0,
+   "BiomeNeutralizationFar": 0.0,
+   "WaterFogDistanceRcp": 5e-05,
+   "WaterFogDistance": 20000.0,
+   "WaterFogThickness": 10.0,
+   "BaseWaterFogThickness": 4.0,
+   "WaterFogOpacityWeight": 1.0,
+   "CurrentWaterBodyIndex": 0.0,
+   "CurrentWaterBodyBlendType": 1.0
+  },
+  "vectors": {
+   "BiomeExtinctionColorDirectionalLight": [
+    0.828,
+    0.953,
+    0.9514,
+    1.0
+   ],
+   "BiomeExtinctionColorSkylight": [
+    0.828,
+    0.953,
+    0.9514,
+    1.0
+   ],
+   "BiomeAlbedo": [
+    0.1247,
+    1.0,
+    0.7855,
+    1.0
+   ],
+   "BiomeAlbedoPower": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "BiomeAlbedoTint": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "BiomeEmissive": [
+    3.46833e-05,
+    0.000127338,
+    0.000238053,
+    1.0
+   ]
+  }
+ },
+ "post_process": {
+  "_note": "First guess (UNTESTED): bias = 2.4 + log2(eff), eff = (sunlightScale 1.75 + ambientScale 2 / 1.5) / 2 = 1.54 (floor 2^-3); leaking = 0.27 * eff (0 when eff = 0). SN1 sunlightScale/ambientScale have no per-biome SN2 parameter; this is the nearest.",
+  "auto_exposure_min": 0.0,
+  "auto_exposure_max": 0.0,
+  "auto_exposure_bias": 3.024,
+  "lumen_skylight_leaking": 0.405,
+  "blend_radius": 2000.0
+ },
+ "audio": {
+  "_note": "Not stamped yet (needs a UWEMusicVolume actor). TODO: pick the fitting stock DA_Music_*/DA_Ambience_* asset; null = none chosen yet.",
+  "music": "/Game/Data/AudioData/MusicData/DA_Music_Shallows_Playlist",
+  "ambience": null
+ }
+}

@@ -1,0 +1,129 @@
+{
+ "biome": "kelpForest",
+ "_note": "First-guess preset (UNTESTED 2026-11-30): SN1 key 'kelpForest' in WaterBiomeManager.biomeSettings, formula v1 + Safe Shallows anchor correction, see src/tools/sn1_preset_from_anchor.py. Keys starting with _ are comments.",
+ "sn1_settings": {
+  "absorption": [
+   80,
+   25,
+   30
+  ],
+  "scattering": 1.4,
+  "murkiness": 0.16,
+  "emissive": [
+   0.9337192,
+   1,
+   0,
+   1
+  ],
+  "emissiveScale": 0.01,
+  "sunlightScale": 1,
+  "ambientScale": 1.5,
+  "startDistance": 25
+ },
+ "water_light": {
+  "BiomeExtinction": [
+   0.8479,
+   0.8899,
+   0.8492
+  ],
+  "BiomeExtinctionSkylight": [
+   0.7812,
+   0.8571,
+   0.8032
+  ],
+  "BiomeExtinctionScaleDirectionalLight": 12.5,
+  "BiomeExtinctionScaleSkylight": 17.5,
+  "BiomeAlbedo": [
+   0.6545,
+   1.0,
+   0.6991
+  ],
+  "WaterFogDistance": 9249.7,
+  "WaterFogThickness": 10.0,
+  "WaterFogBaseThickness": 4.0,
+  "BiomeBlendType": "XYSeperateZ",
+  "BiomeBlendDistanceXYAndZ": [
+   2000.0,
+   100.0
+  ],
+  "CausticsSettings": {
+   "DepthFadeMax": 45000.0
+  },
+  "Advanced": {
+   "BiomeEmissive": [
+    8.55794e-05,
+    0.0001,
+    0.0
+   ]
+  }
+ },
+ "volume_material": {
+  "_note": "Derived from water_light with the Safe Shallows relation (src/tools/sn1_preset_from_anchor.py step 3). UNTESTED first guess.",
+  "scalars": {
+   "BiomeExtinctionDistanceDirectionalLight": 12.5,
+   "BiomeExtinctionDistanceSkylight": 17.5,
+   "BiomeAlbedoDesaturation": 0.0,
+   "BiomeAlbedoBrightness": 1.0,
+   "BiomeNeutralizationNear": 0.0,
+   "BiomeNeutralizationFar": 0.0,
+   "WaterFogDistanceRcp": 0.00010811161443073829,
+   "WaterFogDistance": 9249.7,
+   "WaterFogThickness": 10.0,
+   "BaseWaterFogThickness": 4.0,
+   "WaterFogOpacityWeight": 1.0,
+   "CurrentWaterBodyIndex": 0.0,
+   "CurrentWaterBodyBlendType": 1.0
+  },
+  "vectors": {
+   "BiomeExtinctionColorDirectionalLight": [
+    0.5914,
+    0.9118,
+    0.8492,
+    1.0
+   ],
+   "BiomeExtinctionColorSkylight": [
+    0.5914,
+    0.9118,
+    0.8492,
+    1.0
+   ],
+   "BiomeAlbedo": [
+    0.0858,
+    1.0,
+    0.4583,
+    1.0
+   ],
+   "BiomeAlbedoPower": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "BiomeAlbedoTint": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "BiomeEmissive": [
+    8.55794e-05,
+    0.0001,
+    0.0,
+    1.0
+   ]
+  }
+ },
+ "post_process": {
+  "_note": "First guess (UNTESTED): bias = 2.4 + log2(eff), eff = (sunlightScale 1 + ambientScale 1.5 / 1.5) / 2 = 1 (floor 2^-3); leaking = 0.27 * eff (0 when eff = 0). SN1 sunlightScale/ambientScale have no per-biome SN2 parameter; this is the nearest.",
+  "auto_exposure_min": 0.0,
+  "auto_exposure_max": 0.0,
+  "auto_exposure_bias": 2.4,
+  "lumen_skylight_leaking": 0.27,
+  "blend_radius": 2000.0
+ },
+ "audio": {
+  "_note": "Not stamped yet (needs a UWEMusicVolume actor). TODO: pick the fitting stock DA_Music_*/DA_Ambience_* asset; null = none chosen yet.",
+  "music": "/Game/Data/AudioData/MusicData/DA_Music_Shallows_Playlist",
+  "ambience": null
+ }
+}

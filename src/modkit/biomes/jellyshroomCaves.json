@@ -1,0 +1,129 @@
+{
+ "biome": "jellyshroomCaves",
+ "_note": "First-guess preset (UNTESTED 2026-11-30): SN1 key 'jellyshroomCaves' in WaterBiomeManager.biomeSettings, formula v1 + Safe Shallows anchor correction, see src/tools/sn1_preset_from_anchor.py. Keys starting with _ are comments.",
+ "sn1_settings": {
+  "absorption": [
+   3,
+   3,
+   3
+  ],
+  "scattering": 0,
+  "murkiness": 0.5,
+  "emissive": [
+   0.57,
+   0.33866784,
+   0.852941155,
+   1
+  ],
+  "emissiveScale": 0.05,
+  "sunlightScale": 0,
+  "ambientScale": 0,
+  "startDistance": 25
+ },
+ "water_light": {
+  "BiomeExtinction": [
+   0.9812,
+   0.9594,
+   0.9524
+  ],
+  "BiomeExtinctionSkylight": [
+   0.972,
+   0.9467,
+   0.9367
+  ],
+  "BiomeExtinctionScaleDirectionalLight": 12.5,
+  "BiomeExtinctionScaleSkylight": 17.5,
+  "BiomeAlbedo": [
+   0.001,
+   0.001,
+   0.001
+  ],
+  "WaterFogDistance": 20000.0,
+  "WaterFogThickness": 10.0,
+  "WaterFogBaseThickness": 4.0,
+  "BiomeBlendType": "XYSeperateZ",
+  "BiomeBlendDistanceXYAndZ": [
+   2000.0,
+   100.0
+  ],
+  "CausticsSettings": {
+   "DepthFadeMax": 45000.0
+  },
+  "Advanced": {
+   "BiomeEmissive": [
+    0.000142323,
+    4.69328e-05,
+    0.000348741
+   ]
+  }
+ },
+ "volume_material": {
+  "_note": "Derived from water_light with the Safe Shallows relation (src/tools/sn1_preset_from_anchor.py step 3). UNTESTED first guess.",
+  "scalars": {
+   "BiomeExtinctionDistanceDirectionalLight": 12.5,
+   "BiomeExtinctionDistanceSkylight": 17.5,
+   "BiomeAlbedoDesaturation": 0.0,
+   "BiomeAlbedoBrightness": 1.0,
+   "BiomeNeutralizationNear": 0.0,
+   "BiomeNeutralizationFar": 0.0,
+   "WaterFogDistanceRcp": 5e-05,
+   "WaterFogDistance": 20000.0,
+   "WaterFogThickness": 10.0,
+   "BaseWaterFogThickness": 4.0,
+   "WaterFogOpacityWeight": 1.0,
+   "CurrentWaterBodyIndex": 0.0,
+   "CurrentWaterBodyBlendType": 1.0
+  },
+  "vectors": {
+   "BiomeExtinctionColorDirectionalLight": [
+    0.9413,
+    0.9678,
+    0.9524,
+    1.0
+   ],
+   "BiomeExtinctionColorSkylight": [
+    0.9413,
+    0.9678,
+    0.9524,
+    1.0
+   ],
+   "BiomeAlbedo": [
+    0.1311,
+    1.0,
+    0.6556,
+    1.0
+   ],
+   "BiomeAlbedoPower": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "BiomeAlbedoTint": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "BiomeEmissive": [
+    0.000142323,
+    4.69328e-05,
+    0.000348741,
+    1.0
+   ]
+  }
+ },
+ "post_process": {
+  "_note": "First guess (UNTESTED): bias = 2.4 + log2(eff), eff = (sunlightScale 0 + ambientScale 0 / 1.5) / 2 = 0 (floor 2^-3); leaking = 0.27 * eff (0 when eff = 0). SN1 sunlightScale/ambientScale have no per-biome SN2 parameter; this is the nearest.",
+  "auto_exposure_min": 0.0,
+  "auto_exposure_max": 0.0,
+  "auto_exposure_bias": -0.6,
+  "lumen_skylight_leaking": 0.0,
+  "blend_radius": 2000.0
+ },
+ "audio": {
+  "_note": "Not stamped yet (needs a UWEMusicVolume actor). TODO: pick the fitting stock DA_Music_*/DA_Ambience_* asset; null = none chosen yet.",
+  "music": null,
+  "ambience": null
+ }
+}

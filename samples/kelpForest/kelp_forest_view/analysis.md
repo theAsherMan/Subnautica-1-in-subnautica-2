@@ -1,0 +1,23 @@
+# kelpForest/kelp_forest_view - analysis 2026-11-30
+
+SN1 shot 2026-11-29T13:46:01Z | SN2 shot 2026-11-30T09:32:36Z, run `<Workspace>/autotest/20261130_172944_samples`, world L_SN2World, build 131439
+Pose error: none recorded (fixed view, yaw 87.8, pitch -21.7, 46 m)
+SN2 terrain: loaded (trace hit `SM_cm1_0_0_tile_3_2` at 1675 cm, 112/112 tiles visible, HUD "Loading Shaders...")
+Shipped settings: first-guess `src/modkit/biomes/kelpForest.json` stamped on 68 regions (UNTESTED preset, `sn1_preset_from_anchor.py`).
+
+| Metric | SN1 | SN2 |
+|---|---|---|
+| mean RGB | (38, 91, 69) | (1, 32, 45) |
+| blue/red | 1.80 | 42.4 |
+| mean luminance | 78 | 27 |
+
+| Aspect | Verdict |
+|---|---|
+| Water colour / tint | DIFFERENT: SN1 green, SN2 deep blue-teal with red at about 0 |
+| Fog / sight distance | DIFFERENT: SN2 shows only a faint pillar silhouette top centre; SN1 shows pillars, sand and kelp to the far fog |
+| Light | DIFFERENT: SN2 about a third of SN1's luminance; the seabed 17 m below the camera is not readable |
+| Terrain shape | PARTIAL: the tall pillar is in the same place; nothing else readable |
+| Objects | DIFFERENT: no kelp, plants or fish (SN1 prefabs not imported); SN2 jellyfish at the right edge |
+
+Change since the tester's F1 shot (2026-11-29, before the exposure-bias fix): L 8 -> 27, B/R 29 -> 42. Brighter, still far too dark and too blue.
+Next: calibrate the preset: albedo/extinction toward green (keep red), higher exposure bias.

@@ -1,0 +1,69 @@
+{
+ "biome": "GrassyPlateaus",
+ "shot": "plateaus_view",
+ "analyzed_utc": "2026-11-30T09:33:35.012098Z",
+ "sn1_capture_utc": "2026-11-29T13:46:20Z",
+ "sn2_capture_utc": "2026-11-30T09:32:22Z",
+ "sn2_run": "<Workspace>/autotest/20261130_172944_samples",
+ "SN1": {
+  "mean_rgb": [
+   92.3,
+   119.3,
+   127.3
+  ],
+  "lum_mean": 114.2,
+  "lum_std": 49.7,
+  "blue_over_red": 1.379,
+  "top_mid_bottom_rgb": [
+   [
+    95.2,
+    137.2,
+    158.7
+   ],
+   [
+    81.7,
+    110.9,
+    117.0
+   ],
+   [
+    100.1,
+    109.9,
+    106.3
+   ]
+  ]
+ },
+ "SN2": {
+  "mean_rgb": [
+   7.5,
+   51.4,
+   66.3
+  ],
+  "lum_mean": 43.1,
+  "lum_std": 17.7,
+  "blue_over_red": 8.799,
+  "top_mid_bottom_rgb": [
+   [
+    4.1,
+    67.9,
+    106.8
+   ],
+   [
+    5.2,
+    45.0,
+    54.7
+   ],
+   [
+    13.3,
+    41.2,
+    37.4
+   ]
+  ]
+ },
+ "delta_mean_rgb_sn2_minus_sn1": [
+  -84.8,
+  -67.9,
+  -61.0
+ ],
+ "mean_colour_distance": 124.6,
+ "sn2_terrain_loaded": true
+}
