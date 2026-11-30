@@ -19,3 +19,7 @@ SN2 shot run `<Workspace>/autotest/20261129_213038_samples`, world L_SN2World, b
 
 Change since the previous analysis (2026-11-28, runtime-tuned): colour distance 19.1 -> 97.4, B/R 1.97 -> 6.41, L 139 -> 96. WORSE on colour: the old numbers came from runtime ppx/sun overrides; this is the shipped bake. Caustics now appear. Hue is too green and dark, needs fog/extinction retune at source.
 Probe: region WLS BiomeExtinction (0.75, 0.90, 0.97), WaterFogDistance 7500.
+
+## Update 2026-12-01 (generic MIC-albedo mapping)
+
+run `<Workspace>/autotest/20261201_073837_samples`, build 131439, terrain loaded (trace hit), shot 2026-12-01. SN2 (33,150,157) vs SN1 (83,157,191); B/R 4.76 vs 2.30; L 126 vs 144. Before: (20,115,130), 6.41, L 96. BETTER: luminance and green/red closer; still too little red.

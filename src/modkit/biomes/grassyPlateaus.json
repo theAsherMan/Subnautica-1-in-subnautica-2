@@ -1,6 +1,6 @@
 {
  "biome": "grassyPlateaus",
- "_note": "Calibrated 2026-11-30 (unpinned weather, run 20261130_185707_biomecal2; research/features/biome_ambience.md sec 5): BiomeExtinction/Skylight = first-guess ^0.25 (extinction loosened; measured unpinned L +20-25% for ext^0.25); exposure bias 3.024 -> 2.95 to keep L near the SN1 target. MIC (volume_material) red/albedo NOT yet calibrated: it limits red (B/R still far above SN1). Keys starting with _ are comments.",
+ "_note": "First-guess preset (UNTESTED 2026-11-30): SN1 key 'grassyPlateaus' in WaterBiomeManager.biomeSettings, formula v1 + Safe Shallows anchor correction, see src/tools/sn1_preset_from_anchor.py. Keys starting with _ are comments.",
  "sn1_settings": {
   "absorption": [
    10,
@@ -22,14 +22,14 @@
  },
  "water_light": {
   "BiomeExtinction": [
-   0.9853,
-   0.9849,
-   0.9876
+   0.9425,
+   0.9409,
+   0.9514
   ],
   "BiomeExtinctionSkylight": [
-   0.9781,
-   0.9801,
-   0.9834
+   0.9151,
+   0.9227,
+   0.9354
   ],
   "BiomeExtinctionScaleDirectionalLight": 12.5,
   "BiomeExtinctionScaleSkylight": 17.5,
@@ -43,7 +43,7 @@
   "WaterFogBaseThickness": 4.0,
   "BiomeBlendType": "XYSeperateZ",
   "BiomeBlendDistanceXYAndZ": [
-   2000.0,
+   300.0,
    100.0
   ],
   "CausticsSettings": {
@@ -88,9 +88,9 @@
     1.0
    ],
    "BiomeAlbedo": [
-    0.1247,
+    0.5326,
+    0.8737,
     1.0,
-    0.7855,
     1.0
    ],
    "BiomeAlbedoPower": [
@@ -119,7 +119,7 @@
   "auto_exposure_max": 0.0,
   "auto_exposure_bias": 2.95,
   "lumen_skylight_leaking": 0.405,
-  "blend_radius": 2000.0
+  "blend_radius": 300.0
  },
  "audio": {
   "_note": "Not stamped yet (needs a UWEMusicVolume actor). TODO: pick the fitting stock DA_Music_*/DA_Ambience_* asset; null = none chosen yet.",

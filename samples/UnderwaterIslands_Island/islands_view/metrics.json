@@ -1,0 +1,69 @@
+{
+ "biome": "UnderwaterIslands_Island",
+ "shot": "islands_view",
+ "analyzed_utc": "2026-11-30T23:45:48.255424Z",
+ "sn1_capture_utc": "2026-11-30T12:55:13Z",
+ "sn2_capture_utc": "2026-11-30T23:42:54Z",
+ "sn2_run": "<Workspace>/autotest/20261201_073837_samples",
+ "SN1": {
+  "mean_rgb": [
+   35.0,
+   81.6,
+   117.0
+  ],
+  "lum_mean": 74.3,
+  "lum_std": 23.4,
+  "blue_over_red": 3.338,
+  "top_mid_bottom_rgb": [
+   [
+    35.6,
+    98.9,
+    156.6
+   ],
+   [
+    31.0,
+    73.5,
+    109.8
+   ],
+   [
+    38.5,
+    72.4,
+    84.5
+   ]
+  ]
+ },
+ "SN2": {
+  "mean_rgb": [
+   65.2,
+   120.4,
+   148.3
+  ],
+  "lum_mean": 110.7,
+  "lum_std": 40.6,
+  "blue_over_red": 2.274,
+  "top_mid_bottom_rgb": [
+   [
+    88.4,
+    158.4,
+    198.9
+   ],
+   [
+    62.0,
+    119.7,
+    153.2
+   ],
+   [
+    45.2,
+    83.1,
+    92.9
+   ]
+  ]
+ },
+ "delta_mean_rgb_sn2_minus_sn1": [
+  30.2,
+  38.8,
+  31.3
+ ],
+ "mean_colour_distance": 58.3,
+ "sn2_terrain_loaded": true
+}

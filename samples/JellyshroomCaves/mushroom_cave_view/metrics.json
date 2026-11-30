@@ -1,10 +1,10 @@
 {
  "biome": "JellyshroomCaves",
  "shot": "mushroom_cave_view",
- "analyzed_utc": "2026-11-30T11:59:18.606307Z",
+ "analyzed_utc": "2026-11-30T23:45:46.993240Z",
  "sn1_capture_utc": "2026-11-29T13:46:37Z",
- "sn2_capture_utc": "2026-11-30T11:57:57Z",
- "sn2_run": "<Workspace>/autotest/20261130_195407_samples",
+ "sn2_capture_utc": "2026-11-30T23:42:29Z",
+ "sn2_run": "<Workspace>/autotest/20261201_073837_samples",
  "SN1": {
   "mean_rgb": [
    77.7,
@@ -34,18 +34,18 @@
  },
  "SN2": {
   "mean_rgb": [
-   1.1,
-   2.0,
-   2.4
+   1.7,
+   3.4,
+   4.4
   ],
-  "lum_mean": 1.8,
-  "lum_std": 14.3,
-  "blue_over_red": 2.162,
+  "lum_mean": 3.1,
+  "lum_std": 16.9,
+  "blue_over_red": 2.637,
   "top_mid_bottom_rgb": [
    [
-    0.8,
-    1.0,
-    1.4
+    0.7,
+    0.9,
+    1.3
    ],
    [
     0.0,
@@ -53,17 +53,17 @@
     0.0
    ],
    [
-    2.6,
-    4.9,
-    5.8
+    4.3,
+    9.2,
+    11.8
    ]
   ]
  },
  "delta_mean_rgb_sn2_minus_sn1": [
-  -76.6,
-  -32.1,
-  -102.0
+  -76.0,
+  -30.7,
+  -100.0
  ],
- "mean_colour_distance": 131.5,
+ "mean_colour_distance": 129.3,
  "sn2_terrain_loaded": true
 }

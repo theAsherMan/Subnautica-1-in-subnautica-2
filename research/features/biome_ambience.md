@@ -14,6 +14,27 @@ Preset file per biome + tag + stamp script. Safe Shallows is done; other biomes 
 - **Borders** (blend between two box regions, overlap precedence): UNTESTED. **Audio** (UWEMusicVolume from `audio` keys): UNTESTED, not stamped.
 - Remaining: see status.md "Biome bundle follow-ups" (ravine -11%, audio stamp, next biome presets).
 
+## 4b. Generic MIC albedo mapping (2026-12-01)
+
+- `src/tools/sn1_preset_from_anchor.py`: MIC albedo_c = norm1(exp(-MIC_ALB_A * (sigma_c - min sigma))), MIC_ALB_A = 20, sigma_c = SN1 `derived_extinction_per_m` (fitted to Safe Shallows, implied A red 18, green 27.7). MIC extinction unchanged (WL ext ** rmic). Overrides: `BLEND_CM` kelp/plateaus 300 cm (thin 27-42 m boxes got PP weight 0.136 with the stock 2000 cm blend), `BIAS` plateaus 2.95. Presets regenerated: kelp, plateaus, sparseReef, islands, mushroomForest (safeShallows anchor and jellyshroomCaves untouched). LOGGED (2026-12-01).
+- Editor action `editor-061812-19735`: stamp, ocean tick re-bake (read-back 0 differing), cook SN2EmptyWorld chunk 2. Done rc=0.
+- Samples run `20261201_073837_samples` (all 10 shots, terrain loaded; ended with the known FAIL_QUIT main_quit). First run `20261201_071021_samples` CRASHED: GC hang at frame 662, "Spent too much time waiting for FinishDestroy for 22805 object(s) (last object: SphereComponent)" seconds after New Game click (dump crash_2026_12_01_07_14_15); cause not investigated, retry passed — OPEN, watch whether the stamped regions make it recur.
+- Result vs SN1 (mean RGB, B/R, L), VERIFIED (2026-12-01, run `20261201_073837_samples`, compare.png):
+
+| view | SN1 | SN2 before | SN2 now |
+|---|---|---|---|
+| kelp | (38,91,69) 1.80 L78 | (3,45,48) 16.7 L36 | (56,130,107) 1.89 L113 |
+| plateaus | (92,119,127) 1.38 L114 | (13,70,76) 5.73 L58 | (174,140,129) 0.74 L146 |
+| mushroom forest | (52,100,103) 2.00 L90 | n/a | (111,118,93) 0.84 L115 |
+| sparse reef | (11,27,24) 2.16 L24 | n/a | (8,17,12) 1.60 L15 |
+| islands | (35,82,117) 3.34 L74 | n/a | (65,120,148) 2.27 L111 |
+| natures_table | (83,157,191) 2.30 L144 | (20,115,130) 6.41 L96 | (33,150,157) 4.76 L126 |
+| shallow_ravine | (29,50,44) 1.50 L46 | (10,28,17) 1.72 L24 | (16,38,23) 1.46 L32 |
+| small_hill | (93,147,152) 1.64 L136 | (49,107,69) 1.41 L92 | (49,141,106) 2.15 L119 |
+| jellyshroom cave | (78,34,104) 1.34 L48 | black | (2,3,4) L3 (untouched) |
+
+- Limits: kelp hue fixed (green) but 45% too bright; plateaus and mushroom forest overshoot warm (B/R 0.74/0.84, salmon/yellow cast, so the red albedo/extinction is too weak there, one generic A does not fit them); weather noise swings L about 2x so only hue/B-R are reliable. Next: lower red albedo for plateaus/mushroom (per-biome A or red cap), then jellyshroom.
+
 ## 5. Biome bundle follow-ups — OPEN (2026-11-29)
 - Ravine pose 11% darker than target (36.5 vs 41): cause unknown (box WLS/MIC vs old global ocean look, or a PP blend); check `bp_read` weights at that pose.
 - Audio: stamp UWEMusicVolume / ambience volumes from the preset `audio` keys (UNTESTED).

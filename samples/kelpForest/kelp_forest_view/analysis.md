@@ -23,3 +23,7 @@ Calibration 2026-11-30 (run `<Workspace>/autotest/20261130_195407_samples`, weat
 
 Change since the tester's F1 shot (2026-11-29, before the exposure-bias fix): L 8 -> 27, B/R 29 -> 42. Brighter, still far too dark and too blue.
 Next: calibrate the preset: albedo/extinction toward green (keep red), higher exposure bias.
+
+## Update 2026-12-01 (generic MIC-albedo mapping)
+
+run `<Workspace>/autotest/20261201_073837_samples`, build 131439, terrain loaded (trace hit), shot 2026-12-01. Mean RGB SN2 (56,130,107) vs SN1 (38,91,69); B/R 1.89 vs 1.80; L 113 vs 78. Before: (3,45,48), B/R 16.7, L 36. BETTER: hue now green like SN1 (was blue-teal); L now 45% too bright (weather noise swings L about 2x). Fog/pillar silhouette visible; no kelp/plants (prefabs not imported). Preset blend 300 cm, bias 2.4.

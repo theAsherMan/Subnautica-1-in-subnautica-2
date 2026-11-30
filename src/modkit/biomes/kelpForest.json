@@ -1,6 +1,6 @@
 {
  "biome": "kelpForest",
- "_note": "Calibrated 2026-11-30 (unpinned weather, run 20261130_185707_biomecal2; research/features/biome_ambience.md sec 5): BiomeExtinction/Skylight = first-guess ^0.25 (extinction loosened; measured unpinned L +20-25% for ext^0.25); MIC (volume_material) red/albedo NOT yet calibrated: it limits red (B/R still far above SN1). Keys starting with _ are comments.",
+ "_note": "First-guess preset (UNTESTED 2026-11-30): SN1 key 'kelpForest' in WaterBiomeManager.biomeSettings, formula v1 + Safe Shallows anchor correction, see src/tools/sn1_preset_from_anchor.py. Keys starting with _ are comments.",
  "sn1_settings": {
   "absorption": [
    80,
@@ -22,14 +22,14 @@
  },
  "water_light": {
   "BiomeExtinction": [
-   0.9596,
-   0.9713,
-   0.96
+   0.8479,
+   0.8899,
+   0.8492
   ],
   "BiomeExtinctionSkylight": [
-   0.9401,
-   0.9622,
-   0.9467
+   0.7812,
+   0.8571,
+   0.8032
   ],
   "BiomeExtinctionScaleDirectionalLight": 12.5,
   "BiomeExtinctionScaleSkylight": 17.5,
@@ -43,7 +43,7 @@
   "WaterFogBaseThickness": 4.0,
   "BiomeBlendType": "XYSeperateZ",
   "BiomeBlendDistanceXYAndZ": [
-   2000.0,
+   300.0,
    100.0
   ],
   "CausticsSettings": {
@@ -88,9 +88,9 @@
     1.0
    ],
    "BiomeAlbedo": [
-    0.0858,
+    0.172,
     1.0,
-    0.4583,
+    0.8521,
     1.0
    ],
    "BiomeAlbedoPower": [
@@ -119,7 +119,7 @@
   "auto_exposure_max": 0.0,
   "auto_exposure_bias": 2.4,
   "lumen_skylight_leaking": 0.27,
-  "blend_radius": 2000.0
+  "blend_radius": 300.0
  },
  "audio": {
   "_note": "Not stamped yet (needs a UWEMusicVolume actor). TODO: pick the fitting stock DA_Music_*/DA_Ambience_* asset; null = none chosen yet.",

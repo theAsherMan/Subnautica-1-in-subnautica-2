@@ -1,0 +1,69 @@
+{
+ "biome": "SparseReef_Spike",
+ "shot": "sparse_reef_view",
+ "analyzed_utc": "2026-11-30T23:45:47.790491Z",
+ "sn1_capture_utc": "2026-11-30T12:54:54Z",
+ "sn2_capture_utc": "2026-11-30T23:42:46Z",
+ "sn2_run": "<Workspace>/autotest/20261201_073837_samples",
+ "SN1": {
+  "mean_rgb": [
+   11.3,
+   27.1,
+   24.4
+  ],
+  "lum_mean": 23.6,
+  "lum_std": 10.4,
+  "blue_over_red": 2.162,
+  "top_mid_bottom_rgb": [
+   [
+    12.2,
+    29.5,
+    26.6
+   ],
+   [
+    11.7,
+    27.6,
+    24.8
+   ],
+   [
+    10.0,
+    24.3,
+    21.9
+   ]
+  ]
+ },
+ "SN2": {
+  "mean_rgb": [
+   7.6,
+   17.4,
+   12.2
+  ],
+  "lum_mean": 15.0,
+  "lum_std": 13.6,
+  "blue_over_red": 1.604,
+  "top_mid_bottom_rgb": [
+   [
+    6.9,
+    16.8,
+    11.7
+   ],
+   [
+    7.5,
+    17.4,
+    10.5
+   ],
+   [
+    8.5,
+    18.1,
+    14.5
+   ]
+  ]
+ },
+ "delta_mean_rgb_sn2_minus_sn1": [
+  -3.7,
+  -9.7,
+  -12.2
+ ],
+ "mean_colour_distance": 16.0,
+ "sn2_terrain_loaded": true
+}

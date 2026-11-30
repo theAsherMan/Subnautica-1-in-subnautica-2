@@ -3,11 +3,11 @@
  "shot": "shallow_ravine",
  "biome": "safeShallows",
  "image": "shot.png",
- "capture_time_utc": "2026-11-29T13:33:06Z",
- "capture_time_local": "2026-11-29T21:33:06+08:00",
+ "capture_time_utc": "2026-11-30T23:43:19Z",
+ "capture_time_local": "2026-12-01T07:43:19+08:00",
  "world": "L_SN2World",
  "game_build": "131439 2026-09-18T20:24:32",
- "run": "<Workspace>/autotest/20261129_213038_samples",
+ "run": "<Workspace>/autotest/20261201_073837_samples",
  "plan": "samples",
  "target": {
   "name": "shallow_ravine",
@@ -31,10 +31,10 @@
   "camera": [
    4190.0,
    10850.0,
-   -5026.8
+   -5025.3
   ],
   "yaw": -99.18,
-  "pitch": 3.05
+  "pitch": 3.33
  },
  "image_size": [
   1920,
@@ -42,14 +42,14 @@
  ],
  "terrain_check": {
   "loaded": true,
-  "tiles": 112,
-  "tiles_visible": 112,
+  "tiles": 240,
+  "tiles_visible": 240,
   "trace_down_40m": {
    "hit": true,
    "owner": "StaticMeshActor_26",
    "component": "StaticMeshComponent /Game/Mods/SN2EmptyWorld/L_SN2World.L_SN2World:PersistentLevel.StaticMeshActor_26.StaticMeshComponent0",
    "impact": "4190,10850,-5916",
-   "dist_cm": 889.1
+   "dist_cm": 890.4
   },
   "trace_tile": "SM_origin_tile_2_2",
   "shader_text": "Compiling|Loading Shaders... {a}"

@@ -21,3 +21,7 @@ Shipped settings: first-guess `src/modkit/biomes/jellyshroomCaves.json` on 1 reg
 
 Change since the tester's F1 shot: L 0.8 -> 2. No real change.
 Verdict: SN1 lights this cave with emissive objects and a light, not with water settings (sun 0, ambient 0). A water preset alone cannot reproduce it; it needs a purple fill (region ambient/emissive) or the glowing objects and lights ported.
+
+## Update 2026-12-01 (generic MIC-albedo mapping)
+
+run `<Workspace>/autotest/20261201_073837_samples`, build 131439, terrain loaded (trace hit), shot 2026-12-01. Mean RGB SN2 (2,3,4), L 3 vs SN1 (78,34,104), L 48. Unchanged: preset deliberately not touched this round; still black.

@@ -1,10 +1,10 @@
 {
  "biome": "kelpForest",
  "shot": "kelp_forest_view",
- "analyzed_utc": "2026-11-30T11:59:18.850873Z",
+ "analyzed_utc": "2026-11-30T23:45:48.712949Z",
  "sn1_capture_utc": "2026-11-29T13:46:01Z",
- "sn2_capture_utc": "2026-11-30T11:58:06Z",
- "sn2_run": "<Workspace>/autotest/20261130_195407_samples",
+ "sn2_capture_utc": "2026-11-30T23:43:02Z",
+ "sn2_run": "<Workspace>/autotest/20261201_073837_samples",
  "SN1": {
   "mean_rgb": [
    38.5,
@@ -34,36 +34,36 @@
  },
  "SN2": {
   "mean_rgb": [
-   2.9,
-   45.1,
-   48.1
+   56.4,
+   130.3,
+   106.8
   ],
-  "lum_mean": 36.3,
-  "lum_std": 23.4,
-  "blue_over_red": 16.748,
+  "lum_mean": 112.8,
+  "lum_std": 42.1,
+  "blue_over_red": 1.894,
   "top_mid_bottom_rgb": [
    [
-    3.0,
-    74.3,
-    69.6
+    93.1,
+    174.6,
+    137.2
    ],
    [
-    0.1,
-    36.6,
-    41.9
+    50.6,
+    130.3,
+    104.6
    ],
    [
-    5.5,
-    24.3,
-    32.7
+    25.4,
+    85.9,
+    78.5
    ]
   ]
  },
  "delta_mean_rgb_sn2_minus_sn1": [
-  -35.6,
-  -45.9,
-  -21.3
+  17.9,
+  39.3,
+  37.4
  ],
- "mean_colour_distance": 61.9,
+ "mean_colour_distance": 57.1,
  "sn2_terrain_loaded": true
 }

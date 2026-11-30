@@ -1,0 +1,69 @@
+{
+ "biome": "MushroomForest",
+ "shot": "mushroom_forest_view",
+ "analyzed_utc": "2026-11-30T23:45:47.286658Z",
+ "sn1_capture_utc": "2026-11-30T12:55:34Z",
+ "sn2_capture_utc": "2026-11-30T23:42:38Z",
+ "sn2_run": "<Workspace>/autotest/20261201_073837_samples",
+ "SN1": {
+  "mean_rgb": [
+   51.5,
+   100.5,
+   103.2
+  ],
+  "lum_mean": 90.3,
+  "lum_std": 33.4,
+  "blue_over_red": 2.003,
+  "top_mid_bottom_rgb": [
+   [
+    49.9,
+    109.4,
+    121.6
+   ],
+   [
+    40.5,
+    84.0,
+    87.4
+   ],
+   [
+    64.1,
+    108.0,
+    100.6
+   ]
+  ]
+ },
+ "SN2": {
+  "mean_rgb": [
+   110.9,
+   117.9,
+   93.3
+  ],
+  "lum_mean": 114.6,
+  "lum_std": 47.8,
+  "blue_over_red": 0.842,
+  "top_mid_bottom_rgb": [
+   [
+    141.6,
+    163.2,
+    139.8
+   ],
+   [
+    110.1,
+    112.1,
+    85.3
+   ],
+   [
+    81.0,
+    78.3,
+    54.9
+   ]
+  ]
+ },
+ "delta_mean_rgb_sn2_minus_sn1": [
+  59.4,
+  17.4,
+  -9.9
+ ],
+ "mean_colour_distance": 62.7,
+ "sn2_terrain_loaded": true
+}

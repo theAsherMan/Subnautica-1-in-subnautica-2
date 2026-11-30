@@ -36,6 +36,16 @@ AUDIO = {
 }
 
 
+# Generic MIC albedo (2026-12-01): in-scatter colour = exp(-A * (sigma_c - min sigma)), A metres of scatter path; A=20 fits Safe Shallows
+# (red 18, green 27.7 implied by the verified MIC albedo 0.02/0.45/1). Replaces the WL-albedo * gmic scaling, which starved red in clear water.
+MIC_ALB_A = 20.0
+
+
+# Per-biome overrides: kelp/plateau boxes are only ~27-42 m wide, so the stock 2000 cm blend never reaches full weight (biomecal3: PP weight 0.136).
+BLEND_CM = {"kelpForest": 300.0, "grassyPlateaus": 300.0}
+BIAS = {"grassyPlateaus": 2.95}  # calibrated by hand 2026-11-30 (biomecal2)
+
+
 def norm1(v):
     """Normalise to max 1; floor at 0.001 per channel (SN1 scattering 0 = black in-scatter: 0.001 is visually the same, and UE omits exact-default 0
     fields from the exported text, so a true 0 cannot be read back by the stamp's verification: 'WLS BiomeAlbedo missing', 2026-11-30)."""
@@ -78,7 +88,8 @@ def main():
         if max(abs(x) for x in em[:3]) > 1e-6:
             wl["Advanced"] = {"BiomeEmissive": [float("%.6g" % x) for x in em[:3]]}
         mext = [round(ext[c] ** rmic[c], 4) for c in range(3)]
-        malb = [round(x, 4) for x in norm1([alb[c] * gmic[c] for c in range(3)])]
+        sg = [max(1e-6, x) for x in s["derived_extinction_per_m"]]
+        malb = [round(x, 4) for x in norm1([math.exp(-MIC_ALB_A * (sg[c] - min(sg))) for c in range(3)])]
         vm = json.loads(json.dumps(ss["volume_material"]))
         vm["_note"] = "Derived from water_light with the Safe Shallows relation (src/tools/sn1_preset_from_anchor.py step 3). UNTESTED first guess."
         vm["scalars"]["WaterFogDistance"] = wl["WaterFogDistance"]
@@ -95,6 +106,11 @@ def main():
                            s["sunlightScale"], s["ambientScale"], eff))
         pp["auto_exposure_bias"] = round(2.4 + math.log2(eff_f), 3)
         pp["lumen_skylight_leaking"] = round(0.27 * min(eff, 1.5), 3) if eff > 0 else 0.0
+        if biome in BIAS:
+            pp["auto_exposure_bias"] = BIAS[biome]
+        if biome in BLEND_CM:
+            pp["blend_radius"] = BLEND_CM[biome]
+            wl["BiomeBlendDistanceXYAndZ"] = [BLEND_CM[biome], 100.0]
         mus, amb = AUDIO.get(biome, (None, None))
         out = {"biome": biome,
                "_note": "First-guess preset (UNTESTED %s): SN1 key '%s' in WaterBiomeManager.biomeSettings, formula v1 + Safe Shallows anchor correction, see src/tools/sn1_preset_from_anchor.py. Keys starting with _ are comments." % ("2026-11-30", biome),

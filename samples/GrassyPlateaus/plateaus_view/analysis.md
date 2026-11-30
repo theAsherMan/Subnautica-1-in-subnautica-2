@@ -23,3 +23,7 @@ Calibration 2026-11-30 (run `<Workspace>/autotest/20261130_195407_samples`, weat
 
 Change since the tester's F1 shot (2026-11-29, before the exposure-bias fix): L 17 -> 43, B/R 126 -> 8.8. Best of the three new views; still too dark and blue.
 Next: higher exposure bias and a less blue extinction (let red through).
+
+## Update 2026-12-01 (generic MIC-albedo mapping)
+
+run `<Workspace>/autotest/20261201_073837_samples`, build 131439, terrain loaded (trace hit), shot 2026-12-01. Mean RGB SN2 (174,140,129) vs SN1 (92,119,127); B/R 0.74 vs 1.38; L 146 vs 114. Before: (13,70,76), B/R 5.73, L 58. MIXED: brightness closer, but hue now too warm: whole scene salmon/orange (compare.png), SN1 is blue-teal. Plateau albedo/red balance too strong (bias 2.95 and MIC albedo exp(-20*dsigma) over-pass red). Terrain shape matches. Needs a further tuning pass.

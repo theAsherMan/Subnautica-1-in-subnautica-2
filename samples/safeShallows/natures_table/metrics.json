@@ -1,10 +1,10 @@
 {
  "biome": "safeShallows",
  "shot": "natures_table",
- "analyzed_utc": "2026-11-30T11:59:19.300982Z",
+ "analyzed_utc": "2026-11-30T23:45:49.343116Z",
  "sn1_capture_utc": "2026-11-26T09:34:15Z",
- "sn2_capture_utc": "2026-11-29T13:32:59Z",
- "sn2_run": "<Workspace>/autotest/20261129_213038_samples",
+ "sn2_capture_utc": "2026-11-30T23:43:10Z",
+ "sn2_run": "<Workspace>/autotest/20261201_073837_samples",
  "SN1": {
   "mean_rgb": [
    83.0,
@@ -34,36 +34,36 @@
  },
  "SN2": {
   "mean_rgb": [
-   20.2,
-   114.6,
-   129.5
+   32.9,
+   150.0,
+   156.7
   ],
-  "lum_mean": 95.6,
-  "lum_std": 33.4,
-  "blue_over_red": 6.407,
+  "lum_mean": 125.6,
+  "lum_std": 36.5,
+  "blue_over_red": 4.762,
   "top_mid_bottom_rgb": [
    [
-    31.2,
-    124.5,
-    199.3
+    42.5,
+    160.0,
+    209.9
    ],
    [
-    13.0,
-    120.2,
-    124.2
+    33.3,
+    161.1,
+    162.5
    ],
    [
-    16.4,
-    99.1,
-    65.0
+    23.0,
+    129.0,
+    97.8
    ]
   ]
  },
  "delta_mean_rgb_sn2_minus_sn1": [
-  -62.8,
-  -42.3,
-  -61.3
+  -50.1,
+  -6.9,
+  -34.1
  ],
- "mean_colour_distance": 97.4,
+ "mean_colour_distance": 61.0,
  "sn2_terrain_loaded": true
 }

@@ -19,3 +19,7 @@ SN2 shot run `<Workspace>/autotest/20261129_213038_samples`, world L_SN2World, b
 
 Change since the previous analysis (2026-11-28): colour distance 109.3 -> 39.8, B/R 0.80 -> 1.72, L 113 -> 24. BETTER on colour and no longer over-bright; now slightly dark.
 Probe: region WLS BiomeExtinction (0.75, 0.90, 0.97).
+
+## Update 2026-12-01 (generic MIC-albedo mapping)
+
+run `<Workspace>/autotest/20261201_073837_samples`, build 131439, terrain loaded (trace hit), shot 2026-12-01. SN2 (16,38,23) vs SN1 (29,50,44); B/R 1.46 vs 1.50; L 32 vs 46. Before: (10,28,17), 1.72, L 24. BETTER (B/R matches, L closer).
