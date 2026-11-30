@@ -6,7 +6,7 @@ Pass 2 (2026-11-28): empty section 7 "Results" removed (full notes: `git show 34
 
 How the render data of Subnautica 1 (SN1) decoration prefabs (plants, corals, rock doodads, resource outcrops) is extracted offline from the user's own install, and in what form.
 Investigation 2026-11-26. Everything here was read offline (no game, no heavy lock). Tool: `src/tools/sn1_extract_prefabs.py`. Outputs go to `<Workspace>/sn1_assets/` only.
-Legal: same model as the terrain (`research/sn1/legal.md` §9): the converter runs on each user's PC against their own SN1 install; SN1 meshes/textures are never committed or distributed.
+Legal: same position as the terrain (`research/sn1/legal.md` §9). The converter-only distribution rule was lifted on 2026-11-30 on the user's reading of the content guidelines (non-monetised, respectful use). SN1 meshes/textures are still not committed to this repo.
 Placement data (CellsCache transforms, ClassIds) is a separate topic: `research/sn1/objects.md` §5 and `src/tools/sn1_objects.py`.
 
 ### 1. Tooling

@@ -70,8 +70,8 @@ Only native code can read the cache.
   Fallback: `DynamicMeshComponent` with complex-as-simple collision.
 - UE4SS C++ mods depend on the UE4SS SDK and the game's engine version. Early Access patches can break them, like the Lua mods.
 - Draw calls and RAM at a large radius without Nanite or HLOD need measuring. Distant batches could use a coarse LOD merged per 2×2×2 batches.
-- Multiplayer: out of scope. **Local only, decided 2026-11-19 (user)**, see `research/status.md` "Distribution target".
-  - The mod disables or hides host/join while the SN1 world is active.
+- Multiplayer: in scope again (user, 2026-11-30; replaces local-only of 2026-11-19), see `research/status.md` "Distribution target". This design has not been assessed for multiplayer (UNTESTED).
+  - The earlier plan to disable or hide host/join is dropped.
   - The solo session's own server-side movement checks against our terrain are UNTESTED.
 - **Stretch (avoids runtime building):** the builder writes cooked, non-Nanite `StaticMesh` packages into a local IoStore pak, from templates cooked by
   us plus UAssetAPI/retoc-style serialisation, so SN2 streams them like any asset. This is hard and tied to the exact engine version. Research it only

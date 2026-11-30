@@ -3,6 +3,8 @@
 Position paper (web check 2026-11-19), kept in full in pass 2 (2026-11-28); section keeps its old number 9 because other notes cite it.
 
 ## 9. Legal position on shipping SN1-derived data (web check 2026-11-19; not legal advice)
+**Update 2026-11-30 (user's reading):** the user read the Fan Content Creation Guidelines (`subnautica.com/en/policy/content-guidelines`) in a browser. They are very permissive for non-monetised, respectful work; permission is required for selling, among other cases the user judged not relevant. No individual permission was granted to this project. The page text is not saved here and no agent has read it. This supersedes the NOT CHECKED note on §6(a) and the 2026-11-19 conclusion below, which was reached without that page and is kept as background. Current state: `research/status.md` "Distribution target".
+
 Question: may the mod download contain pre-built assets made from SN1 data (terrain meshes, object placements, models)? This is "option 3".
 The alternatives are: each user cooks locally (option 1), or the mod loads converted files at runtime (option 2).
 
