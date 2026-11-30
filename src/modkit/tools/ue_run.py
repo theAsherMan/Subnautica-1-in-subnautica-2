@@ -5,7 +5,7 @@ Usage (from the repo root):
   python -I src/modkit/tools/ue_run.py [--wait S] -c "<statement>"   runs one statement, prints its result
   --wait S: keep retrying for up to S s while the editor is still starting (use it in the step right after launch_editor.sh).
 Prints the editor's output (print / unreal.log lines); exit 1 on failure, 2 if no editor answers.
-Exit 5 unless a heavy action allows this call (see lock_access; src/tools/heavy_action.sh; SN2_LOCK_SKIP=1 skips the check).
+Exit 5 unless a heavy action allows this call (see lock_access; src/tools/heavy_action.sh). There is no bypass.
 The client module (remote_execution.py) is Epic's and is loaded from the engine named in local.config (SN2_MODKIT_DIR), not shipped here.
 """
 import os
@@ -46,17 +46,13 @@ def read_kv(path):
 def lock_access(cfg):
     """(action_dir or "", None) if this call may use the editor, else ("", reason). The heavy lock is taken only by
     src/tools/heavy_action.sh (owner "action:<id>", <Workspace>/locks/heavy.info, action state in <locks>/actions/<id>/).
-    Allowed: a step or an attached command of the holding action (SN2_HEAVY_ACTION = its id); the legacy owner that holds
-    the lock; or auto-attach: the holder is an action started by this Claude session (CLAUDE_PID) that is in its wait phase,
+    Allowed: a step or an attached command of the holding action (SN2_HEAVY_ACTION = its id); or auto-attach: the holder is an action started by this Claude session (CLAUDE_PID) that is in its wait phase,
     i.e. it keeps an open editor after its steps."""
     locks = cfg.get("SN2_LOCK_DIR") or os.path.join(cfg.get("SN2_WORKSPACE", ""), "locks")
     owner = read_kv(os.path.join(locks, "heavy.info")).get("owner", "")
     adir = os.path.join(locks, "actions", owner[len("action:"):]) if owner.startswith("action:") else ""
     act = cfg.get("SN2_HEAVY_ACTION")
     if act and owner == "action:" + act:
-        return adir, None
-    me = cfg.get("SN2_LOCK_OWNER") or ("claude-pid-" + os.environ["CLAUDE_PID"] if os.environ.get("CLAUDE_PID") else "manual")
-    if owner and owner == me:
         return adir, None
     if adir:
         info = read_kv(os.path.join(adir, "info"))
@@ -133,15 +129,13 @@ def main():
     wait = 0.0
     if args[:1] == ["--wait"]:
         wait, args = float(args[1]), args[2:]
-    adir = ""
-    if cfg.get("SN2_LOCK_SKIP") != "1":
-        adir, why = lock_access(cfg)
-        if why:
-            print(f"HEAVY LOCK NOT HELD for this call: {why}. Open the editor in a heavy action, e.g.\n"
-                  "  bash src/modkit/tools/launch_editor.sh      (detached action; ue_run.py from this session then attaches by itself)\n"
-                  "  bash src/tools/heavy_action.sh --what editor --timeout <s> -- 'bash src/modkit/tools/launch_editor.sh' "
-                  "'python -I src/modkit/tools/ue_run.py --wait 1500 <script.py>' ...   (research/process/heavy_lock.md)")
-            return 5
+    adir, why = lock_access(cfg)
+    if why:
+        print(f"HEAVY LOCK NOT HELD for this call: {why}. Open the editor in a heavy action, e.g.\n"
+              "  bash src/modkit/tools/launch_editor.sh      (detached action; ue_run.py from this session then attaches by itself)\n"
+              "  bash src/tools/heavy_action.sh --what editor --timeout <s> -- 'bash src/modkit/tools/launch_editor.sh' "
+              "'python -I src/modkit/tools/ue_run.py --wait 1500 <script.py>' ...   (research/process/heavy_lock.md)")
+        return 5
     sys.path.insert(0, engine_python_dir(cfg))
     import remote_execution as rx  # noqa: E402  (Epic's client, from the engine)
 

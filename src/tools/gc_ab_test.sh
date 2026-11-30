@@ -14,7 +14,7 @@
 # Run it with run_in_background and a Monitor; total ~25-40 min for 10 runs.
 . "$(dirname "$0")/sn2_env.sh"
 . "$SN2_REPO/src/tools/autotest_lib.sh"
-TOOLS="$SN2_REPO/src/tools"; HL="$TOOLS/heavy_lock.sh"
+TOOLS="$SN2_REPO/src/tools"
 GC_ORIG_ARGS=("$@")
 RUNS=10; TIMEOUT=420; STAY=20; FIRST=ON; DRY=0; ONLY=""; DIAG=""; STACKS=""; PASSES=0; WANT=5
 while [ $# -gt 0 ]; do
@@ -43,7 +43,7 @@ BIN="$SN2_GAME_DIR/Subnautica2/Binaries/Win64"; DLL="$BIN/dwmapi.dll"; OFFDLL="$
 MODSTXT="$SN2_UE4SS_DIR/Mods/mods.txt"; UE4LOG="$SN2_UE4SS_DIR/UE4SS.log"
 LOCAL="${LOCALAPPDATA:-$HOME/AppData/Local}/Subnautica2/Saved"; GAMELOG="$LOCAL/Logs/Subnautica2.log"; CRASHDIR="$LOCAL/Crashes"
 TS=$(date +%Y%m%d_%H%M%S); REPORTS="$SN2_WORKSPACE/reports"; TSV="$REPORTS/gc_ab_$TS.tsv"
-HL_TAKEN=""; KA=""; DRV=""; DONE_CLEAN=""; STOP=""
+KA=""; DRV=""; DONE_CLEAN=""; STOP=""
 say() { echo "[gc_ab $(date +%H:%M:%S)] $*"; }
 act() { if [ "$DRY" = 1 ]; then say "[dry-run] $*"; return 0; fi; "$@"; }
 game_up() { tasklist 2>/dev/null | grep -qi "Subnautica2-Win64"; }
@@ -93,7 +93,6 @@ cleanup() {   # EXIT / INT / TERM, once
     echo "== mods.txt (SN2 mods must stay enabled) =="; grep -E "^SN2[A-Za-z]* *:" "$MODSTXT" 2>/dev/null
     for m in SN2Census SN2AutoTest SN2Tadpole SN2BugShot; do grep -q "^$m : 1" "$MODSTXT" 2>/dev/null || echo "WARNING: $m is not '$m : 1' in mods.txt"; done
   fi
-  [ -n "$HL_TAKEN" ] && bash "$HL" release >/dev/null 2>&1 && say "heavy lock released"
   say "tsv: $TSV"
   return $RC_DLL
 }
@@ -107,7 +106,7 @@ say "runs=$RUNS timeout=${TIMEOUT}s stay=${STAY}s first-arm=$FIRST dry-run=$DRY"
 SHA0=$(sha256sum "$DLL" | cut -d' ' -f1); SIZE0=$(stat -c %s "$DLL")
 say "dwmapi.dll before the test: size $SIZE0 sha256 $SHA0"
 # a real run is one heavy action (src/tools/heavy_action.sh): a direct call wraps itself in it (tries the lock once, exit 4 if not granted)
-if [ "$DRY" = 1 ]; then bash "$HL" status | grep -q 'verdict: FREE' || say "[dry-run] WARNING: heavy lock not free - a real run would abort here"
+if [ "$DRY" = 1 ]; then bash "$TOOLS/heavy_lock.sh" status | grep -q 'verdict: FREE' || say "[dry-run] WARNING: heavy lock not free - a real run would abort here"
 else . "$TOOLS/heavy_enter.sh"; DONE_CLEAN=1
   heavy_enter --what gc_ab --wait 0 --busy-exit 4 --timeout "${SN2_ACTION_TIMEOUT:-$(( RUNS * (TIMEOUT + STAY + 600) + 1800 ))}" --then close --note "gc_ab_test $RUNS runs" -- "$0" "${GC_ORIG_ARGS[@]}"
   DONE_CLEAN=""

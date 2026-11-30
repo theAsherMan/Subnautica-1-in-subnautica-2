@@ -61,15 +61,26 @@ kill_tree() { local wp; wp="$(cat "/proc/$1/winpid" 2>/dev/null)"; [ -n "$wp" ] 
 usage() { sed -n 2,40p "$0"; }
 
 # ---------------------------------------------------------------- run
-ai_write() { local k tmp="$AD/info.tmp"; { for k in id owner what note wrapper_pid session_pid steps step phase then idle timeout deadline log started; do printf '%s=%s\n' "$k" "${AI[$k]:-}"; done; } > "$tmp" && mv -f "$tmp" "$AD/info"; }
-scan_owned() {  # record every heavy process running now as the action's; pids.now = the current list (kept as is when tasklist fails)
-  bash "$HL" pids 2>/dev/null > "$AD/pids.new" && tr -d '\r' < "$AD/pids.new" | sort -u > "$AD/pids.now"
+ai_write() { local k tmp="$AD/info.tmp"; { for k in id owner what note wrapper_pid session_pid steps step cmd phase then idle timeout deadline log started; do printf '%s=%s\n' "$k" "${AI[$k]:-}"; done; } > "$tmp" && mv -f "$tmp" "$AD/info"; }
+SCAN_OK=0 SCAN_FAILS=0
+scan_owned() {  # record every heavy process running now as the action's; pids.now = the current list (kept as is when tasklist gives no answer: SCAN_OK=0)
+  if bash "$HL" pids 2>/dev/null > "$AD/pids.new"; then tr -d '\r' < "$AD/pids.new" | sort -u > "$AD/pids.now"; SCAN_OK=1; else SCAN_OK=0; SCAN_FAILS=$((SCAN_FAILS + 1)); fi
   sort -u "$AD/owned" "$AD/pids.now" > "$AD/owned.tmp" 2>/dev/null && mv -f "$AD/owned.tmp" "$AD/owned"
+  return 0
 }
 owned_alive() { comm -12 <(sort -u "$AD/owned") <(sort -u "$AD/pids.now"); }
-all_exited() {  # true only when two scans 2 s apart both see none of the action's processes
+all_exited() {  # true only when two answered scans 2 s apart both see none of the action's processes (the first = the scan just made);
+  # a scan without answer (tasklist fails under load) proves nothing: retried, up to 8 times, then the processes count as gone (logged)
+  local good=0 tries=0
   [ -z "$(owned_alive)" ] || return 1
-  sleep 2; scan_owned; [ -z "$(owned_alive)" ]
+  [ "$SCAN_OK" = 1 ] && good=1
+  while [ "$good" -lt 2 ] && [ "$tries" -lt 8 ]; do
+    sleep 2; tries=$((tries + 1)); scan_owned
+    [ -z "$(owned_alive)" ] || return 1
+    [ "$SCAN_OK" = 1 ] && good=$((good + 1))
+  done
+  [ "$good" -lt 2 ] && say "HEAVY_ACTION $ID WARNING: the process list gave no answer $tries times in a row; counting the action's processes as gone"
+  return 0
 }
 tick() {  # bookkeeping while the lock is held; sets STOP on claim timeout, end request, session gone, lost lock
   local t; t=$(now)
@@ -242,7 +253,7 @@ cmd_run() {
   n=${#STEPS[@]}
   for i in "${!STEPS[@]}"; do
     [ -n "$STOP" ] && break
-    AI[phase]=steps; AI[step]=$((i + 1)); ai_write
+    AI[phase]=steps; AI[step]=$((i + 1)); AI[cmd]="$(printf '%s' "${STEPS[i]}" | tr '\r\n' '  ' | cut -c1-200)"; ai_write
     bash "$HL" note "${NOTE:+$NOTE | }step $((i + 1))/$n" >/dev/null 2>&1
     say "HEAVY_ACTION $ID step $((i + 1))/$n START: ${STEPS[i]}"
     ts=$(now)
@@ -261,6 +272,7 @@ cmd_run() {
   # ---- wait phase: keep the lock while what the steps started still runs
   if [ -z "$STOP" ] && [ "$THEN" = wait ]; then
     scan_owned; all_exited || true; ALIVE="$(owned_alive)"
+    [ -z "$ALIVE" ] && [ ! -f "$AD/expect" ] && say "HEAVY_ACTION $ID no heavy process running after the steps: nothing to hold (process scans without answer so far: $SCAN_FAILS)"
     # a launcher step declared the process it started (heavy_expect): if it was never seen yet, give it time to appear
     if [ -z "$ALIVE" ] && [ -f "$AD/expect" ]; then
       local re ts2; re="$(tr -d '\r' < "$AD/expect" | paste -sd'|')"
@@ -277,7 +289,7 @@ cmd_run() {
     fi
     if [ -n "$ALIVE" ] && [ -z "$STOP" ]; then
       idle="$IDLE"; if [ -z "$idle" ]; then if echo "$ALIVE" | grep -qiE "$EDITOR_RE"; then idle=$EDITOR_IDLE; else idle=0; fi; fi
-      AI[phase]=wait; AI[idle]=$idle; ai_write; touch "$AD/activity"
+      AI[phase]=wait; AI[idle]=$idle; AI[cmd]="holding $(echo "$ALIVE" | awk '{print $1}' | sort -u | tr '\n' ' ')"; ai_write; touch "$AD/activity"
       bash "$HL" note "${NOTE:+$NOTE | }holding: $(echo "$ALIVE" | awk '{print $1}' | sort -u | tr '\n' ' ')" >/dev/null 2>&1
       say "HEAVY_ACTION $ID WAIT: holding the lock while $(echo "$ALIVE" | awk '{print $1}' | sort -u | tr '\n' ' ')runs. Ends when it exits, at the claim timeout (in $(( DEADLINE - $(now) )) s)$([ "$idle" -gt 0 ] && echo ", after $idle s without attached commands"), or on: bash src/tools/heavy_action.sh end --id $ID"
       say "  attach: bash src/tools/heavy_action.sh attach --id $ID -- <cmd>   (ue_run.py from the same session attaches by itself)"

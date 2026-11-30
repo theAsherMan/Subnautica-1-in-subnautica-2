@@ -33,6 +33,7 @@ held() { bash "$HLS" status 2>/dev/null | grep -q 'verdict: HELD'; }
 free() { bash "$HLS" status 2>/dev/null | grep -q 'verdict: FREE'; }
 alive() { tasklist //FI "IMAGENAME eq $1" //NH 2>/dev/null | grep -qi "$1"; }
 gone() { ! alive "$1"; }
+dump() { echo "  -- action log $1:"; sed 's/^/  | /' "$SN2_LOCK_DIR/actions/$1.log" 2>/dev/null | tail -15; echo "  -- history:"; sed 's/^/  | /' "$SN2_LOCK_DIR/history.log" 2>/dev/null | tail -6; }   # failure context
 until_() { local s="$1" i; shift; for i in $(seq 1 "$s"); do "$@" && return 0; sleep 1; done; return 1; }
 killfakes() { taskkill //F //IM sn2testheavy.exe >/dev/null 2>&1; taskkill //F //IM sn2testeditor.exe >/dev/null 2>&1; sleep 1; }
 reset() { killfakes; rm -rf "$SN2_LOCK_DIR"; }
@@ -49,10 +50,9 @@ HA --timeout 60 -- 'true';                              expect "1c no --what -> 
 OUT="$(SN2_LOCK_OWNER=someone bash "$HLS" acquire game 2>&1)"; RC=$?
 expect "2 direct acquire by a non-action owner is refused (rc 7)" 7
 OUT="$(SN2_LOCK_DIRECT=1 SN2_LOCK_OWNER=someone bash "$HLS" acquire game 2>&1)"; RC=$?
-expect "2b SN2_LOCK_DIRECT=1 (tests) may acquire" 0
-OUT="$(SN2_LOCK_OWNER=someone bash "$HLS" acquire game 2>&1)"; RC=$?
-expect "2c a legacy holder may renew by re-acquiring" 0
-SN2_LOCK_OWNER=someone bash "$HLS" release >/dev/null
+expect "2b SN2_LOCK_DIRECT=1 is no bypass (7)" 7
+OUT="$(bash "$HLS" hold 2>&1)"; RC=$?
+expect "2c heavy_lock.sh hold no longer exists (2)" 2
 
 echo "== steps run in order, lock released afterwards"
 reset
@@ -89,7 +89,7 @@ echo "== wait phase: the lock lives as long as what the steps started"
 reset
 HA --what game --timeout 60 --detach --id w1 -- "$STARTF"
 expect "9 --detach returns after the steps (rc 0)" 0
-check "9b lock HELD while the launched game runs" held
+held && ok "9b lock HELD while the launched game runs" || { bad "9b lock HELD while the launched game runs"; dump w1; }
 check "9c status shows the action phase" bash -c "bash '$HLS' status | grep -q 'action: id=w1 phase=wait'"
 sleep 3; check "9d still held 3 s later" held
 taskkill //F //IM sn2testheavy.exe >/dev/null 2>&1
@@ -157,7 +157,7 @@ HA --what game --timeout 120 --detach --id kw -- "$STARTF"
 WP="$(sed -n 's/^wrapper_pid=//p' "$SN2_LOCK_DIR/actions/kw/info" | tr -d '\r')"
 sleep 3   # let it record the game in owned
 taskkill //F //PID "$WP" >/dev/null 2>&1; sleep 2
-check "20 the fake game survives its killed wrapper" alive sn2testheavy.exe
+alive sn2testheavy.exe && ok "20 the fake game survives its killed wrapper" || { bad "20 the fake game survives its killed wrapper"; dump kw; }
 HA --what game --timeout 60 -- 'echo NEXT'
 expect "20b next action gets the lock" 0
 check "20c ... after closing the dead action's game" gone sn2testheavy.exe
@@ -188,10 +188,18 @@ bash "$HAS" --what game --timeout 60 -- 'sleep 6' >/dev/null 2>&1 & A=$!
 until_ 10 held
 OUT="$(bash "$T/src/tools/tool.sh" x 2>&1)"; RC=$?; expect "23 tool while another action holds -> its busy code 4" 4
 wait $A
-OUT="$(SN2_LOCK_DIRECT=1 SN2_LOCK_OWNER=legacy bash "$HLS" acquire game 2>&1)"
+mkdir -p "$SN2_LOCK_DIR"; printf 'owner=legacy
+owner_pid=
+what=game
+note=
+since=%s
+seen=0
+renewed=%s
+' "$(date +%s)" "$(date +%s)" > "$SN2_LOCK_DIR/heavy.info"
 OUT="$(SN2_LOCK_OWNER=legacy bash "$T/src/tools/tool.sh" x 2>&1)"; RC=$?
-echo "$OUT" | grep -q 'INSIDE action=none' && ok "24 a legacy holder runs tools inline (no nested action)" || bad "24 :: $OUT"
-SN2_LOCK_OWNER=legacy bash "$HLS" release >/dev/null
+expect "24 an old non-action holder entry gets no inline run: the tool wraps itself and is busy (4)" 4
+echo "$OUT" | grep -q 'INSIDE' && bad "24b ran :: $OUT" || ok "24b did not run"
+rm -f "$SN2_LOCK_DIR/heavy.info"
 
 
 echo "== heavy work started from inside an action (tool or nested heavy_action) runs inline under the parent's lock"
@@ -219,6 +227,16 @@ check "29c lock free" free
 OUT="$(SN2_HEAVY_ACTION=ghost SN2_LOCK_OWNER=action:ghost bash "$HAS" --what game --timeout 60 -- 'echo ran' 2>&1)"; RC=$?
 expect "30 nested call whose parent no longer holds the lock -> busy 4" 4
 echo "$OUT" | grep -q '^ran' && bad "30b ran without the lock" || ok "30b did not run"
+
+echo "== process list without answer right after the steps (tasklist fails under load)"
+reset
+touch "$T/pidsfail"
+SN2_TEST_PIDS_FAIL="$T/pidsfail" bash "$HAS" --what game --timeout 60 --detach --id nf -- "$STARTF" > "$T/nf.out" 2>&1 & NF=$!
+sleep 7; rm -f "$T/pidsfail"; wait $NF
+held && ok "31 unanswered scans do not end the action: lock HELD while the game runs" || { bad "31 unanswered scans ended the action"; dump nf; }
+grep -q '^phase=wait' "$SN2_LOCK_DIR/actions/nf/info" && ok "31b action in its wait phase" || bad "31b :: $(cat "$SN2_LOCK_DIR/actions/nf/info" 2>&1 | tr '\n' ' ')"
+taskkill //F //IM sn2testheavy.exe >/dev/null 2>&1
+check "31c lock freed after the game exits" until_ 15 free
 
 echo
 echo "RESULT: $PASS passed, $FAILN failed"

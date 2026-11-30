@@ -2,18 +2,18 @@
 # One-at-a-time lock for the RAM-heavy jobs (game, modkit editor, cook, SN1, SN1 builder), shared by parallel Claude sessions on this PC.
 # LOW LEVEL: sessions never take the lock with this script. They declare their heavy work up front with src/tools/heavy_action.sh, which
 # acquires as owner "action:<id>" (owner_pid = the action's wrapper process), runs the steps and always releases. A direct `acquire` by any
-# other owner is REFUSED (exit 7) unless that owner already holds the lock (legacy holder renewing) or SN2_LOCK_DIRECT=1 (tests only).
+# other owner is REFUSED (exit 7); there is no other way to take it (user rule 2026-11-30).
 # Usage:
 #   bash src/tools/heavy_lock.sh status              holder (+ action phase/step), running heavy processes, verdict, queue
 #   bash src/tools/heavy_lock.sh acquire <what> [--wait SECONDS] [--note TEXT]     (heavy_action.sh only)
 #        Exit 0 = held. --wait 0 (default) tries once; --wait N polls every SN2_LOCK_POLL s (15), FIFO queue. 3 = caller's session gone, 7 = refused.
-#   bash src/tools/heavy_lock.sh release [--force]   give the lock back (--force: even if another session holds it - ask the user first)
-#   bash src/tools/heavy_lock.sh check               exit 0 if this owner holds the lock, 1 otherwise (prints nothing; also renews)
+#   bash src/tools/heavy_lock.sh release [--force]   action only: give the lock back (--force: anyone, any holder - ask the user first)
+#   bash src/tools/heavy_lock.sh check               exit 0 if this action holds the lock, 1 otherwise (prints nothing; also renews)
 #   bash src/tools/heavy_lock.sh renew               holder only: reset the lease (exit 1 if not held by you)
 #   bash src/tools/heavy_lock.sh note <text>         holder only: replace the note shown to other sessions (keeps 'since')
 #   bash src/tools/heavy_lock.sh pids                "<image> <pid>" of every running heavy process
-#   bash src/tools/heavy_lock.sh hold [--every S] [--max S]   legacy holder heartbeat (actions renew themselves)
-# Owner identity: SN2_LOCK_OWNER if set, else "claude-pid-<CLAUDE_PID>". heavy_action.sh sets SN2_LOCK_OWNER=action:<id> + SN2_LOCK_OWNER_PID.
+# Owner identity: SN2_LOCK_OWNER=action:<id> + SN2_LOCK_OWNER_PID, set by heavy_action.sh for its steps. Without it a caller is nobody:
+# acquire is refused (7), check/renew/note fail (1), release needs --force.
 # Lease: the lock is free when: nobody holds it; OR the holder's owner_pid process is gone (immediate; for an action the heavy processes it
 # recorded in <locks>/actions/<id>/owned are then closed by the next acquirer, so a killed action leaves nothing running); OR no heavy process
 # has run and nothing renewed the lock for SN2_LOCK_IDLE s (300). Free + a heavy process running that nobody owns = busy, except that an
@@ -31,10 +31,8 @@ local PROCS="${SN2_HEAVY_PROCS:-Subnautica2-Win64 UnrealEditor AutomationTool Un
 # count as heavy only when their command line names one of these.
 local DOTNET_HEAVY="${SN2_HEAVY_DOTNET:-AutomationTool UnrealBuildTool}"
 local ADOPTABLE_FOR_EDITOR="${SN2_ADOPT_EDITOR:-UnrealEditor ShaderCompileWorker}"
-local ME="${SN2_LOCK_OWNER:-${CLAUDE_PID:+claude-pid-$CLAUDE_PID}}"
-ME="${ME:-manual}"
-local ME_PID="${CLAUDE_PID:-}"
-[ -n "${SN2_LOCK_OWNER:-}" ] && ME_PID="${SN2_LOCK_OWNER_PID:-}"
+local ME="" ME_PID=""
+case "${SN2_LOCK_OWNER:-}" in action:?*) ME="$SN2_LOCK_OWNER"; ME_PID="${SN2_LOCK_OWNER_PID:-}" ;; esac
 mkdir -p "$LOCKS" "$QDIR"
 
 local STALE_WHY="" RUNNING="" MSG=""
@@ -72,6 +70,7 @@ heavy_running() {  # prints the running heavy image names, one per line
 pid_alive() { [ -n "$1" ] && tasklist //FI "PID eq $1" //FO CSV //NH 2>/dev/null | grep -q "\"$1\""; }
 heavy_pids() {  # "<image> <pid>" per running heavy process (dotnet.exe only when its command line names a DOTNET_HEAVY token)
   local re dre all; re=$(echo "$PROCS" | tr ' ' '|'); dre=$(echo "$DOTNET_HEAVY" | tr ' ' '|')
+  [ -n "${SN2_TEST_PIDS_FAIL:-}" ] && [ -f "$SN2_TEST_PIDS_FAIL" ] && return 1   # tests only: simulate tasklist giving no answer while this file exists
   all="$(tasklist //FO CSV //NH 2>/dev/null | tr -d '"\r' | awk -F, '{print $1" "$2}')"
   echo "$all" | grep -qi '^System ' || return 1   # tasklist failed (it happens under load): no answer, not "nothing running"
   echo "$all" | grep -iE "^($re)"
@@ -142,12 +141,9 @@ try_acquire() {
     log REFUSE_ORPHAN "what=$what owner_pid=$ME_PID${note:+ note=$note}"
     MSG="REFUSED: caller's session is gone (owner_pid $ME_PID) - orphaned job, not starting heavy work"; return 3
   fi
-  if [ "${ME#action:}" = "$ME" ] && [ "${SN2_LOCK_DIRECT:-0}" != 1 ]; then
-    guard_on; read_info; local holder="${L[owner]:-}"; guard_off
-    if [ "$holder" != "$ME" ]; then
-      log REFUSE_DIRECT "what=$what"
-      MSG="REFUSED: the heavy lock is taken only through src/tools/heavy_action.sh (declare the steps up front; research/process/heavy_lock.md)"; return 7
-    fi
+  if [ -z "$ME" ]; then
+    log REFUSE_DIRECT "what=$what caller=${SN2_LOCK_OWNER:-${CLAUDE_PID:+claude-pid-$CLAUDE_PID}}"
+    MSG="REFUSED: the heavy lock is taken only through src/tools/heavy_action.sh (declare the steps up front; research/process/heavy_lock.md)"; return 7
   fi
   guard_on
   [ "$queued" = 1 ] && q_join
@@ -184,6 +180,7 @@ try_acquire() {
 
 # holder-only lease reset; exit 0 if I hold the lock
 renew_me() {
+  [ -n "$ME" ] || return 1
   guard_on
   if read_info && [ "${L[owner]}" = "$ME" ]; then L[renewed]=$(now); L[seen]=$(now); write_info; guard_off; return 0; fi
   guard_off; return 1
@@ -210,7 +207,7 @@ case "$cmd" in
   release)
     guard_on
     if read_info; then
-      if [ "${L[owner]}" = "$ME" ] || [ "${1:-}" = --force ]; then
+      if { [ -n "$ME" ] && [ "${L[owner]}" = "$ME" ]; } || [ "${1:-}" = --force ]; then
         rm -f "$INFO"; log RELEASE "from=${L[owner]}${1:+ $1}"; guard_off
         local R; R="$(heavy_running)"; echo "heavy_lock: released"
         [ -n "$R" ] && echo "heavy_lock: WARNING still running: $(echo $R) - close what you started; other sessions wait while it runs"
@@ -225,21 +222,10 @@ case "$cmd" in
     renew_me && { echo "heavy_lock: renewed"; exit 0; }; echo "heavy_lock: not held by you"; exit 1 ;;
   note)
     guard_on
-    if read_info && [ "${L[owner]}" = "$ME" ]; then L[note]="$*"; L[renewed]=$(now); write_info; guard_off; exit 0; fi
+    if [ -n "$ME" ] && read_info && [ "${L[owner]}" = "$ME" ]; then L[note]="$*"; L[renewed]=$(now); write_info; guard_off; exit 0; fi
     guard_off; echo "heavy_lock: not held by you"; exit 1 ;;
   pids)
     heavy_pids || { echo "heavy_lock: tasklist gave no answer" >&2; exit 1; }; exit 0 ;;
-  hold)
-    local EVERY=20 MAX=3600 T1
-    while [ $# -gt 0 ]; do case "$1" in --every) EVERY="$2"; shift 2 ;; --max) MAX="$2"; shift 2 ;; *) echo "unknown arg $1"; exit 2 ;; esac; done
-    renew_me || { echo "heavy_lock: not held by you, nothing to hold"; exit 1; }
-    T1=$(now); log HOLD "start every=${EVERY}s max=${MAX}s"
-    while :; do
-      sleep "$EVERY"
-      [ $(( $(now) - T1 )) -ge "$MAX" ] && { log HOLD "end: max reached"; echo "heavy_lock: hold ended (max ${MAX} s)"; exit 0; }
-      [ -n "$ME_PID" ] && ! pid_alive "$ME_PID" && { log HOLD "end: owner pid gone"; exit 0; }
-      renew_me || { log HOLD "end: lock no longer mine"; echo "heavy_lock: hold ended (lock no longer yours)"; exit 0; }
-    done ;;
   status)
     guard_on
     if read_info; then
@@ -253,8 +239,8 @@ case "$cmd" in
     fi
     echo "heavy processes running: $(echo ${RUNNING:-none})"
     echo "queue: $(q_head >/dev/null; for f in "$QDIR"/*; do [ -f "$f" ] && printf '%s ' "$(head -n1 "$f" | tr -d '\r')"; done)"
-    echo "you are: $ME" ;;
-  *) sed -n 2,24p "$0"; exit 2 ;;
+    echo "you are: ${ME:-not inside a heavy action}" ;;
+  *) sed -n 2,21p "$0"; exit 2 ;;
 esac
 }
 heavy_lock_main "$@"
