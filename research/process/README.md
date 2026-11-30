@@ -13,6 +13,7 @@ How to run things: the loop, the heavy lock, autotest, tools.
 - [autotest_startup.md](autotest_startup.md) — Start-up hang, Steam launch, start-up speed-up phase table.
 - [bug_reports.md](bug_reports.md) — F1 bug report popup (paused) and its collector.
 - [burst.md](burst.md) — Burst comparison tool for screenshots.
+- [condenser.md](condenser.md) — Background condenser agent that fixes oversized research notes: hook, runner, report delivery (maintainers only).
 - [context_compaction.md](context_compaction.md) — Claude Code mod that compacts the main agent context.
 - [heavy_lock.md](heavy_lock.md) — Before heavy jobs: heavy actions (`heavy_action.sh`, declare the steps up front), the lock underneath, parallel sessions.
 - [offline_tools.md](offline_tools.md) — Offline tools (repak, retoc, modkit, packaged file list).

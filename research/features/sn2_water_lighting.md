@@ -20,7 +20,7 @@ SN1 sun transmittance `exp(-0.25 sigma d/cos)` at 49.7 m is (0.059, 0.622, 0.890
 - Region baseline in this map: (0.9072,0.9452,0.9550) / (0.6000,0.7607,0.8000).
 The 42 SN1 boxes (formula v1) are volType 0 (Brush) at runtime and probably not tracked; do not rely on them.
 
-### In-game tests (hidden, engine input; verbs in `research/code/autotest_verbs.md`)
+### In-game tests (hidden, engine input; verbs in `research/code/autotest_verbs_water.md`)
 Writes go through `BP_UWEOceanBiomeRegionActor_C_3.BiomeVolumeComponent.WaterLightSettings` (the only ocean region). Metrics: `samples.py` `stats` style, full 1920x1080 frame L = luma, B/R = mean B over mean R; floor crop x .4-.6, y .8-.95; wall crop x .05-.25, y .4-.6; sky crop x .4-.6, y .02-.15.
 - **The write holds. VERIFIED (2026-11-28, UE4SS.log `WLS wls_set` lines, runs `20261128_201630_wls`, `20261128_222916_wls2`):** read-back immediately and after 3 s equals the written values (no per-tick overwrite). Pawn positions VERIFIED (`manifest.tsv`): ravine (4190, 10850, -5050.7), natures_table (8376, -14108, -1174.7).
 - **WaterLightSettings is the lever for the colour of lit surfaces. VERIFIED (2026-11-28, shots of run `20261128_201630_wls`):**

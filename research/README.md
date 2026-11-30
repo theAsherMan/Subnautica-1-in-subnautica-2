@@ -46,12 +46,11 @@ Never upgrade a claim's status without new evidence. (A claim was once marked VE
 
 ## Rules for notes
 
-- One topic per file; soft limit 15 KB, hard limit 25 KB. A new topic is a new file plus one line in its folder README.
+- One topic per file. A new topic is a new file plus one line in its folder README. Size is the condenser's job ("Lint and size: the condenser" below).
 - Link format: `research/<folder>/<file>.md` with an optional section number or quoted heading; markdown links inside a folder README.
 - Images are allowed: put them in an `img/` folder next to the note (`research/<folder>/img/<name>.png`), link them with a relative markdown link, and still say in text what the image shows (status word + date), because agents search the notes as text.
 - Every claim carries a status word and a date (see the legend above).
-- Run `python -I src/tools/research_lint.py` after editing notes. A Claude Code hook (`.claude/settings.json`, `src/tools/research_lint_hook.py`)
-  also runs it after every Write/Edit under `research/` and reports errors in the edited file back to the agent.
+- The research lint (`src/tools/research_lint.py`) runs by itself after each of your edits; fix what it returns at once (below).
 
 ## Open topics
 
@@ -63,18 +62,17 @@ Never upgrade a claim's status without new evidence. (A claim was once marked VE
   `N. <status word + date + what is left> — `research/<folder>/<file>.md` "<heading text without the tag>"`.
   Every Next steps line points at an OPEN heading. The lint checks both directions.
 - Closing a topic: remove the tag, condense the section ("Condense once solved" in CLAUDE.md), delete its status.md line.
-- `grep -rn "OPEN (" research/` lists everything open.- Open investigations big enough for their own files use a summary `<problem>.md` (current state, links) plus phase notes
+- `grep -rn "OPEN (" research/` lists everything open.
+- Open investigations big enough for their own files use a summary `<problem>.md` (current state, links) plus phase notes
   `<problem>_<phase>_<date>.md`, as `research/crashes/gc_watchdog.md` does.
 
-## Splitting a file
+## Lint and size: the condenser
 
-When a note passes 15 KB:
-1. Condense first: apply "Condense once solved" to anything solved.
-2. Still over? Split by topic along existing `##` sections: each new file is one topic a task would open on its own.
-   Never split by size or date, and never create `_part2` files.
-3. Name the new file after its subject: `<area>_<topic>.md`, lowercase snake_case (e.g. `l_sn2world_water.md`).
-4. Exception: open-investigation notes may be split by phase (`<problem>_<phase>_<date>.md`), with the `<problem>.md` summary listing them.
-5. The original file keeps its name and its main topic, and gets a one-line "See also" pointing at the new files, so existing links still resolve.
-6. Move sections intact with unchanged headings. Grep the repo for links to each moved heading and re-point them. Add the new file to the
-   folder README with a one-line hook.
-7. Finish with the lint at 0 errors. Nothing goes over 25 KB unless it is in the lint's `EXEMPT` list with a reason (open-investigation notes only).
+- **Your part:** a hook runs the research lint right after each of your edits under `research/` and returns its errors about that
+  note: broken links and headings, a file missing from its folder README, an OPEN tag without its status.md line (or the reverse),
+  control characters. You know what you meant, so fix them at once. Your turn cannot end while a note you edited in it still has
+  such an error.
+- **The condenser's part: size.** Every note you edit is also noted for the **condenser**, a background agent
+  (`.claude/agents/condenser.md`, tool `src/tools/condenser.py`, `research/process/condenser.md`). Once you are done with the note,
+  it lints once more and condenses and splits notes or sections that are too big. You are not shown size warnings; do not condense or
+  split notes for size yourself. Its report of what it moved is delivered into your context; re-read a note before editing it again.

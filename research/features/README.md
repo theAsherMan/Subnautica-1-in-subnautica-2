@@ -11,7 +11,8 @@ Placing features: biome look, props, resources, vehicles, base building.
 - [sn2_water_lighting.md](sn2_water_lighting.md) — SN2 sun/sky water extinction (engine-level), why SN2 surfaces stay orange, the at-source change and test plan (OPEN).
 - [sn2_water_calibration.md](sn2_water_calibration.md) — in-game calibration sweeps of water light/fog (redsweep, calib2, calib3): metrics tables vs SN1, weather pin, skylight leaking.
 - [sn2_water_fog.md](sn2_water_fog.md) — Sky ExponentialHeightFog writer (UpdateWeather, weather-driven), why the "milky veil = sky fog" claim is unproven, test and at-source fog plan (OPEN).
-- [biome_ambience.md](biome_ambience.md) — How SN2 applies a biome's look per region (what stock regions carry, per-biome audio data assets, why the SN1 boxes are ignored) and the bundle design for one SN1 biome (OPEN).
+- [biome_ambience.md](biome_ambience.md) — Per-biome ambience bundle: preset + tag + stamp recipe, open follow-ups (kelp/plateaus/jellyshroom calibration, audio, borders), cooked-cell decode and `bp_*` probe tools (OPEN).
+- [biome_region_mechanism.md](biome_region_mechanism.md) — How SN2 applies a biome's look per region: what stock regions carry, size convention, tracker activation (why the SN1 boxes were ignored), per-biome audio data assets, dead ends.
 - [placement.md](placement.md) — Placing props, spawns, climate, music, lights, scale.
 - [resources.md](resources.md) — Resources and flora.
 - [vehicles.md](vehicles.md) — Vehicles and the SN2Tadpole mod.

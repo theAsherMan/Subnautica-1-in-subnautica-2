@@ -4,10 +4,16 @@
 Errors (exit 1): a topic file not listed in its folder README; a `research/...md` reference or markdown
 link that does not resolve (file, optional section number, optional quoted heading), checked in research/
 and in the instruction files outside it (OUTSIDE); an image link whose file is missing; a note over 25 KB
-(unless in EXEMPT); a lone CR (CRLF line ends are fine) or a C1 control character.
+without an OVERSIZE label; a lone CR (CRLF line ends are fine) or a C1 control character.
 Also an error: a heading tagged "— OPEN (YYYY-MM-DD)" with no line in status.md "Next steps", or a Next steps
 item without a `research/<file>.md "<heading>"` reference to an OPEN heading.
-Warnings: a note over 15 KB; an image file over 1 MB.
+Warnings: a note over 15 KB; a single `##` section over 15 KB (find its hidden topics); a note over 25 KB that
+carries the label `> **OVERSIZE (YYYY-MM-DD):** <reason>` (last resort, never drop information to fit; listed on
+every run so it gets fixed later); a stale OVERSIZE label on a note now under 25 KB; an image file over 1 MB.
+Writers need not run this: the hook (research_lint_hook.py) runs it after each edit under research/ and returns the
+non-size lines about that note to the editing agent, which fixes them. Size lines are the background condenser agent's
+(src/tools/condenser.py; procedure in .claude/agents/condenser.md): it runs the lint once per batch of edited notes.
+There is no exemption list.
 The old numbered files (00_overview.md ... 12_sn1_assets.md) were deleted 2026-11-28; a reference to one is an
 unresolved-reference error (recover old text with git show 7221ba9:research/<file>).
 A reference written as  `research/x/y.md`, "phrase"  (comma form) is not heading-checked.
@@ -26,10 +32,8 @@ except Exception:
 
 WARN_BYTES = 15 * 1024
 ERR_BYTES = 25 * 1024
-# files allowed over the hard limit (path relative to research/); keep this short
-EXEMPT = {
-    "crashes/gc_watchdog_renderpipe_2026-11-25.md": "one moved diagnostic series, split later",
-}
+# last-resort label for a note that could not be split under the hard limit (.claude/agents/condenser.md "Procedure" step 5)
+OVERSIZE = re.compile(r"^(?:>\s*)?(?:\*\*)?OVERSIZE \((\d{4}-\d{2}-\d{2})\)(?:\*\*)?:?(?:\*\*)?\s*(.*)$", re.M)
 IMG_EXT = (".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".svg", ".tga")
 IMG_WARN_BYTES = 1024 * 1024
 # instruction files outside research/ whose research/ references are checked (globs relative to the repo)
@@ -101,10 +105,27 @@ def main():
         if re.search("[\u0080-\u009f]", texts[f]):
             errs.append("%s: contains a C1 control character" % f)
         n = len(b) - b.count(b"\r\n")  # size counted with LF line ends
-        if n > ERR_BYTES and f not in EXEMPT:
-            errs.append("%s: %d bytes (hard limit %d)" % (f, n, ERR_BYTES))
+        label = OVERSIZE.search(texts[f]) if f != "README.md" else None
+        if n > ERR_BYTES and not label:
+            errs.append("%s: %d bytes (hard limit %d; the condenser fixes it)" % (f, n, ERR_BYTES))
+        elif n > ERR_BYTES:
+            warns.append("%s: %d bytes, OVERSIZE since %s (%s): still to split" % (f, n, label.group(1), label.group(2).strip()))
         elif n > WARN_BYTES:
             warns.append("%s: %d bytes (soft limit %d)" % (f, n, WARN_BYTES))
+        if label and n <= ERR_BYTES:
+            warns.append("%s: under %d bytes now; remove its OVERSIZE label" % (f, ERR_BYTES))
+        # one ## section over the soft limit: the split must come from its hidden topics, not its headings
+        sec_name, sec_len, fence = None, 0, False
+        for l in texts[f].replace("\r\n", "\n").split("\n") + ["## "]:
+            s = l.strip()
+            if s.startswith("```") or s.startswith("~~~"):
+                fence = not fence
+            if not fence and re.match(r"^#{1,2} ", l):
+                if sec_name and sec_len > WARN_BYTES:
+                    warns.append("%s: section \"%s\" is %d bytes (soft limit %d): find its hidden topics"
+                                 % (f, sec_name[:70], sec_len, WARN_BYTES))
+                sec_name, sec_len = (l[3:].strip() if l.startswith("## ") else None), 0
+            sec_len += len(l.encode("utf-8")) + 1
     for f in files:
         if f.lower().endswith(IMG_EXT):
             sz = os.path.getsize(os.path.join(root, f))
@@ -223,6 +244,9 @@ def main():
 
     for w in warns:
         print("WARN  " + w)
+    if warns or errs:
+        print("NOTE  size lines are the background condenser's job (python -I src/tools/condenser.py status); "
+              "the rest are fixed by the agent whose edit caused them")
     for e in errs:
         print("ERROR " + e)
     print("research_lint: %d files, %d errors, %d warnings" % (len(md), len(errs), len(warns)))

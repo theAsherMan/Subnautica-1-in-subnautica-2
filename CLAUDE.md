@@ -55,12 +55,13 @@ RAM allows only one of these at a time: the game, the modkit editor, a cook, Sub
 The `research/` folder is the project's memory between sessions. Update it **as you go, in the same turn as the finding**, not at the end:
 - New fact, recipe, class/property name, path, signature or gotcha → add it to the matching file (`sn2/` game systems and assets, `terrain/`, `features/`, `sn1/`,
   `code/` mods and modkit, `process/` tooling, `crashes/`). Create a new file only for a genuinely new area, in the matching folder,
-  and list it in that folder's README.md; run `python -I src/tools/research_lint.py` after editing `research/` (size limits 15 KB soft, 25 KB hard).
+  and list it in that folder's README.md. A hook lints each note you edit right after the edit and returns its errors to you
+  (broken links, README listing, OPEN lines): fix them at once; your turn cannot end while they remain.
 - **Open topics** get ` — OPEN (YYYY-MM-DD)` (date opened) at the end of their heading, and exactly one line in `research/status.md` "Next steps"
   that points at that heading. The lint checks both directions. On closing, remove the tag and the status.md line, then condense.
   Full rule: `research/README.md` "Open topics".
-- **A file over 15 KB:** condense first, then split by topic along `##` sections (never by size or date), name the new file after its subject,
-  and keep the original name for the main topic. Full rule: `research/README.md` "Splitting a file".
+- **Size is not your job.** After your edits the background **condenser** agent condenses and splits any note you touched that is
+  over the size limit. Its report of what moved where is delivered to you. See `research/README.md` "Lint and size: the condenser".
 - Every claim carries a status: **VERIFIED (date)** = seen in game, **LOGGED (date)** = log says it ran but effect unconfirmed, **UNTESTED**, **FAILED (date)** with the reason.
   Only upgrade a status with new evidence; never mark something VERIFIED on log output alone. Static analysis is information, not evidence:
   its claims stay **UNTESTED (static analysis <date>, <conversation folder>)** until a test confirms them.

@@ -9,6 +9,15 @@ Crash investigations. Open: the GC-watchdog crash (lobby to world) and the Deep-
 - [deep_start_crash.md](deep_start_crash.md) — OPEN: default (Deep) start crash in L_Main, AV READ 0x20 at exe+0x162AD90.
 - [gc_watchdog_census_2026-11-24.md](gc_watchdog_census_2026-11-24.md) — Census and ON/OFF A/B diagnostic series, 2026-11-24.
 - [gc_watchdog_logs_2026-11-23.md](gc_watchdog_logs_2026-11-23.md) — Purge-time log analysis and lobby object census.
-- [gc_watchdog_renderpipe_2026-11-25.md](gc_watchdog_renderpipe_2026-11-25.md) — Sampled crash, render command pipe, H6 to H8 series.
-- [gc_watchdog_stacks_2026-11-24.md](gc_watchdog_stacks_2026-11-24.md) — Per-thread CPU sampling of a slow purge.
-- [gc_watchdog_tools.md](gc_watchdog_tools.md) — Tools used for GC-watchdog diagnosis.
+- [gc_watchdog_renderpipe_2026-11-25.md](gc_watchdog_renderpipe_2026-11-25.md) — Render side: command dispatch, fence bundler state (H5), render command pipe (H6) and the H6 series.
+- [gc_watchdog_sampled_crash_2026-11-25.md](gc_watchdog_sampled_crash_2026-11-25.md) — First sampled GC crash: not-ready objects, timeout semantics, blocked threads, IsFenceComplete pumping, candidate fixes.
+- [gc_watchdog_vt_release_2026-11-25.md](gc_watchdog_vt_release_2026-11-25.md) — H7 series: a virtual texture release blocks the render thread; HDD, H8 hypothesis, disk counters.
+- [gc_watchdog_io_queue_2026-11-26.md](gc_watchdog_io_queue_2026-11-26.md) — H8 series: IoStore queue scans, what the lobby reads, purge ends when the BelowNormal queue empties; dead ends.
+- [gc_watchdog_vtprio_2026-11-26.md](gc_watchdog_vtprio_2026-11-26.md) — Fix directions; fix 1 (`r.VT.IOPriority_HighPagePri`) route analysis and setup attempts.
+- [gc_watchdog_exe_analysis.md](gc_watchdog_exe_analysis.md) — Shipping exe analysis by byte reading (method) and the CL-131439 RVA map.
+- [gc_watchdog_stacks_2026-11-24.md](gc_watchdog_stacks_2026-11-24.md) — Per-thread CPU sampling and GameThread stack sampling of a slow purge.
+- [gc_watchdog_purge_source_2026-11-25.md](gc_watchdog_purge_source_2026-11-25.md) — Engine source of the purge loop: not-ready busy-poll, timeout, render fences, per-class waits, run 3 timeline.
+- [gc_watchdog_stack_series_2026-11-25.md](gc_watchdog_stack_series_2026-11-25.md) — All-thread stack series attempts (timeouts, screenshots) and boot-phase timings.
+- [gc_watchdog_tools.md](gc_watchdog_tools.md) — GC-watchdog diagnosis tools: A/B harness `gc_ab_test.sh`, diag mode, `--vt-prio`, purge statistics, object census.
+- [gc_watchdog_samplers.md](gc_watchdog_samplers.md) — Thread CPU and stack samplers of the game process and their analysers.
+- [gc_watchdog_io_tools.md](gc_watchdog_io_tools.md) — Disk/IO counters and the IoStore request scanner + mapper (H8).

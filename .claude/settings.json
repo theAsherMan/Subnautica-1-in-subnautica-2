@@ -4,15 +4,59 @@
     "heavy-lock-band@sn2-mods": true
   },
   "hooks": {
-    "PostToolUse": [
+    "PreToolUse": [
       {
         "matcher": "Write|Edit|MultiEdit",
         "hooks": [
           {
             "type": "command",
-            "command": "python -I \"$CLAUDE_PROJECT_DIR/src/tools/research_lint_hook.py\"",
-            "timeout": 30,
-            "statusMessage": "Linting research notes"
+            "command": "python -I \"$CLAUDE_PROJECT_DIR/src/tools/research_lint_hook.py\" pre",
+            "timeout": 2760
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I \"$CLAUDE_PROJECT_DIR/src/tools/research_lint_hook.py\" stop",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I \"$CLAUDE_PROJECT_DIR/src/tools/research_lint_hook.py\" post",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I \"$CLAUDE_PROJECT_DIR/src/tools/research_lint_hook.py\" prompt",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I \"$CLAUDE_PROJECT_DIR/src/tools/research_lint_hook.py\" substop",
+            "timeout": 15
           }
         ]
       }

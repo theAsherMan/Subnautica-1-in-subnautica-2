@@ -57,7 +57,7 @@ Messages from the investigator can arrive while you work, after any tool call, m
     in `research/sn2/README.md` and `research/features/README.md`. Packaged file list:
     `src/tools/sn2_packaged_files.txt`.
   - Config `.ini` files in the legacy `Subnautica2-Windows.pak` (`repak`, `research/process/offline_tools.md` "Offline tools").
-  - The shipping exe, by byte analysis: `research/crashes/gc_watchdog_renderpipe_2026-11-25.md`, "Exe analysis without a disassembler",
+  - The shipping exe, by byte analysis: `research/crashes/gc_watchdog_exe_analysis.md` "Exe analysis without a disassembler",
     `src/tools/gc_stack_analyse.py` (`PE` class).
 - Read-only context: the repo (`research/`, `src/`) and any run folders or reports the investigator points you to.
 

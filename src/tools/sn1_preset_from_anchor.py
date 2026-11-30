@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """First-guess biome presets (src/modkit/biomes/<biome>.json) from SN1 settings, anchored on the calibrated Safe Shallows preset.
-Offline, no game, no lock. Research: research/features/biome_ambience.md section 5 "Presets for the next biomes".
+Offline, no game, no lock. Research: research/features/biome_ambience.md "5. Biome bundle follow-ups".
 
   python -I src/tools/sn1_preset_from_anchor.py kelpForest grassyPlateaus jellyshroomCaves [--settings <waterbiomes dump>] [--dry]
 
