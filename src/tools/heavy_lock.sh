@@ -14,7 +14,7 @@
 #   bash src/tools/heavy_lock.sh status              holder, running heavy processes, verdict, queue
 # Owner identity: SN2_LOCK_OWNER if set, else "claude-pid-<CLAUDE_PID>" (each Claude session is its own claude.exe; in-process subagents share it).
 # Lease: the lock is free when: nobody holds it; OR the holder's owner_pid process is gone (immediate); OR no heavy process has run and
-# nothing renewed the lock (acquire/check/renew/hold) for SN2_LOCK_IDLE s (600) = a holder that forgot to release. A holder whose heavy
+# nothing renewed the lock (acquire/check/renew/hold) for SN2_LOCK_IDLE s (300) = a holder that forgot to release. A holder whose heavy
 # process is running is never idle. Free + a heavy process running that nobody owns (orphan, hand-started) = busy, except that
 # `acquire editor` may adopt an already-open editor. Fair order: waiters (--wait N>0) queue FIFO in <locks>/queue; while a live waiter
 # is queued, nobody else (not even the releasing holder) can take a free lock. History: <Workspace>/locks/history.log.
@@ -23,7 +23,7 @@ heavy_lock_main() {
 . "$(dirname "$0")/sn2_env.sh"
 local LOCKS="${SN2_LOCK_DIR:-$SN2_WORKSPACE/locks}"
 local INFO="$LOCKS/heavy.info" GUARD="$LOCKS/.guard" QDIR="$LOCKS/queue"
-local IDLE="${SN2_LOCK_IDLE:-600}"
+local IDLE="${SN2_LOCK_IDLE:-300}"
 local POLL="${SN2_LOCK_POLL:-15}"
 local QTTL="${SN2_LOCK_QTTL:-$(( POLL * 4 > 60 ? POLL * 4 : 60 ))}"   # a queued waiter that has not polled for this long is dead
 local PROCS="${SN2_HEAVY_PROCS:-Subnautica2-Win64 UnrealEditor AutomationTool UnrealBuildTool UnrealPak ShaderCompileWorker sn1build Subnautica.exe}"
