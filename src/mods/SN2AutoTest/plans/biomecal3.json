@@ -1,0 +1,381 @@
+{
+ "name": "biomecal3",
+ "worldLevel": null,
+ "start": "new",
+ "settleSeconds": 15,
+ "_note": "Calibration sweep 3 (2026-11-30): unpinned weather, MIC (bp_mic) and WLS candidates, natural PP.",
+ "waypoints": [
+  {
+   "name": "plateaus_warm",
+   "at": [
+    -2897,
+    -49099,
+    -8009
+   ],
+   "views": "fixed",
+   "yaw": -134.49,
+   "pitch": -15.53,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "bp_read plateaus",
+    "bp_wl orig",
+    "bp_mic orig"
+   ],
+   "preWait": 10
+  },
+  {
+   "name": "plateaus_m0",
+   "at": [
+    -2897,
+    -49099,
+    -8009
+   ],
+   "views": "fixed",
+   "yaw": -134.49,
+   "pitch": -15.53,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "bp_wl orig",
+    "bp_mic orig"
+   ],
+   "preWait": 6
+  },
+  {
+   "name": "plateaus_m1",
+   "at": [
+    -2897,
+    -49099,
+    -8009
+   ],
+   "views": "fixed",
+   "yaw": -134.49,
+   "pitch": -15.53,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "bp_wl orig",
+    "bp_mic orig",
+    "bp_mic albedo=0.5,1,0.8"
+   ],
+   "preWait": 6
+  },
+  {
+   "name": "plateaus_m2",
+   "at": [
+    -2897,
+    -49099,
+    -8009
+   ],
+   "views": "fixed",
+   "yaw": -134.49,
+   "pitch": -15.53,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "bp_wl orig",
+    "bp_mic orig",
+    "bp_mic albedo=0.8,1,0.8"
+   ],
+   "preWait": 6
+  },
+  {
+   "name": "plateaus_m3",
+   "at": [
+    -2897,
+    -49099,
+    -8009
+   ],
+   "views": "fixed",
+   "yaw": -134.49,
+   "pitch": -15.53,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "bp_wl orig",
+    "bp_mic orig",
+    "bp_mic ext=0.9425,0.9409,0.9514 albedo=0.5,1,0.8"
+   ],
+   "preWait": 6
+  },
+  {
+   "name": "plateaus_m4",
+   "at": [
+    -2897,
+    -49099,
+    -8009
+   ],
+   "views": "fixed",
+   "yaw": -134.49,
+   "pitch": -15.53,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "bp_wl orig",
+    "bp_mic orig",
+    "bp_mic ext=0.9425,0.9409,0.9514 albedo=0.8,0.9,1"
+   ],
+   "preWait": 6
+  },
+  {
+   "name": "plateaus_m5",
+   "at": [
+    -2897,
+    -49099,
+    -8009
+   ],
+   "views": "fixed",
+   "yaw": -134.49,
+   "pitch": -15.53,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "bp_wl orig",
+    "bp_mic orig",
+    "bp_wl ext=0.9853,0.9849,0.9876 sky=0.9781,0.9801,0.9834",
+    "bp_mic ext=0.9425,0.9409,0.9514 albedo=0.5,1,0.8"
+   ],
+   "preWait": 6
+  },
+  {
+   "name": "plateaus_m0b",
+   "at": [
+    -2897,
+    -49099,
+    -8009
+   ],
+   "views": "fixed",
+   "yaw": -134.49,
+   "pitch": -15.53,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "bp_wl orig",
+    "bp_mic orig"
+   ],
+   "preWait": 6
+  },
+  {
+   "name": "kelp_m0",
+   "at": [
+    4103,
+    -26872,
+    -4538
+   ],
+   "views": "fixed",
+   "yaw": 87.81,
+   "pitch": -21.66,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "bp_wl orig",
+    "bp_mic orig"
+   ],
+   "preWait": 6
+  },
+  {
+   "name": "kelp_m1",
+   "at": [
+    4103,
+    -26872,
+    -4538
+   ],
+   "views": "fixed",
+   "yaw": 87.81,
+   "pitch": -21.66,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "bp_wl orig",
+    "bp_mic orig",
+    "bp_mic albedo=0.3,1,0.46"
+   ],
+   "preWait": 6
+  },
+  {
+   "name": "kelp_m2",
+   "at": [
+    4103,
+    -26872,
+    -4538
+   ],
+   "views": "fixed",
+   "yaw": 87.81,
+   "pitch": -21.66,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "bp_wl orig",
+    "bp_mic orig",
+    "bp_mic albedo=0.65,1,0.7"
+   ],
+   "preWait": 6
+  },
+  {
+   "name": "kelp_m3",
+   "at": [
+    4103,
+    -26872,
+    -4538
+   ],
+   "views": "fixed",
+   "yaw": 87.81,
+   "pitch": -21.66,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "bp_wl orig",
+    "bp_mic orig",
+    "bp_mic ext=0.8479,0.8899,0.8492"
+   ],
+   "preWait": 6
+  },
+  {
+   "name": "kelp_m4",
+   "at": [
+    4103,
+    -26872,
+    -4538
+   ],
+   "views": "fixed",
+   "yaw": 87.81,
+   "pitch": -21.66,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "bp_wl orig",
+    "bp_mic orig",
+    "bp_mic ext=0.8479,0.8899,0.8492 albedo=0.65,1,0.7"
+   ],
+   "preWait": 6
+  },
+  {
+   "name": "kelp_m5",
+   "at": [
+    4103,
+    -26872,
+    -4538
+   ],
+   "views": "fixed",
+   "yaw": 87.81,
+   "pitch": -21.66,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "bp_wl orig",
+    "bp_mic orig",
+    "bp_wl ext=0.9596,0.9713,0.9600 sky=0.9401,0.9622,0.9467",
+    "bp_mic ext=0.8479,0.8899,0.8492 albedo=0.65,1,0.7"
+   ],
+   "preWait": 6
+  },
+  {
+   "name": "kelp_m6",
+   "at": [
+    4103,
+    -26872,
+    -4538
+   ],
+   "views": "fixed",
+   "yaw": 87.81,
+   "pitch": -21.66,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "bp_wl orig",
+    "bp_mic orig",
+    "bp_mic ext=0.8479,0.8899,0.8492 albedo=0.65,1,0.35"
+   ],
+   "preWait": 6
+  },
+  {
+   "name": "kelp_m7",
+   "at": [
+    4103,
+    -26872,
+    -4538
+   ],
+   "views": "fixed",
+   "yaw": 87.81,
+   "pitch": -21.66,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "bp_wl orig",
+    "bp_mic orig",
+    "bp_mic ext=0.95,0.95,0.95 albedo=1,1,0.7"
+   ],
+   "preWait": 6
+  },
+  {
+   "name": "kelp_m0b",
+   "at": [
+    4103,
+    -26872,
+    -4538
+   ],
+   "views": "fixed",
+   "yaw": 87.81,
+   "pitch": -21.66,
+   "fov": 91.49,
+   "o2": true,
+   "cmdAfter": "envprobe",
+   "cmdWait": 3,
+   "probeAfter": "sn1",
+   "pre": [
+    "bp_wl orig",
+    "bp_mic orig"
+   ],
+   "preWait": 6
+  }
+ ]
+}

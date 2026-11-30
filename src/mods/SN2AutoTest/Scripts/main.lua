@@ -1626,7 +1626,7 @@ for _, n in ipairs({ "wls_read", "wls_set", "fogab", "fogread", "weather", "fogs
     end
 end
 -- TEMPORARY (2026-11-29, biome ambience investigation): verbs bp_read / bp_set / bp_pp run data/biomeprobe.lua (lines BPROBE ...). Delete with the data file when the investigation ends.
-for _, n in ipairs({ "bp_read", "bp_set", "bp_pp", "bp_fix" }) do
+for _, n in ipairs({ "bp_read", "bp_set", "bp_pp", "bp_fix", "bp_wl", "bp_mic" }) do
     verbs[n] = function(args)
         local chunk, err = loadfile(MOD_DIR .. "\\data\\biomeprobe.lua")
         if not chunk then return false, shortErr(err) end

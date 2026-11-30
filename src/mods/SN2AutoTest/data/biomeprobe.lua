@@ -202,6 +202,120 @@ if MODE == "bp_set" then
     return n > 0, "bp_set " .. which .. " regions=" .. n
 end
 
+-- bp_wl key=value ... [ocean]   generic WaterLightSettings write on every box region (and the ocean region when the word "ocean" is given); "orig" restores.
+--   scalar keys: ScaleD (BiomeExtinctionScaleDirectionalLight), ScaleS (BiomeExtinctionScaleSkylight), FogDist (WaterFogDistance), FogThick (WaterFogThickness), FogBase (WaterFogBaseThickness)
+--   colour keys (r,g,b): ext (BiomeExtinction), sky (BiomeExtinctionSkylight), albedo (BiomeAlbedo), emis (Advanced.BiomeEmissive)
+if MODE == "bp_wl" then
+    verbs._bpWL = verbs._bpWL or {}
+    local SC = { ScaleD = "BiomeExtinctionScaleDirectionalLight", ScaleS = "BiomeExtinctionScaleSkylight", FogDist = "WaterFogDistance", FogThick = "WaterFogThickness", FogBase = "WaterFogBaseThickness" }
+    local CO = { ext = "BiomeExtinction", sky = "BiomeExtinctionSkylight", albedo = "BiomeAlbedo" }
+    local restore = ARGS:match("^%s*orig") ~= nil
+    local withOcean = ARGS:find("ocean") ~= nil
+    local n = 0
+    for _, a in ipairs(regions()) do
+        local oc = isOcean(a)
+        if (not oc) or withOcean or restore then
+            local nm = nameOf(a)
+            local w = try(function() return a.BiomeVolumeComponent.WaterLightSettings end)
+            if w and type(w) ~= "string" then
+                if not verbs._bpWL[nm] then
+                    local o = {}
+                    for k, f in pairs(SC) do o[k] = try(function() return w[f] end) end
+                    for k, f in pairs(CO) do
+                        local c = try(function() return w[f] end)
+                        if c and type(c) ~= "string" then o[k] = { c.R, c.G, c.B } end
+                    end
+                    verbs._bpWL[nm] = o
+                end
+                local o = verbs._bpWL[nm]
+                local function setSc(k, v) pcall(function() w[SC[k]] = v end) end
+                local function setCo(k, t) pcall(function() local c = w[CO[k]]; c.R = t[1]; c.G = t[2]; c.B = t[3] end) end
+                if restore then
+                    for k in pairs(SC) do if type(o[k]) == "number" then setSc(k, o[k]) end end
+                    for k in pairs(CO) do if type(o[k]) == "table" then setCo(k, o[k]) end end
+                    n = n + 1
+                else
+                    for k, v in ARGS:gmatch("(%w+)=(%S+)") do
+                        if SC[k] and tonumber(v) then setSc(k, tonumber(v)) end
+                        if CO[k] then local t = parse3(v); if t then setCo(k, t) end end
+                    end
+                    n = n + 1
+                end
+            end
+        end
+    end
+    -- read-back of the first box
+    for _, a in ipairs(regions()) do
+        if not isOcean(a) then
+            local w = try(function() return a.BiomeVolumeComponent.WaterLightSettings end)
+            P("READBACK " .. nameOf(a) .. " ext=" .. col(try(function() return w.BiomeExtinction end)) .. " sky=" .. col(try(function() return w.BiomeExtinctionSkylight end))
+                .. " albedo=" .. col(try(function() return w.BiomeAlbedo end)) .. " scaleD=" .. str(try(function() return w.BiomeExtinctionScaleDirectionalLight end))
+                .. " scaleS=" .. str(try(function() return w.BiomeExtinctionScaleSkylight end)) .. " fogDist=" .. str(try(function() return w.WaterFogDistance end)))
+            break
+        end
+    end
+    P("WL args=" .. ARGS .. " regions=" .. n)
+    return n > 0, "bp_wl regions=" .. n
+end
+
+-- bp_mic key=value ...   writes the dynamic material instance (mesh slot 0) of every BOX region that contains the pawn. (the MIC fog in-scatter inputs)
+--   ext=r,g,b -> BiomeExtinctionColorDirectionalLight + BiomeExtinctionColorSkylight; albedo=r,g,b -> BiomeAlbedo; fogd=<number> -> WaterFogDistance (+Rcp)
+--   "bp_mic orig" restores the values saved at first write.
+if MODE == "bp_mic" then
+    verbs._bpMic = verbs._bpMic or {}
+    local restore = ARGS:match("^%s*orig") ~= nil
+    local p = pawnPos()
+    local n = 0
+    local VEC = { "BiomeExtinctionColorDirectionalLight", "BiomeExtinctionColorSkylight", "BiomeAlbedo" }
+    for _, a in ipairs(regions()) do
+        if not isOcean(a) and (restore or inside(a, p)) then
+            local mesh = try(function() return a.WaterStaticMeshComponent end)
+            local mid = nil
+            pcall(function() mid = mesh:GetMaterial(0) end)
+            if isValid(mid) then
+                local nm = nameOf(a)
+                if not verbs._bpMic[nm] then
+                    local o = {}
+                    for _, k in ipairs(VEC) do
+                        local c = nil
+                        pcall(function()
+                            local arr = mid.VectorParameterValues
+                            for i = 1, arr:GetArrayNum() do
+                                if str(arr[i].ParameterInfo.Name) == k then c = arr[i].ParameterValue end
+                            end
+                        end)
+                        if c then o[k] = { c.R, c.G, c.B, c.A } end
+                    end
+                    o.fogd = rd0(mid, "WaterFogDistance")
+                    verbs._bpMic[nm] = o
+                end
+                local o = verbs._bpMic[nm]
+                local function setV(k, t)
+                    local ok, e = pcall(function() mid:SetVectorParameterValue(FName(k), { R = t[1], G = t[2], B = t[3], A = t[4] or 1.0 }) end)
+                    if not ok then P("SETV FAIL " .. k .. " " .. tostring(e)) end
+                end
+                local function setFog(v)
+                    pcall(function() mid:SetScalarParameterValue(FName("WaterFogDistance"), v) end)
+                    pcall(function() mid:SetScalarParameterValue(FName("WaterFogDistanceRcp"), 1.0 / v) end)
+                end
+                if restore then
+                    for _, k in ipairs(VEC) do if o[k] then setV(k, o[k]) end end
+                    if o.fogd then setFog(o.fogd) end
+                else
+                    for k, v in ARGS:gmatch("(%w+)=(%S+)") do
+                        if k == "ext" then local t = parse3(v); if t then setV(VEC[1], t); setV(VEC[2], t) end end
+                        if k == "albedo" then local t = parse3(v); if t then setV(VEC[3], t) end end
+                        if k == "fogd" and tonumber(v) then setFog(tonumber(v)) end
+                    end
+                end
+                n = n + 1
+                P("MIC " .. nm .. " args=" .. ARGS .. " saved=" .. tostring(o["BiomeAlbedo"] and table.concat(o["BiomeAlbedo"], ",")))
+            end
+        end
+    end
+    return n > 0, "bp_mic regions=" .. n
+end
+
 -- bp_fix boxonly|full: in-memory size-convention test on every box region. The planned half extent h = BoxExtent as written by the placer (runtime component scale 0.5 halves it).
 --   boxonly: actor scale 2 -> box half = h (correct), mesh stays 100*2 cm (tiny)
 --   full   : actor scale h/50, BoxExtent (100,100,100), mesh relScale 100 -> box half = 50*scale = h, mesh full size = 100*scale = 2h (stock convention)
@@ -264,13 +378,17 @@ if MODE == "bp_pp" then
         return true, "bp_pp restore"
     end
     local w, sat, bias = ARGS:match("^(%S+)%s+(%S+)%s*(%S*)")
+    local noSat = (sat == "-")
     w, sat, bias = tonumber(w), tonumber(sat), tonumber(bias)
-    if not w or not sat then return false, "usage: bp_pp <weight> <sat> [bias] | orig" end
+    if noSat then sat = 1.0 end
+    if not w or not sat then return false, "usage: bp_pp <weight> <sat|-> [bias] | orig" end
     pcall(function() c.bEnabled = true; c.BlendWeight = w end)
     pcall(function()
         local s = c.Settings
-        s.bOverride_ColorSaturation = true
-        s.ColorSaturation.X = sat; s.ColorSaturation.Y = sat; s.ColorSaturation.Z = sat; s.ColorSaturation.W = 1.0
+        if not noSat then
+            s.bOverride_ColorSaturation = true
+            s.ColorSaturation.X = sat; s.ColorSaturation.Y = sat; s.ColorSaturation.Z = sat; s.ColorSaturation.W = 1.0
+        end
         if bias then s.bOverride_AutoExposureBias = true; s.AutoExposureBias = bias end
     end)
     rb("SET")

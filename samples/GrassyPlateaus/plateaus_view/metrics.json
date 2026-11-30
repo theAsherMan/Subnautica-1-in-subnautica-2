@@ -1,10 +1,10 @@
 {
  "biome": "GrassyPlateaus",
  "shot": "plateaus_view",
- "analyzed_utc": "2026-11-30T09:33:35.012098Z",
+ "analyzed_utc": "2026-11-30T11:59:18.161704Z",
  "sn1_capture_utc": "2026-11-29T13:46:20Z",
- "sn2_capture_utc": "2026-11-30T09:32:22Z",
- "sn2_run": "<Workspace>/autotest/20261130_172944_samples",
+ "sn2_capture_utc": "2026-11-30T11:57:50Z",
+ "sn2_run": "<Workspace>/autotest/20261130_195407_samples",
  "SN1": {
   "mean_rgb": [
    92.3,
@@ -34,36 +34,36 @@
  },
  "SN2": {
   "mean_rgb": [
-   7.5,
-   51.4,
-   66.3
+   13.2,
+   70.0,
+   75.7
   ],
-  "lum_mean": 43.1,
-  "lum_std": 17.7,
-  "blue_over_red": 8.799,
+  "lum_mean": 58.3,
+  "lum_std": 19.6,
+  "blue_over_red": 5.73,
   "top_mid_bottom_rgb": [
    [
-    4.1,
-    67.9,
-    106.8
+    6.5,
+    89.3,
+    119.1
    ],
    [
-    5.2,
-    45.0,
-    54.7
+    9.8,
+    64.3,
+    65.6
    ],
    [
-    13.3,
-    41.2,
-    37.4
+    23.4,
+    56.3,
+    42.2
    ]
   ]
  },
  "delta_mean_rgb_sn2_minus_sn1": [
-  -84.8,
-  -67.9,
-  -61.0
+  -79.1,
+  -49.3,
+  -51.6
  ],
- "mean_colour_distance": 124.6,
+ "mean_colour_distance": 106.5,
  "sn2_terrain_loaded": true
 }

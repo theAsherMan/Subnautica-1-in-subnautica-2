@@ -1,6 +1,6 @@
 {
  "biome": "grassyPlateaus",
- "_note": "First-guess preset (UNTESTED 2026-11-30): SN1 key 'grassyPlateaus' in WaterBiomeManager.biomeSettings, formula v1 + Safe Shallows anchor correction, see src/tools/sn1_preset_from_anchor.py. Keys starting with _ are comments.",
+ "_note": "Calibrated 2026-11-30 (unpinned weather, run 20261130_185707_biomecal2; research/features/biome_ambience.md sec 5): BiomeExtinction/Skylight = first-guess ^0.25 (extinction loosened; measured unpinned L +20-25% for ext^0.25); exposure bias 3.024 -> 2.95 to keep L near the SN1 target. MIC (volume_material) red/albedo NOT yet calibrated: it limits red (B/R still far above SN1). Keys starting with _ are comments.",
  "sn1_settings": {
   "absorption": [
    10,
@@ -22,14 +22,14 @@
  },
  "water_light": {
   "BiomeExtinction": [
-   0.9425,
-   0.9409,
-   0.9514
+   0.9853,
+   0.9849,
+   0.9876
   ],
   "BiomeExtinctionSkylight": [
-   0.9151,
-   0.9227,
-   0.9354
+   0.9781,
+   0.9801,
+   0.9834
   ],
   "BiomeExtinctionScaleDirectionalLight": 12.5,
   "BiomeExtinctionScaleSkylight": 17.5,
@@ -117,7 +117,7 @@
   "_note": "First guess (UNTESTED): bias = 2.4 + log2(eff), eff = (sunlightScale 1.75 + ambientScale 2 / 1.5) / 2 = 1.54 (floor 2^-3); leaking = 0.27 * eff (0 when eff = 0). SN1 sunlightScale/ambientScale have no per-biome SN2 parameter; this is the nearest.",
   "auto_exposure_min": 0.0,
   "auto_exposure_max": 0.0,
-  "auto_exposure_bias": 3.024,
+  "auto_exposure_bias": 2.95,
   "lumen_skylight_leaking": 0.405,
   "blend_radius": 2000.0
  },

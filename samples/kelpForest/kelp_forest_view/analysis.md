@@ -19,5 +19,7 @@ Shipped settings: first-guess `src/modkit/biomes/kelpForest.json` stamped on 68 
 | Terrain shape | PARTIAL: the tall pillar is in the same place; nothing else readable |
 | Objects | DIFFERENT: no kelp, plants or fish (SN1 prefabs not imported); SN2 jellyfish at the right edge |
 
+Calibration 2026-11-30 (run `<Workspace>/autotest/20261130_195407_samples`, weather unpinned, after baking loosened WLS extinction: ext (0.9596,0.9713,0.96), sky ext (0.9401,0.9622,0.9467), bias 2.4 unchanged): mean RGB (3, 45, 48), B/R 16.75, L 36 (was (1,32,45), 42.4, 27; SN1 (38,91,69), 1.80, 78). Brighter and less blue, still about half SN1's L and red/green far low. Remaining limiter: the baked MIC (BiomeAlbedo R about 0.09, extinction colour) not yet calibrated (`bp_mic` sweep plan `biomecal3.json` prepared, UNTESTED).
+
 Change since the tester's F1 shot (2026-11-29, before the exposure-bias fix): L 8 -> 27, B/R 29 -> 42. Brighter, still far too dark and too blue.
 Next: calibrate the preset: albedo/extinction toward green (keep red), higher exposure bias.

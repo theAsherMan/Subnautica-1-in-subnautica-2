@@ -19,5 +19,7 @@ Shipped settings: first-guess `src/modkit/biomes/grassyPlateaus.json` stamped on
 | Terrain shape | MATCH: mesa on the right, shelves left and bottom, central pillar |
 | Objects | DIFFERENT: no white sand, red coral, anemones, lifepod or fish (not imported) |
 
+Calibration 2026-11-30 (run `<Workspace>/autotest/20261130_195407_samples`, weather unpinned, baked WLS ext (0.9853,0.9849,0.9876), sky ext (0.9781,0.9801,0.9834), bias 3.024 -> 2.95): mean RGB (13, 70, 76), B/R 5.73, L 58 (was (8,51,66), 8.8, 43; SN1 (92,119,127), 1.38, 114). This is the first waypoint, so the frame is read while shaders still load (settled frames were about L 75 in sweeps); predicted L 115 was not reached. Remaining limiter: baked MIC albedo/extinction colour (UNTESTED sweep `biomecal3.json`).
+
 Change since the tester's F1 shot (2026-11-29, before the exposure-bias fix): L 17 -> 43, B/R 126 -> 8.8. Best of the three new views; still too dark and blue.
 Next: higher exposure bias and a less blue extinction (let red through).
