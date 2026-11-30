@@ -1,0 +1,87 @@
+{
+ "game": "SN1",
+ "shot": "sparse_reef_view",
+ "biome": "SparseReef_Spike",
+ "image": "shot.png",
+ "capture_time_utc": "2026-11-30T12:54:54Z",
+ "capture_time_local": "2026-11-30T20:54:54+08:00",
+ "source": "src/tools/sn1_run.sh samples_capture.sn1s + sn1_live.py import-captures (SN1Inspector)",
+ "notes": "",
+ "name": "view_sparse",
+ "utc": "2026-11-30T12:54:54.0374973Z",
+ "camera": {
+  "pos": [
+   -554.128662,
+   -173.077209,
+   -654
+  ],
+  "euler": [
+   15.000001,
+   90,
+   0
+  ],
+  "yaw": 90,
+  "pitch_up": -15.000001,
+  "roll": 0,
+  "fovV": 60,
+  "fovH": 91.49284,
+  "aspect": 1.77777779,
+  "screen": [
+   1280,
+   720
+  ],
+  "player": [
+   -554,
+   -173.171036,
+   -654
+  ],
+  "depth": 173.171036,
+  "playerBiome": "SparseReef_Spike",
+  "biome": "SparseReef_Spike",
+  "biomeVisual": "SparseReef_Spike",
+  "settingsFound": true,
+  "settings": {
+   "absorption": [
+    10,
+    2.75,
+    2.75
+   ],
+   "scattering": 0.3,
+   "scatteringColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "murkiness": 0.8,
+   "emissive": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "emissiveScale": 0,
+   "startDistance": 25,
+   "sunlightScale": 1,
+   "ambientScale": 1,
+   "temperature": 24,
+   "derived_extinction_per_m": [
+    0.08240001,
+    0.0244000014,
+    0.0244000014
+   ],
+   "derived_scattering_per_m": 0.0024,
+   "derived_scattering_rgb_per_m": [
+    0.0024,
+    0.0024,
+    0.0024
+   ],
+   "derived_emissive": [
+    0,
+    0,
+    0
+   ]
+  },
+  "dayScalar": 0.472365767
+ }
+}

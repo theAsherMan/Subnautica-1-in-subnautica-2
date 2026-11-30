@@ -152,7 +152,8 @@ fi
 for s in "${IMPORTSETS[@]}"; do
   printf '%s\n' "$s" > "$WS/sn1_import_set.txt"
   OUT="${LOG%.log}_import_$s.log"
-  python -I "$MK/tools/ue_run.py" "$MK/scripts/sn1terrain_import.py" > "$OUT" 2>&1; RC=$?
+  # --wait: after a set the editor stays busy (mesh cards, PSO) and ue_run finds no editor for minutes (grassyPlateaus 2026-11-30, kelpForest run 1)
+  python -I "$MK/tools/ue_run.py" --wait 900 "$MK/scripts/sn1terrain_import.py" > "$OUT" 2>&1; RC=$?
   grep -a "RELOAD CHECK PASSED\|NORMAL CHECK\|TRACE RESULT\|lost \|WARNING\|STOP" "$OUT" | cut -c1-260 | tee -a "$LOG"
   [ $RC = 0 ] && grep -aq "RELOAD CHECK PASSED" "$OUT" || fail "import of $s failed (see $OUT)"
   grep -aq "lost 0 (must be 0)" "$OUT" || fail "import of $s lost triangles (see $OUT)"

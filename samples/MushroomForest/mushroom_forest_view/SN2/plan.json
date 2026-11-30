@@ -1,0 +1,39 @@
+{
+ "name": "sn1cmp_mushroom_forest_view",
+ "worldLevel": null,
+ "start": "new",
+ "waypoints": [
+  {
+   "name": "mushroom_forest_view",
+   "at": [
+    67000,
+    -82200,
+    -16400
+   ],
+   "views": "fixed",
+   "yaw": 90.0,
+   "pitch": -15.0,
+   "fov": 91.49,
+   "o2": true
+  }
+ ],
+ "settleSeconds": 15,
+ "_sn1": {
+  "player": [
+   -822,
+   -164,
+   670
+  ],
+  "camera": [
+   -822.128662,
+   -163.939713,
+   670
+  ],
+  "biome": "MushroomForest",
+  "fovV": 60,
+  "screen": [
+   1280,
+   720
+  ]
+ }
+}

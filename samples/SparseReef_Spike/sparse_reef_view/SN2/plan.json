@@ -1,0 +1,39 @@
+{
+ "name": "sn1cmp_sparse_reef_view",
+ "worldLevel": null,
+ "start": "new",
+ "waypoints": [
+  {
+   "name": "sparse_reef_view",
+   "at": [
+    -65400,
+    -55400,
+    -17317
+   ],
+   "views": "fixed",
+   "yaw": 90.0,
+   "pitch": -15.0,
+   "fov": 91.49,
+   "o2": true
+  }
+ ],
+ "settleSeconds": 15,
+ "_sn1": {
+  "player": [
+   -554,
+   -173.171036,
+   -654
+  ],
+  "camera": [
+   -554.128662,
+   -173.077209,
+   -654
+  ],
+  "biome": "SparseReef_Spike",
+  "fovV": 60,
+  "screen": [
+   1280,
+   720
+  ]
+ }
+}

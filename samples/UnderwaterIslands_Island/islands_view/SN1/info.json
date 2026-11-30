@@ -1,0 +1,87 @@
+{
+ "game": "SN1",
+ "shot": "islands_view",
+ "biome": "UnderwaterIslands_Island",
+ "image": "shot.png",
+ "capture_time_utc": "2026-11-30T12:55:13Z",
+ "capture_time_local": "2026-11-30T20:55:13+08:00",
+ "source": "src/tools/sn1_run.sh samples_capture.sn1s + sn1_live.py import-captures (SN1Inspector)",
+ "notes": "",
+ "name": "view_islands",
+ "utc": "2026-11-30T12:55:13.4956059Z",
+ "camera": {
+  "pos": [
+   9.871356,
+   -179.926147,
+   1126
+  ],
+  "euler": [
+   15.000001,
+   90,
+   0
+  ],
+  "yaw": 90,
+  "pitch_up": -15.000001,
+  "roll": 0,
+  "fovV": 60,
+  "fovH": 91.49284,
+  "aspect": 1.77777779,
+  "screen": [
+   1280,
+   720
+  ],
+  "player": [
+   10,
+   -180,
+   1126
+  ],
+  "depth": 180,
+  "playerBiome": "underwaterIslands",
+  "biome": "UnderwaterIslands_Island",
+  "biomeVisual": "underwaterIslands",
+  "settingsFound": true,
+  "settings": {
+   "absorption": [
+    25,
+    10,
+    5
+   ],
+   "scattering": 0.8,
+   "scatteringColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "murkiness": 0.3,
+   "emissive": [
+    1,
+    0.2794118,
+    0.629109144,
+    1
+   ],
+   "emissiveScale": 0.015,
+   "startDistance": 25,
+   "sunlightScale": 1,
+   "ambientScale": 5,
+   "temperature": 24,
+   "derived_extinction_per_m": [
+    0.0774,
+    0.0324,
+    0.0174
+   ],
+   "derived_scattering_per_m": 0.0024,
+   "derived_scattering_rgb_per_m": [
+    0.0024,
+    0.0024,
+    0.0024
+   ],
+   "derived_emissive": [
+    0.000149999993,
+    9.51834e-06,
+    5.30379039e-05
+   ]
+  },
+  "dayScalar": 0.472196937
+ }
+}

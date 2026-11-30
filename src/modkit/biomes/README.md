@@ -17,6 +17,7 @@ Keys starting with `_` are comments. Any `water_light` key left out takes the ga
 2. Give it the tags `SN1Biome` and `SN1Biome_<biome>` (e.g. `SN1Biome_safeShallows`).
 3. Run the stamp (editor open, heavy lock held). `SN2_STAMP_MODE` = `check` (read only, default) or `apply`; `SN2_STAMP_BIOMES` = comma list of preset names or `all`. `ue_run.py -c` env vars persist in the editor, so set both every time:
    `python -I src/modkit/tools/ue_run.py -c "import os; os.environ['SN2_STAMP_MODE']='apply'; os.environ['SN2_STAMP_BIOMES']='all'; os.environ['SN2_STAMP_FILE']=r'<RepoDir>/src/modkit/scripts/sn1biome_stamp.py'; exec(open(os.environ['SN2_STAMP_FILE']).read())"`
+   The script path in `SN2_STAMP_FILE` MUST be absolute (`ue_run.py -c` runs inside the editor, whose working directory is not the repo; a relative path fails with FileNotFoundError).
    It saves, reloads, reads every value back and checks the `BP_Ocean_C` tick bake (prints `[Stamp] RESULT PASSED|FAILED`; on a lost tick run `sn2world_ocean_tick_bake.py` with `SN2_TICK_BAKE_APPLY=1`). Then cook: `SN2_ALLOW_ATTACH_ABORTS=1 bash src/modkit/tools/cook_install.sh SN2EmptyWorld 2`.
    Idempotent: regions that already match are not rewritten; only actors tagged `SN1Biome_<biome>` are touched.
 

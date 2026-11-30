@@ -1,0 +1,87 @@
+{
+ "game": "SN1",
+ "shot": "mushroom_forest_view",
+ "biome": "MushroomForest",
+ "image": "shot.png",
+ "capture_time_utc": "2026-11-30T12:55:34Z",
+ "capture_time_local": "2026-11-30T20:55:34+08:00",
+ "source": "src/tools/sn1_run.sh samples_capture.sn1s + sn1_live.py import-captures (SN1Inspector)",
+ "notes": "",
+ "name": "view_mforest",
+ "utc": "2026-11-30T12:55:34.1772324Z",
+ "camera": {
+  "pos": [
+   -822.128662,
+   -163.939713,
+   670
+  ],
+  "euler": [
+   15.000001,
+   90,
+   0
+  ],
+  "yaw": 90,
+  "pitch_up": -15.000001,
+  "roll": 0,
+  "fovV": 60,
+  "fovH": 91.49284,
+  "aspect": 1.77777779,
+  "screen": [
+   1280,
+   720
+  ],
+  "player": [
+   -822,
+   -164,
+   670
+  ],
+  "depth": 164,
+  "playerBiome": "mushroomForest",
+  "biome": "MushroomForest",
+  "biomeVisual": "MushroomForest",
+  "settingsFound": true,
+  "settings": {
+   "absorption": [
+    100,
+    30,
+    20
+   ],
+   "scattering": 2,
+   "scatteringColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "murkiness": 0.05,
+   "emissive": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "emissiveScale": 0,
+   "startDistance": 25,
+   "sunlightScale": 1,
+   "ambientScale": 2,
+   "temperature": 24,
+   "derived_extinction_per_m": [
+    0.0510000028,
+    0.016,
+    0.0110000009
+   ],
+   "derived_scattering_per_m": 0.001,
+   "derived_scattering_rgb_per_m": [
+    0.001,
+    0.001,
+    0.001
+   ],
+   "derived_emissive": [
+    0,
+    0,
+    0
+   ]
+  },
+  "dayScalar": 0.4723735
+ }
+}

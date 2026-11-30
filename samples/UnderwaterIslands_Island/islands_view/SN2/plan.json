@@ -1,0 +1,39 @@
+{
+ "name": "sn1cmp_islands_view",
+ "worldLevel": null,
+ "start": "new",
+ "waypoints": [
+  {
+   "name": "islands_view",
+   "at": [
+    112600,
+    1000,
+    -18000
+   ],
+   "views": "fixed",
+   "yaw": 90.0,
+   "pitch": -15.0,
+   "fov": 91.49,
+   "o2": true
+  }
+ ],
+ "settleSeconds": 15,
+ "_sn1": {
+  "player": [
+   10,
+   -180,
+   1126
+  ],
+  "camera": [
+   9.871356,
+   -179.926147,
+   1126
+  ],
+  "biome": "UnderwaterIslands_Island",
+  "fovV": 60,
+  "screen": [
+   1280,
+   720
+  ]
+ }
+}

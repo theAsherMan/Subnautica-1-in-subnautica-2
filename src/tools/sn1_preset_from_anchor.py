@@ -30,6 +30,9 @@ AUDIO = {
     "kelpForest": ("/Game/Data/AudioData/MusicData/DA_Music_Shallows_Playlist", None),
     "grassyPlateaus": ("/Game/Data/AudioData/MusicData/DA_Music_Shallows_Playlist", None),
     "jellyshroomCaves": (None, None),
+    "sparseReef": ("/Game/Data/AudioData/MusicData/DA_Music_Shallows_Playlist", None),
+    "underwaterIslands": (None, None),
+    "mushroomForest": (None, None),
 }
 
 

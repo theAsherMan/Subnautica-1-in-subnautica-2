@@ -1,0 +1,45 @@
+# SN1 reference captures for sparseReef, underwaterIslands, mushroomForest (2026-11-30, UNTESTED).
+# Camera = seabed (topmost extracted mesh height at the point) + 4 m, inside the biome, in terrain already imported into SN2.
+# Then: python -I src/tools/sn1_live.py import-captures <run folder> sparse_reef_view=view_sparse islands_view=view_islands mushroom_forest_view=view_mforest
+wait menu 300
+cmd newgame creative
+wait ingame 600
+sleep 3
+cmd daytime 0.472
+
+# sparseReef (cell cm1_0_m1) unity x -554 z -654 seabed -177
+cmd teleport -554 -173 -654
+sleep 3
+wait ingame 120
+nearpoll 90 30 20
+sleep 8
+cmd look 90 -15
+sleep 2
+cmd daytime 0.472
+cmd capture view_sparse
+cmd pos
+
+# underwaterIslands (cell c0_0_2) unity x 10 z 1126 seabed -184
+cmd teleport 10 -180 1126
+sleep 3
+wait ingame 120
+nearpoll 90 30 20
+sleep 8
+cmd look 90 -15
+sleep 2
+cmd daytime 0.472
+cmd capture view_islands
+cmd pos
+
+# mushroomForest (cell cm2_0_1) unity x -822 z 670 seabed -168 (interior of the cell; biomeMap checked)
+cmd teleport -822 -164 670
+sleep 3
+wait ingame 120
+nearpoll 90 30 20
+sleep 8
+cmd look 90 -15
+sleep 2
+cmd daytime 0.472
+cmd capture view_mforest
+cmd pos
+cmd quit
