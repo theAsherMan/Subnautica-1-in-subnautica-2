@@ -24,6 +24,7 @@ Keys starting with `_` are comments. Any `water_light` key left out takes the ga
 ## Add a biome
 Copy `safeShallows.json` to `<biome>.json`, edit the values, tag the boxes, run the stamp. Nothing else changes: the stamp script is generic.
 Ask for the SN1 start values with `sn1_biome_transfer.py <biome> --settings <waterbiomes dump>` (its `water_light_t3d` is the first guess; calibrate in game).
+Depth: SN1's open-water biomes come from a 2D map and reach the seabed, so every open-water biome uses `--y-bottom -1000` (the default -200 leaves deep water without a region); `python -I src/tools/sn1_biome_depth.py [--biome B]` prints the deepest extracted terrain per biome. Cave biomes below are cut out with `--carve`.
 Do not let boxes of unlike biomes overlap (the game ranks overlapping regions by distance, not by a designer priority); overlap boxes of one biome only.
 `sn1_biome_transfer.py` flags for this: `--avoid <plan.json>` subtracts boxes already placed, `--carve X0 X1 Z0 Z1 Y` removes a footprint below depth Y, `--box X0 X1 Z0 Z1` builds a box for a biome that is not in biomes.csv (jellyshroomCaves). First-guess presets: `python -I src/tools/sn1_preset_from_anchor.py <biome...>` (formula in its docstring; albedo floored at 0.001 because a true 0 cannot be read back by the stamp).
 
