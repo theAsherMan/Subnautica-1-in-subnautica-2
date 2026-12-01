@@ -3,11 +3,11 @@
  "shot": "natures_table",
  "biome": "safeShallows",
  "image": "shot.png",
- "capture_time_utc": "2026-11-30T23:43:10Z",
- "capture_time_local": "2026-12-01T07:43:10+08:00",
+ "capture_time_utc": "2026-12-01T02:19:42Z",
+ "capture_time_local": "2026-12-01T10:19:42+08:00",
  "world": "L_SN2World",
  "game_build": "131439 2026-09-18T20:24:32",
- "run": "<Workspace>/autotest/20261201_073837_samples",
+ "run": "<Workspace>/autotest/20261201_101608_samples",
  "plan": "samples",
  "target": {
   "name": "natures_table",
@@ -31,7 +31,7 @@
   "camera": [
    8376.0,
    -14108.0,
-   -1150.5
+   -1149.9
   ],
   "yaw": 154.25,
   "pitch": 4.66
@@ -49,7 +49,7 @@
    "owner": "StaticMeshActor_18",
    "component": "StaticMeshComponent /Game/Mods/SN2EmptyWorld/L_SN2World.L_SN2World:PersistentLevel.StaticMeshActor_18.StaticMeshComponent0",
    "impact": "8376,-14108,-1610",
-   "dist_cm": 460.1
+   "dist_cm": 459.5
   },
   "trace_tile": "SM_origin_tile_0_2",
   "shader_text": "Compiling|Loading Shaders... {a}"

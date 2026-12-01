@@ -3,11 +3,11 @@
  "shot": "mushroom_forest_view",
  "biome": "MushroomForest",
  "image": "shot.png",
- "capture_time_utc": "2026-11-30T23:42:38Z",
- "capture_time_local": "2026-12-01T07:42:38+08:00",
+ "capture_time_utc": "2026-12-01T02:19:10Z",
+ "capture_time_local": "2026-12-01T10:19:10+08:00",
  "world": "L_SN2World",
  "game_build": "131439 2026-09-18T20:24:32",
- "run": "<Workspace>/autotest/20261201_073837_samples",
+ "run": "<Workspace>/autotest/20261201_101608_samples",
  "plan": "samples",
  "target": {
   "name": "mushroom_forest_view",
@@ -31,7 +31,7 @@
   "camera": [
    67000.0,
    -82200.0,
-   -16455.2
+   -16454.9
   ],
   "yaw": 88.58,
   "pitch": -16.25
@@ -49,7 +49,7 @@
    "owner": "StaticMeshActor_127",
    "component": "StaticMeshComponent /Game/Mods/SN2EmptyWorld/L_SN2World.L_SN2World:PersistentLevel.StaticMeshActor_127.StaticMeshComponent0",
    "impact": "67000,-82200,-16902",
-   "dist_cm": 446.8
+   "dist_cm": 447.2
   },
   "trace_tile": "SM_cm2_0_1_tile_3_3",
   "shader_text": "Compiling|Loading Shaders... {a}"

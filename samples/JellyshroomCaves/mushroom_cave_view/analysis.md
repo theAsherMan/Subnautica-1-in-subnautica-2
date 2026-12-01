@@ -1,27 +1,16 @@
-# JellyshroomCaves/mushroom_cave_view - analysis 2026-11-30
+# JellyshroomCaves/mushroom_cave_view - analysis 2026-12-01
 
-SN1 shot 2026-11-29T13:46:37Z | SN2 shot 2026-11-30T09:32:28Z, run `<Workspace>/autotest/20261130_172944_samples`, world L_SN2World, build 131439
-Pose error: none recorded (fixed view, yaw -17.1 UE / 342.9 SN1, pitch -20.8, 213 m)
-SN2 terrain: loaded (trace hit `SM_cm1_0_0_tile_3_0` at 1976 cm, 112/112 tiles visible, HUD "Loading Shaders...")
-Shipped settings: first-guess `src/modkit/biomes/jellyshroomCaves.json` on 1 region (box +-36 x +-41 m around Unity (-358, -208), y -240..-115; UNTESTED preset: SN1 sun 0 and ambient 0 -> bias -0.6, leak 0).
+SN1 shot 2026-11-29T13:46:37Z | SN2 shot 2026-12-01T02:19:01Z, run `<Workspace>/autotest/20261201_101608_samples`, world L_SN2World, build 131439
+SN2 terrain: loaded (terrain_check.loaded = True)
+Shipped settings: MIC albedo v2 (optical-depth-normalised path, `src/tools/sn1_preset_from_anchor.py` MIC_ALB_TAU), presets stamped and cooked 2026-12-01.
 
 | Metric | SN1 | SN2 |
 |---|---|---|
-| mean RGB | (78, 34, 104) | (1, 2, 2) |
-| blue/red | 1.34 | 2.2 |
-| mean luminance | 48 | 2 |
+| mean RGB | (78,34,104) | (2,3,4) |
+| blue/red | 1.344 | 2.621 |
+| mean luminance | 48.4 | 3.1 |
+| colour distance | 129.3 | |
 
-| Aspect | Verdict |
-|---|---|
-| Water colour / tint | not judged: frame black |
-| Fog / sight distance | not judged |
-| Light | DIFFERENT: SN2 black apart from the HUD; SN1 lit magenta/purple by the glowing jellyshroom caps and a coloured light |
-| Terrain shape | not judged (cannot be seen) |
-| Objects | DIFFERENT: no jellyshrooms, stalactites or coral (not imported) |
-
-Change since the tester's F1 shot: L 0.8 -> 2. No real change.
-Verdict: SN1 lights this cave with emissive objects and a light, not with water settings (sun 0, ambient 0). A water preset alone cannot reproduce it; it needs a purple fill (region ambient/emissive) or the glowing objects and lights ported.
-
-## Update 2026-12-01 (generic MIC-albedo mapping)
-
-run `<Workspace>/autotest/20261201_073837_samples`, build 131439, terrain loaded (trace hit), shot 2026-12-01. Mean RGB SN2 (2,3,4), L 3 vs SN1 (78,34,104), L 48. Unchanged: preset deliberately not touched this round; still black.
+Change since the previous analysis (v1, run 20261201_073837_samples): SN2 was (2,3,4) L3, now (2,3,4) B/R 2.621 L3. Weather and sun differ between runs
+(untouched Safe Shallows poses shifted too: natures_table B/R 4.76 -> 13.81, L 126 -> 88), so only the relative change against the
+untouched Safe Shallows poses is meaningful; absolute B/R and L are not. Verdict: see research/features/biome_ambience.md 4b.

@@ -1,10 +1,10 @@
 {
  "biome": "UnderwaterIslands_Island",
  "shot": "islands_view",
- "analyzed_utc": "2026-11-30T23:45:48.255424Z",
+ "analyzed_utc": "2026-12-01T02:21:11.693849Z",
  "sn1_capture_utc": "2026-11-30T12:55:13Z",
- "sn2_capture_utc": "2026-11-30T23:42:54Z",
- "sn2_run": "<Workspace>/autotest/20261201_073837_samples",
+ "sn2_capture_utc": "2026-12-01T02:19:26Z",
+ "sn2_run": "<Workspace>/autotest/20261201_101608_samples",
  "SN1": {
   "mean_rgb": [
    35.0,
@@ -34,36 +34,36 @@
  },
  "SN2": {
   "mean_rgb": [
-   65.2,
-   120.4,
-   148.3
+   11.8,
+   76.9,
+   132.4
   ],
-  "lum_mean": 110.7,
-  "lum_std": 40.6,
-  "blue_over_red": 2.274,
+  "lum_mean": 67.1,
+  "lum_std": 24.5,
+  "blue_over_red": 11.221,
   "top_mid_bottom_rgb": [
    [
-    88.4,
-    158.4,
-    198.9
+    5.9,
+    100.5,
+    185.0
    ],
    [
-    62.0,
-    119.7,
-    153.2
+    10.6,
+    73.8,
+    136.9
    ],
    [
-    45.2,
-    83.1,
-    92.9
+    18.9,
+    56.5,
+    75.4
    ]
   ]
  },
  "delta_mean_rgb_sn2_minus_sn1": [
-  30.2,
-  38.8,
-  31.3
+  -23.2,
+  -4.7,
+  15.4
  ],
- "mean_colour_distance": 58.3,
+ "mean_colour_distance": 28.2,
  "sn2_terrain_loaded": true
 }

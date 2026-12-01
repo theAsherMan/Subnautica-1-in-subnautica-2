@@ -39,6 +39,9 @@ AUDIO = {
 # Generic MIC albedo (2026-12-01): in-scatter colour = exp(-A * (sigma_c - min sigma)), A metres of scatter path; A=20 fits Safe Shallows
 # (red 18, green 27.7 implied by the verified MIC albedo 0.02/0.45/1). Replaces the WL-albedo * gmic scaling, which starved red in clear water.
 MIC_ALB_A = 20.0
+# 2026-12-01 v2: the path length is not constant, the optical depth is: A_biome = MIC_ALB_TAU / mean(sigma), TAU = 20 m * mean(SS sigma 0.09288).
+# A constant 20 m left clear biomes (plateaus, mushroom: mean sigma 0.026-0.028) with red albedo 0.5 = salmon cast; their colour builds over a longer path.
+MIC_ALB_TAU = 20.0 * (0.22716 + 0.03816 + 0.00936) / 3.0
 
 
 # Per-biome overrides: kelp/plateau boxes are only ~27-42 m wide, so the stock 2000 cm blend never reaches full weight (biomecal3: PP weight 0.136).
@@ -89,7 +92,8 @@ def main():
             wl["Advanced"] = {"BiomeEmissive": [float("%.6g" % x) for x in em[:3]]}
         mext = [round(ext[c] ** rmic[c], 4) for c in range(3)]
         sg = [max(1e-6, x) for x in s["derived_extinction_per_m"]]
-        malb = [round(x, 4) for x in norm1([math.exp(-MIC_ALB_A * (sg[c] - min(sg))) for c in range(3)])]
+        a_eff = MIC_ALB_TAU / (sum(sg) / 3.0)
+        malb = [round(x, 4) for x in norm1([math.exp(-a_eff * (sg[c] - min(sg))) for c in range(3)])]
         vm = json.loads(json.dumps(ss["volume_material"]))
         vm["_note"] = "Derived from water_light with the Safe Shallows relation (src/tools/sn1_preset_from_anchor.py step 3). UNTESTED first guess."
         vm["scalars"]["WaterFogDistance"] = wl["WaterFogDistance"]
