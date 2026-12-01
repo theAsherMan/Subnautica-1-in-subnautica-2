@@ -36,6 +36,12 @@ PAKS="$PROJ/Windows/Subnautica2/Content/Paks"
 DST="$SN2_GAME_DIR/Subnautica2/Content/Paks/LogicMods/$MOD"
 if tasklist 2>/dev/null | grep -qi "Subnautica2-Win64"; then echo "game is running - quit it, then re-run to install"; exit 1; fi
 mkdir -p "$DST"
-for e in pak ucas utoc; do cp "$PAKS/pakchunk$CHUNK-Windows.$e" "$DST/$MOD.$e"; done
+# Copy to .new first, then swap all three, so a busy target cannot leave a mixed install (new .pak with old .ucas/.utoc).
+# A 2.6 GB .ucas can be held briefly by a scanner after the game quits ("Device or resource busy", 2026-12-01): retry the swap.
+for e in pak ucas utoc; do cp "$PAKS/pakchunk$CHUNK-Windows.$e" "$DST/$MOD.$e.new"; done
+for e in ucas utoc pak; do
+  ok=0; for try in 1 2 3 4 5 6; do mv -f "$DST/$MOD.$e.new" "$DST/$MOD.$e" 2>/dev/null && { ok=1; break; }; echo "install: $MOD.$e busy (try $try/6)"; sleep 10; done
+  [ $ok = 1 ] || { echo "INSTALL FAILED: $DST/$MOD.$e stays busy; staged copy left at $MOD.$e.new"; exit 5; }
+done
 ls -la "$DST"
 echo "installed $MOD (chunk $CHUNK). Uninstall = delete $DST"

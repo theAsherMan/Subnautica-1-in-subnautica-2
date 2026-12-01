@@ -230,12 +230,22 @@ def check(tag):
     log(f"[{tag}] T3D: {nblk} region blocks, bad (BoxExtent present / BRVT_Brush / WaterFogDistance {WANT_FOG}): {bad[:5]} -> {'ok' if okf else 'BAD'}")
     return ok and okf
 
+# World Partition L_SN2World (2026-12-01): every non-tile actor must be non-spatial (always loaded), as sn2world_wp_post.py sets them;
+# a pasted region is spatially loaded by default, and the map opened in the editor loads only non-spatial actors (the reload check would see 0).
+nsp = 0
+for a in mine():
+    if a.get_editor_property("is_spatially_loaded"):
+        a.set_editor_property("is_spatially_loaded", False)
+        nsp += 1
+log(f"set non-spatial: {nsp}")
 if not check("in memory"):
     die("in-memory check failed (level NOT saved)")
 saved = les.save_current_level()
 log(f"save_current_level -> {saved}")
 if not saved:
     die("save failed")
+# WP keeps actors in external packages (and deletions as package deletes): save those too, as sn1biome_stamp.py does.
+log(f"save_dirty_packages -> {unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)}")
 if not unreal.EditorLoadingAndSavingUtils.load_map(MAP):
     die("reload failed")
 if not check("after reload"):
