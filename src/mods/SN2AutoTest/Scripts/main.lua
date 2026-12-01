@@ -691,6 +691,27 @@ function verbs.frame()
     log(string.format("FRAME %d", n))
     return true, tostring(n)
 end
+-- streamwait: read-only, one query (the driver polls it after a teleport). Asks the world's UWorldPartitionSubsystem IsAllStreamingCompleted() = every
+-- streaming source's (incl. the player's) wanted cells have reached their target state (Activated = render + collision in the world), the condition behind
+-- the game's own "Waiting for streaming to complete" loading screen. Detail "all=<true|false|err>". 2026-12-01: shots taken 7 s after a teleport caught a
+-- tile whose actor existed but had no collision/render yet. DO NOT call IsStreamingCompleted(state, {querySource}, exact) from Lua: passing the Lua table
+-- as TArray<FWorldPartitionStreamingQuerySource> crashed the game inside UE4SS.dll (access violation read 0xB, 3/3 runs 20261201_16*_sn1area_mushroomforest).
+function verbs.streamwait()
+    local pawn = getPawn()
+    if not pawn then return false, "no pawn" end
+    local wname = ""
+    pcall(function() wname = pawn:GetWorld():GetFullName() end)
+    local sub
+    for _, s in ipairs(FindAllOf("WorldPartitionSubsystem") or {}) do
+        local okv, isv = pcall(function() return s:IsValid() end)
+        local okf, fn = pcall(function() return s:GetFullName() end)
+        local oko, on = pcall(function() return s:GetOuter():GetFullName() end)
+        if okv and isv and okf and not fn:find("Default__", 1, true) and oko and on == wname then sub = s; break end
+    end
+    if not sub then return true, "all=err(no subsystem for " .. wname .. ")" end
+    local oka, ra = pcall(function() return sub:IsAllStreamingCompleted() end)
+    return true, "all=" .. (oka and tostring(ra) or ("err(" .. shortErr(ra) .. ")"))
+end
 -- DIAGNOSTIC (test only, read-only): 'sn1probe LABEL' - are the SN1 terrain tile actors in the loaded world, are they visible, what is under the camera,
 -- and how many shaders does the HUD still say it is compiling. One log line per item, every call in its own pcall. Plan waypoint fields
 -- "probe": "sn1" (before the shots) and "probeAfter": "sn1" (after) call it.

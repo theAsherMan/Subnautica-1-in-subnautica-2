@@ -1133,10 +1133,29 @@ def run_plan(plan_path):
                     return adv
                 time.sleep(0.1)
         prev_shot = [None]; views_done = {}; vstate = {}
+        def stream_wait(name):
+            """engine mode, after a teleport: poll the 'streamwait' verb (UWorldPartitionSubsystem.IsAllStreamingCompleted) until all=true, as the
+            game's own 'Waiting for streaming to complete' screen does. Plan key streamWaitMax (s, default 60; 0 = off). 2026-12-01 samples run
+            20261201_152444: islands_view was shot 7 s after the teleport with tile SM_c0_0_2_tile_2_3 present but not yet in the world (no trace hit,
+            coarse render). A verb timeout (no CMD answer) ends the wait at once: the game is stalled or gone."""
+            tmax = float(plan.get("streamWaitMax", 60))
+            if tmax <= 0: return
+            t0 = time.time(); last = ""
+            while time.time() - t0 < tmax:
+                ok_s, d_s, _ = send_cmd("streamwait", "", 10)
+                last = d_s or ""
+                if ok_s is None:
+                    say("STREAMWAIT %s WARNING: no answer from the game (%s); going on" % (name, last)); return
+                if ok_s and "all=true" in last:
+                    say("STREAMWAIT %s done after %.1f s (%s)" % (name, time.time() - t0, last)); return
+                if ok_s and "all=err" in last:
+                    say("STREAMWAIT %s WARNING: streaming query failed (%s); going on" % (name, last)); return
+                time.sleep(0.5)
+            say("STREAMWAIT %s WARNING: not complete after %.0f s (%s); going on" % (name, tmax, last))
         def do_waypoint(wi, wp):
             nonlocal n
             if ENG or wi < 5:   # engine mode teleports by plan index (any count); the hotkey fallback has only 5 keys (zxcvb)
-                if ENG: send_cmd("teleport", str(wi + 1))
+                if ENG: send_cmd("teleport", str(wi + 1)); stream_wait(wp["name"])
                 else: combo("ctrl+shift+" + "zxcvb"[wi])
             if ENG and wp.get("cmd"):   # test-only: run one engine-mode verb at this waypoint (e.g. 'tadpole'), then wait cmdWait s
                 ok_c, d_c, _ = send_cmd(wp["cmd"]); say("CMD %s -> ok=%s %s" % (wp["cmd"], ok_c, d_c)); time.sleep(float(wp.get("cmdWait", 3)))
