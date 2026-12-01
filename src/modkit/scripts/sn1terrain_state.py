@@ -48,6 +48,7 @@ if not cur or cur.get_path_name().split(".")[0] != MAP:
 # L_SN2World is a World Partition map: opening it loads only the non-spatial actors, so the sets come from the actor descs (label SM_<set>_tile_<i>_<k>).
 # The per-tile checks (collision, ground user data) read the tile's mesh ASSET (same name as the label), so no tile actor is ever loaded.
 eal = unreal.EditorAssetLibrary
+W.mem("state: start")
 sets = {}
 for name, descs in W.tile_descs().items():
     d = sets.setdefault(name, {"actors": 0, "complex_as_simple": True, "ground_udata": True})
@@ -63,6 +64,7 @@ for name, descs in W.tile_descs().items():
         if not U.has_ground_udata(sm):
             d["ground_udata"] = False
     unreal.SystemLibrary.collect_garbage()
+    W.mem(f"state: after set {name}")
 assets = unreal.EditorAssetLibrary.list_assets(ASSET_DIR, recursive=False, include_folder=False)
 for name, d in sets.items():
     pre = f"SM_{name}_tile_"

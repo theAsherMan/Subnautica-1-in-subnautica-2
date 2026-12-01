@@ -554,6 +554,36 @@ def wait_log(pattern, since=0, timeout=60):
         time.sleep(0.5)
     return None
 
+GAME_LOG = os.path.join(os.environ.get("LOCALAPPDATA", ""), "Subnautica2", "Saved", "Logs", "Subnautica2.log")
+
+def game_log_size():
+    try:
+        return os.path.getsize(GAME_LOG)
+    except OSError:
+        return 0
+
+def wait_world_loading_screen(since, timeout):
+    """After the world LoadMap the game keeps its own loading screen up ('Loading screen showing: 1. Reason: Waiting for
+    streaming to complete') until 'LogLoadingScreen: LoadingScreen was visible for N s'. The pawn is already possessed and
+    still during it, so pawn readiness alone passes too early (run 20261201_143817_sn1area_underwaterislands: screen up
+    33 s after LoadMap, the first two waypoints were teleported and shot under it). Returns the logged seconds, or None."""
+    rx_map = re.compile(r"LogLoad: Took [\d.]+ seconds to LoadMap\((?!/Game/Maps/L_ClientLobby)")
+    rx_vis = re.compile(r"LogLoadingScreen: LoadingScreen was visible for ([\d.]+)s")
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        try:
+            with open(GAME_LOG, "rb") as f:
+                f.seek(since); txt = f.read().decode("utf-8", "replace")
+        except OSError:
+            txt = ""
+        ms = list(rx_map.finditer(txt))
+        if ms:
+            m = rx_vis.search(txt, ms[-1].end())
+            if m:
+                return float(m.group(1))
+        time.sleep(0.5)
+    return None
+
 NUM = r"(-?[\d.]+(?:e[+-]?\d+)?|nan|-nan\(ind\))"
 STATE_RX = re.compile(r"STATE world=(\S+) pawn=\(%s,%s,%s\) cam=\(%s,%s,%s\) yaw=%s pitch=%s lifepod=\(%s,%s,%s\)" % ((NUM,) * 11))
 
@@ -991,7 +1021,7 @@ def run_plan(plan_path):
             _lc = max(plan["lobbyCensus"]); say("lobby census: holding the menu clicks until 'CENSUS DONE lobby' (samples at %s s after the lobby WORLD line)" % plan["lobbyCensus"])
             if not wait_log(r"\[SN2AutoTest\] CENSUS DONE lobby", off, _lc + 90):
                 say("WARNING 'CENSUS DONE lobby' not seen in time; clicking on")
-        mark = log_size()
+        mark = log_size(); gl_mark = game_log_size()
         do_steps(menus["load_game" if plan.get("start") == "load" else ("new_game_pioneer" if plan.get("pioneer") else "new_game")])
         # world
         if not wait_log(r"\[SN2AutoTest\] PAWN possessed", mark, 240):
@@ -1011,6 +1041,11 @@ def run_plan(plan_path):
             prev = st0
             if stable_n >= 3 and time.time() - t_pw >= plan.get("settleMin", 2):
                 break
+        _t_ls = time.time(); _vis = wait_world_loading_screen(gl_mark, plan.get("loadingScreenMax", 120))
+        if _vis is None:
+            say("WARNING world loading screen not reported hidden within %ss; going on" % plan.get("loadingScreenMax", 120))
+        else:
+            say("world loading screen hidden (visible %.1f s; waited %.1f s here)" % (_vis, time.time() - _t_ls))
         if plan.get("worldCensus") is not None:
             if not wait_log(r"\[SN2AutoTest\] CENSUS DONE world", mark, plan["worldCensus"] + 120):
                 say("WARNING 'CENSUS DONE world' not seen in time")

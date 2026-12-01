@@ -106,6 +106,7 @@ def _spot_for(set_name):
 
 
 SPOT = _spot_for(SET)
+W.mem("start")
 
 T0 = time.time()
 eal = unreal.EditorAssetLibrary
@@ -170,6 +171,7 @@ if EXPECTED_TILES < 1:
 log(f"set {SET}: {EXPECTED_TILES} tiles from {TILE_DIR}, tag {SET_TAG}, asset prefix {PREFIX}")
 ok = unreal.EditorLoadingAndSavingUtils.load_map(MAP)
 log(f"load_map({MAP}) -> {ok}")
+W.mem("after load_map")
 if not ok:
     die("could not load L_SN2World")
 def _in_set(a):
@@ -187,6 +189,7 @@ for a in old:
     eas.destroy_actor(a)
 log(f"loaded {n_old} descs of set {SET}, deleted {len(old)} existing actors of set {SET}; kept {sum(by_set.values()) - n_old} tile descs of other sets (not loaded)")
 
+W.mem("after load_set+delete old")
 mat = eal.load_asset(MATERIAL)
 if not mat:
     die(f"material {MATERIAL} not found")
@@ -228,6 +231,7 @@ for (ti, tk, path) in files:
     setp(nopt, "angle_weighted", True)
     unreal.GeometryScript_Normals.recompute_normals(dm, nopt)
     t2 = time.time()
+    W.mem(f"{name} after dynmesh+normals")
 
     # normal check: mean face-normal Z over a sample + the face normal of the triangle (by CPU centroid) just below the spot
     step = max(1, len(tris) // 300)
@@ -248,8 +252,11 @@ for (ti, tk, path) in files:
         if dist < best_spot[0]:
             best_spot[:] = [dist, name, (cx, cy, cz, first(unreal.GeometryScript_MeshQueries.get_triangle_face_normal(dm, k)))]
 
+    W.mem(f"{name} before exists/delete")
     if eal.does_asset_exist(asset_path):
+        W.mem(f"{name} exists")
         eal.delete_asset(asset_path)
+        W.mem(f"{name} after delete")
     opts = unreal.GeometryScriptCreateNewStaticMeshAssetOptions()
     setp(opts, "enable_nanite", True)
     setp(opts, "enable_collision", True)
@@ -257,6 +264,7 @@ for (ti, tk, path) in files:
     setp(opts, "enable_recompute_normals", False)
     setp(opts, "enable_recompute_tangents", True)
     out = unreal.GeometryScript_NewAssetUtils.create_new_static_mesh_asset_from_mesh(dm, asset_path, opts)
+    W.mem(f"{name} after create asset")
     mesh = eal.load_asset(asset_path)
     if not mesh:
         die(f"{asset_path} not created ({out})")
@@ -272,6 +280,7 @@ for (ti, tk, path) in files:
     setp(nan, "fallback_percent_triangles", 1.0)
     setp(mesh, "nanite_settings", nan)
     eal.save_asset(asset_path, only_if_is_dirty=False)
+    W.mem(f"{name} after save asset")
 
     actor = eas.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(c[0], c[1], c[2]))
     actor.set_actor_label(name)
@@ -280,6 +289,11 @@ for (ti, tk, path) in files:
     actor.set_editor_property("is_spatially_loaded", True)   # tiles stream by distance: spatially loaded, default grid (empty runtime_grid)
     actor.static_mesh_component.set_static_mesh(mesh)
     expected[name] = tuple(c)
+    W.mem(f"{name} after actor")
+    del dm, buf, vecs, uvs
+    if os.environ.get("SN1_GC_PER_TILE", "0") == "1":
+        unreal.SystemLibrary.collect_garbage()
+        W.mem(f"{name} after gc")
     tri_total += nt
     log(f"{name}: verts {len(verts)} tris {nt} groups {groups} centre ({c[0]:.1f},{c[1]:.1f},{c[2]:.1f}) "
         f"size ({mx[0] - mn[0]:.0f},{mx[1] - mn[1]:.0f},{mx[2] - mn[2]:.0f}) | parse+buf+normals {t2 - t1:.1f} s, asset+actor {time.time() - t2:.1f} s")
@@ -292,16 +306,21 @@ if best_spot[1]:
         f"GeometryScript face normal = ({fnv.x:.3f},{fnv.y:.3f},{fnv.z:.3f})  {'OK (Z>0)' if fnv.z > 0 else 'FAIL (Z<=0)'}")
 
 # ---------- 2. save ----------
+W.mem("before save level")
 les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 log(f"save_current_level -> {les.save_current_level()}")
 log(f"save_dirty_packages -> {unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)}")
+W.mem("after save")
 
 # ---------- 3. self-check on a fresh load from disk ----------
 # Unload the set (saved above), reopen the map from disk and count the descs; then load only this set again for the per-actor checks.
 W.unload_set(SET)
+W.mem("after unload_set (1)")
 unreal.EditorLoadingAndSavingUtils.new_blank_map(False)
+W.mem("after new_blank_map")
 if not unreal.EditorLoadingAndSavingUtils.load_map(MAP):
     die("reload failed")
+W.mem("after reload")
 cnt = {k: len(v) for k, v in W.tile_descs().items()}
 n_desc = cnt.get(SET, 0)
 log(f"after reload: {sum(cnt.values())} tile descs in total, per set {cnt}; {n_desc} of set {SET}; loaded tile actors before load_set: {len(W.loaded_tiles(eas))}")
@@ -309,6 +328,7 @@ assert n_desc == EXPECTED_TILES, f"expected {EXPECTED_TILES} tile descs of set {
 bad = [str(d.label) for d in W.tile_descs(SET)[SET] if not d.is_spatially_loaded or str(d.runtime_grid) not in ("", "None")]
 assert not bad, f"descs not spatially loaded / not on the default grid: {bad[:5]}"
 W.load_set(SET)
+W.mem("after load_set (2)")
 every = W.loaded_tiles(eas)
 got = [a for a in every if _in_set(a)]
 log(f"after load_set: {len(every)} tile actors loaded (must be only this set), {len(got)} of set {SET}")
@@ -338,6 +358,7 @@ with open(os.path.join(WORKSPACE, "sn1_import", f"result_{SET}.json"), "w", enco
     json.dump({"set": SET, "actors": len(got), "tiles": EXPECTED_TILES, "triangles": tri_total, "triangles_lost": tri_lost,
                "complex_as_simple": True, "ground_udata": True, "seconds": round(time.time() - T0, 1)}, fh)
 
+W.mem("after reload check")
 world = ues.get_editor_world()
 start = unreal.Vector(SPOT[0], SPOT[1], SPOT[2] + 300.0)
 end = unreal.Vector(SPOT[0], SPOT[1], SPOT[2] - 3000.0)
@@ -441,5 +462,6 @@ if SET == "origin":
 
 # ---------- 5. unload the set again (saved above; the editor never holds more than one set) ----------
 n_unl = W.unload_set(SET)
+W.mem("after unload_set (2)")
 log(f"unloaded set {SET} ({n_unl} descs); tile actors still loaded: {len(W.loaded_tiles(eas))}")
 log(f"DONE in {time.time() - T0:.1f} s")

@@ -72,6 +72,43 @@ def water_point(ws, name):
     return (uz * 100.0, ux * 100.0, (hit + 3.0) * 100.0)
 
 
+def interior_xy(ws, name, pt):
+    """Keep the camera XY off mesh vertices and edges. Both camera sources sit on the 1 m mesh grid (seabed_point = an OBJ vertex,
+    water_point = a voxel position); on the outer edge of the extracted terrain a vertical trace through such a boundary vertex misses
+    (c0_0_3, runs 20261201_141636 and _142436: camera (146000, 0) was a corner vertex of tile_1_1 with nothing on the y > 0 side).
+    Returns pt itself if its XY lies strictly inside an OBJ triangle of this set, else pt shifted by the first of (+-30, +-20) cm
+    (asymmetric, so not on a quad diagonal) that does, else pt unchanged."""
+    cands = [(0.0, 0.0), (30.0, 20.0), (30.0, -20.0), (-30.0, 20.0), (-30.0, -20.0)]
+    tris = []
+    for p in sorted(glob.glob(os.path.join(ws, "sn1_extract", name, "tile_*.obj"))):
+        vs, fs = [], []
+        with open(p) as f:
+            for line in f:
+                if line.startswith("v "):
+                    vs.append(line[2:])
+                elif line.startswith("f "):
+                    fs.append(" ".join(t.split("/")[0] for t in line[2:].split()[:3]))
+        if not vs or not fs:
+            continue
+        V = np.fromstring(" ".join(vs), sep=" ").reshape(-1, 3)
+        if not (V[:, 0].min() - 100 <= pt[0] <= V[:, 0].max() + 100 and V[:, 1].min() - 100 <= pt[1] <= V[:, 1].max() + 100):
+            continue
+        F = np.fromstring(" ".join(fs), sep=" ", dtype=np.int64).reshape(-1, 3) - 1
+        tris.append((V[F[:, 0], :2], V[F[:, 1], :2], V[F[:, 2], :2]))
+    for dx, dy in cands:
+        for A, B, C in tris:
+            q = np.array([pt[0] + dx, pt[1] + dy])
+            d = (B[:, 1] - C[:, 1]) * (A[:, 0] - C[:, 0]) + (C[:, 0] - B[:, 0]) * (A[:, 1] - C[:, 1])
+            ok = np.abs(d) > 1e-9
+            dd = np.where(ok, d, 1.0)
+            l1 = ((B[:, 1] - C[:, 1]) * (q[0] - C[:, 0]) + (C[:, 0] - B[:, 0]) * (q[1] - C[:, 1])) / dd
+            l2 = ((C[:, 1] - A[:, 1]) * (q[0] - C[:, 0]) + (A[:, 0] - C[:, 0]) * (q[1] - C[:, 1])) / dd
+            l3 = 1.0 - l1 - l2
+            if np.any(ok & (l1 > 0.01) & (l2 > 0.01) & (l3 > 0.01)):
+                return (pt[0] + dx, pt[1] + dy, pt[2])
+    return pt
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("plan")
@@ -88,12 +125,13 @@ def main():
         if pt is None:
             skipped.append(c["set"])
             continue
+        pt = interior_xy(ws, c["set"], pt)
         off = [round(pt[0] - POD[0], 1), round(pt[1] - POD[1], 1), round(pt[2] - POD[2], 1)]
         nm = c["set"]
         # UE cm bounds of the cell in XY (UE x = 100 z_unity, UE y = 100 x_unity): sn1_import_check_run.sh asserts the camera is inside
         bounds = [round(c["umin"][2] * 100.0), round(c["umax"][2] * 100.0), round(c["umin"][0] * 100.0), round(c["umax"][0] * 100.0)]
         wps.append({"name": nm, "offset": off, "cellBounds": bounds, "views": "script", "steps": [
-            {"cmd": "o2fill", "args": "", "wait": 1},
+            {"cmd": "o2fill", "args": "", "wait": 6},
             {"cmd": "sn1probe", "args": nm + "_cell", "wait": 2},
             {"cmd": "buildprobe", "args": "ground", "wait": 2},
             {"cmd": "look", "args": "0 -45", "wait": 3},
