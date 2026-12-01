@@ -1,0 +1,39 @@
+{
+ "name": "sn1cmp_blood_kelp_view",
+ "worldLevel": null,
+ "start": "new",
+ "waypoints": [
+  {
+   "name": "blood_kelp_view",
+   "at": [
+    -49500,
+    -113590,
+    -24612
+   ],
+   "views": "fixed",
+   "yaw": 89.93,
+   "pitch": -15.0,
+   "fov": 91.49,
+   "o2": true
+  }
+ ],
+ "settleSeconds": 15,
+ "_sn1": {
+  "player": [
+   -1135.9,
+   -246.120087,
+   -495
+  ],
+  "camera": [
+   -1136.02869,
+   -246.035736,
+   -495.000153
+  ],
+  "biome": "bloodKelp",
+  "fovV": 60,
+  "screen": [
+   1280,
+   720
+  ]
+ }
+}

@@ -1,0 +1,21 @@
+# SN1 reference capture for bloodKelp (2026-12-01).
+# Camera = seabed (topmost extracted mesh height at the point) + 4 m, 5x5 biomeMap pixels bloodKelp here and 40 m ahead (+x), in imported cell cm2_0_m1.
+# Then: python -I src/tools/sn1_live.py import-captures <run folder> blood_kelp_view=view_bloodkelp
+wait menu 300
+cmd newgame creative
+wait ingame 600
+sleep 3
+cmd daytime 0.472
+
+# bloodKelp (cell cm2_0_m1) unity x -1135.9 z -495.0 seabed -249.9
+cmd teleport -1135.9 -245.9 -495.0
+sleep 3
+wait ingame 120
+nearpoll 90 30 20
+sleep 8
+cmd look 90 -15
+sleep 2
+cmd daytime 0.472
+cmd capture view_bloodkelp
+cmd pos
+cmd quit
