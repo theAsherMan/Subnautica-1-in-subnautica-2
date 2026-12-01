@@ -1,0 +1,21 @@
+# SN1 reference capture for kooshZone (2026-12-01).
+# Camera = seabed (topmost extracted mesh height at the point) + 4 m, 5x5 biomeMap pixels kooshZone here and 40 m ahead (+x), in imported cell c2_0_2.
+# Then: python -I src/tools/sn1_live.py import-captures <run folder> koosh_zone_view=view_koosh
+wait menu 300
+cmd newgame creative
+wait ingame 600
+sleep 3
+cmd daytime 0.472
+
+# kooshZone (cell c2_0_2) unity x 860.3 z 869.7 seabed -169.7
+cmd teleport 860.3 -165.7 869.7
+sleep 3
+wait ingame 120
+nearpoll 90 30 20
+sleep 8
+cmd look 90 -15
+sleep 2
+cmd daytime 0.472
+cmd capture view_koosh
+cmd pos
+cmd quit

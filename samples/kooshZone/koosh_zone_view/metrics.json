@@ -1,0 +1,69 @@
+{
+ "biome": "kooshZone",
+ "shot": "koosh_zone_view",
+ "analyzed_utc": "2026-12-01T12:32:05.838010Z",
+ "sn1_capture_utc": "2026-12-01T11:50:08Z",
+ "sn2_capture_utc": "2026-12-01T12:31:21Z",
+ "sn2_run": "<Workspace>/autotest/20261201_202928_samples",
+ "SN1": {
+  "mean_rgb": [
+   62.9,
+   79.9,
+   110.7
+  ],
+  "lum_mean": 78.5,
+  "lum_std": 34.4,
+  "blue_over_red": 1.761,
+  "top_mid_bottom_rgb": [
+   [
+    48.2,
+    71.8,
+    114.5
+   ],
+   [
+    47.5,
+    61.8,
+    100.0
+   ],
+   [
+    92.9,
+    106.2,
+    117.5
+   ]
+  ]
+ },
+ "SN2": {
+  "mean_rgb": [
+   24.2,
+   16.3,
+   54.2
+  ],
+  "lum_mean": 20.7,
+  "lum_std": 14.1,
+  "blue_over_red": 2.241,
+  "top_mid_bottom_rgb": [
+   [
+    25.0,
+    19.2,
+    89.6
+   ],
+   [
+    22.0,
+    12.7,
+    48.7
+   ],
+   [
+    25.6,
+    16.9,
+    24.5
+   ]
+  ]
+ },
+ "delta_mean_rgb_sn2_minus_sn1": [
+  -38.7,
+  -63.6,
+  -56.5
+ ],
+ "mean_colour_distance": 93.5,
+ "sn2_terrain_loaded": true
+}

@@ -1,0 +1,58 @@
+{
+ "game": "SN2",
+ "shot": "koosh_zone_view",
+ "biome": "kooshZone",
+ "image": "shot.png",
+ "capture_time_utc": "2026-12-01T12:31:21Z",
+ "capture_time_local": "2026-12-01T20:31:21+08:00",
+ "world": "L_SN2World",
+ "game_build": "131439 2026-09-18T20:24:32",
+ "run": "<Workspace>/autotest/20261201_202928_samples",
+ "plan": "samples",
+ "target": {
+  "name": "koosh_zone_view",
+  "at": [
+   86970,
+   86030,
+   -16578
+  ],
+  "views": "fixed",
+  "yaw": 90.0,
+  "pitch": -15.0,
+  "fov": 91.49,
+  "o2": true
+ },
+ "measured": {
+  "pawn": [
+   86970.0,
+   86030.0,
+   -16657.7
+  ],
+  "camera": [
+   86970.0,
+   86030.0,
+   -16633.7
+  ],
+  "yaw": 89.08,
+  "pitch": -14.06
+ },
+ "image_size": [
+  1920,
+  1080
+ ],
+ "terrain_check": {
+  "loaded": true,
+  "tiles": 40,
+  "tiles_visible": 40,
+  "trace_down_40m": {
+   "hit": true,
+   "owner": "StaticMeshActor_UAID_D85ED35D05B4381A03_1816626143",
+   "component": "StaticMeshComponent /Game/Mods/SN2EmptyWorld/L_SN2World/_Generated_/EWIQ4NNMVHAMSWWAV93T7CA0L.L_SN2World:PersistentLevel.StaticMeshActor_UAID_D85ED35D05B4381A03_1816626143.StaticMeshComponent0",
+   "impact": "86970,86030,-16969",
+   "dist_cm": 335.9
+  },
+  "trace_tile": "SM_c2_0_2_tile_0_0",
+  "shader_text": "PrecacheRequestsLabel|Compiling Initial Shaders..."
+ },
+ "notes": ""
+}

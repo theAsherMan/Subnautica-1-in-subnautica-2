@@ -1,0 +1,87 @@
+{
+ "game": "SN1",
+ "shot": "koosh_zone_view",
+ "biome": "kooshZone",
+ "image": "shot.png",
+ "capture_time_utc": "2026-12-01T11:50:08Z",
+ "capture_time_local": "2026-12-01T19:50:08+08:00",
+ "source": "src/tools/sn1_run.sh samples_capture.sn1s + sn1_live.py import-captures (SN1Inspector)",
+ "notes": "",
+ "name": "view_koosh",
+ "utc": "2026-12-01T11:50:08.3543280Z",
+ "camera": {
+  "pos": [
+   860.1713,
+   -165.720444,
+   869.7
+  ],
+  "euler": [
+   15.000001,
+   90,
+   0
+  ],
+  "yaw": 90,
+  "pitch_up": -15.000001,
+  "roll": 0,
+  "fovV": 60,
+  "fovH": 91.49284,
+  "aspect": 1.77777779,
+  "screen": [
+   1280,
+   720
+  ],
+  "player": [
+   860.3,
+   -165.784363,
+   869.7
+  ],
+  "depth": 165.784363,
+  "playerBiome": "kooshZone",
+  "biome": "kooshZone",
+  "biomeVisual": "kooshZone",
+  "settingsFound": true,
+  "settings": {
+   "absorption": [
+    30,
+    23,
+    12
+   ],
+   "scattering": 1,
+   "scatteringColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "murkiness": 0.14,
+   "emissive": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "emissiveScale": 1,
+   "startDistance": 25,
+   "sunlightScale": 1,
+   "ambientScale": 1,
+   "temperature": 24,
+   "derived_extinction_per_m": [
+    0.0433999971,
+    0.0336,
+    0.0181999989
+   ],
+   "derived_scattering_per_m": 0.0014,
+   "derived_scattering_rgb_per_m": [
+    0.0014,
+    0.0014,
+    0.0014
+   ],
+   "derived_emissive": [
+    0,
+    0,
+    0
+   ]
+  },
+  "dayScalar": 0.472200751
+ }
+}
