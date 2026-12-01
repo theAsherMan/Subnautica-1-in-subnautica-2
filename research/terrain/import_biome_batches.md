@@ -38,6 +38,7 @@ Per-batch results and resource use of `sn1_import_area.sh` runs. The tool itself
   - `SN1_RESTART_MB` (13000) could never fire on this 16 GB machine: the free-RAM guard stops the import at about 12 GB editor private.
   - Fix: before every set after the first, restart the editor if free RAM < `SN1_MIN_FREE_MB` + `SN1_SET_HEADROOM_MB` (default 2000). The peak rule stays as a second trigger. VERIFIED (2026-12-01, rerun `sn1import_kooshzone_20261201_183926`): it restarted the editor twice (free 4002 MB before c3_m1_3, 3321 MB before c3_0_1); each restart took about 30 s and brought free RAM back to about 6.2 GB; peaks 8767, 9899, 9213, 10359, 8179, 8379 MB; all 6 sets imported, cook 1037 s, in-game test passed on the first attempt.
   - Sets imported before a stop are not in `state.json` (`sn1terrain_state.py` runs only after the last set), so a rerun imports them again over the existing assets.
+- **bloodKelp (2026-12-01, `sn1import_bloodkelp_20261201_203307`):** 1 new cell cm3_0_m1 (the others were already imported by earlier biomes); extract 40 s, seams 44/44 OK, import 994 s (peak 9193 MB, free 6609 MB before the set), cook 998 s, in-game test DONE first attempt (`20261201_211112_sn1area_bloodkelp`): trace hit 3.35 m below the camera at 311 m; shots nearly black at that depth (no region yet). VERIFIED (2026-12-01).
 - NOTE (2026-12-01): "editor hung at shutdown after clean save (editor log closed) - killed" occurred again at the end of the import stage; the stage still passed.
 
 ## Silent editor after a large cell — OPEN (2026-11-30)
