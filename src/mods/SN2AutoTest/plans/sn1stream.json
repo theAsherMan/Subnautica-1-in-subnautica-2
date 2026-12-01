@@ -1,0 +1,638 @@
+{
+ "name": "sn1stream",
+ "worldLevel": null,
+ "start": "new",
+ "settleSeconds": 15,
+ "_note": "2026-12-01 WP acceptance (research/terrain/streaming.md section 6): 14 waypoints over the 15 imported sets, sn1probe at +9 s and +19 s, then far dwell 100 s; run with ram_sample.ps1.",
+ "waypoints": [
+  {
+   "name": "c0_0_m2",
+   "offset": [
+    -100050.0,
+    -50.0,
+    -17734.6
+   ],
+   "views": "script",
+   "steps": [
+    {
+     "cmd": "o2fill",
+     "args": "",
+     "wait": 1
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "c0_0_m2_a",
+     "wait": 9
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "c0_0_m2_b",
+     "wait": 10
+    },
+    {
+     "cmd": "look",
+     "args": "0 -45",
+     "wait": 2
+    },
+    {
+     "shot": "c0_0_m2_down"
+    },
+    {
+     "cmd": "look",
+     "args": "0 0",
+     "wait": 2
+    },
+    {
+     "shot": "c0_0_m2_fwd"
+    }
+   ]
+  },
+  {
+   "name": "c0_0_m1",
+   "offset": [
+    -52150.0,
+    1050.0,
+    -9072.8
+   ],
+   "views": "script",
+   "steps": [
+    {
+     "cmd": "o2fill",
+     "args": "",
+     "wait": 1
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "c0_0_m1_a",
+     "wait": 9
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "c0_0_m1_b",
+     "wait": 10
+    },
+    {
+     "cmd": "look",
+     "args": "0 -45",
+     "wait": 2
+    },
+    {
+     "shot": "c0_0_m1_down"
+    },
+    {
+     "cmd": "look",
+     "args": "0 0",
+     "wait": 2
+    },
+    {
+     "shot": "c0_0_m1_fwd"
+    }
+   ]
+  },
+  {
+   "name": "cm2_0_m1",
+   "offset": [
+    -50050.0,
+    -100050.0,
+    -25089.7
+   ],
+   "views": "script",
+   "steps": [
+    {
+     "cmd": "o2fill",
+     "args": "",
+     "wait": 1
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "cm2_0_m1_a",
+     "wait": 9
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "cm2_0_m1_b",
+     "wait": 10
+    },
+    {
+     "cmd": "look",
+     "args": "0 -45",
+     "wait": 2
+    },
+    {
+     "shot": "cm2_0_m1_down"
+    },
+    {
+     "cmd": "look",
+     "args": "0 0",
+     "wait": 2
+    },
+    {
+     "shot": "cm2_0_m1_fwd"
+    }
+   ]
+  },
+  {
+   "name": "cm1_0_m1",
+   "offset": [
+    -48950.0,
+    -48050.0,
+    -7051.8
+   ],
+   "views": "script",
+   "steps": [
+    {
+     "cmd": "o2fill",
+     "args": "",
+     "wait": 1
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "cm1_0_m1_a",
+     "wait": 9
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "cm1_0_m1_b",
+     "wait": 10
+    },
+    {
+     "cmd": "look",
+     "args": "0 -45",
+     "wait": 2
+    },
+    {
+     "shot": "cm1_0_m1_down"
+    },
+    {
+     "cmd": "look",
+     "args": "0 0",
+     "wait": 2
+    },
+    {
+     "shot": "cm1_0_m1_fwd"
+    }
+   ]
+  },
+  {
+   "name": "c1_0_m1",
+   "offset": [
+    -48550.0,
+    47250.0,
+    -8551.5
+   ],
+   "views": "script",
+   "steps": [
+    {
+     "cmd": "o2fill",
+     "args": "",
+     "wait": 1
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "c1_0_m1_a",
+     "wait": 9
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "c1_0_m1_b",
+     "wait": 10
+    },
+    {
+     "cmd": "look",
+     "args": "0 -45",
+     "wait": 2
+    },
+    {
+     "shot": "c1_0_m1_down"
+    },
+    {
+     "cmd": "look",
+     "args": "0 0",
+     "wait": 2
+    },
+    {
+     "shot": "c1_0_m1_fwd"
+    }
+   ]
+  },
+  {
+   "name": "cm2_0_0",
+   "offset": [
+    -50.0,
+    -100050.0,
+    -17583.3
+   ],
+   "views": "script",
+   "steps": [
+    {
+     "cmd": "o2fill",
+     "args": "",
+     "wait": 1
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "cm2_0_0_a",
+     "wait": 9
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "cm2_0_0_b",
+     "wait": 10
+    },
+    {
+     "cmd": "look",
+     "args": "0 -45",
+     "wait": 2
+    },
+    {
+     "shot": "cm2_0_0_down"
+    },
+    {
+     "cmd": "look",
+     "args": "0 0",
+     "wait": 2
+    },
+    {
+     "shot": "cm2_0_0_fwd"
+    }
+   ]
+  },
+  {
+   "name": "cm1_0_0",
+   "offset": [
+    150.0,
+    -50050.0,
+    -14918.4
+   ],
+   "views": "script",
+   "steps": [
+    {
+     "cmd": "o2fill",
+     "args": "",
+     "wait": 1
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "cm1_0_0_a",
+     "wait": 9
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "cm1_0_0_b",
+     "wait": 10
+    },
+    {
+     "cmd": "look",
+     "args": "0 -45",
+     "wait": 2
+    },
+    {
+     "shot": "cm1_0_0_down"
+    },
+    {
+     "cmd": "look",
+     "args": "0 0",
+     "wait": 2
+    },
+    {
+     "shot": "cm1_0_0_fwd"
+    }
+   ]
+  },
+  {
+   "name": "c1_0_0",
+   "offset": [
+    2650.0,
+    49150.0,
+    -8675.0
+   ],
+   "views": "script",
+   "steps": [
+    {
+     "cmd": "o2fill",
+     "args": "",
+     "wait": 1
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "c1_0_0_a",
+     "wait": 9
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "c1_0_0_b",
+     "wait": 10
+    },
+    {
+     "cmd": "look",
+     "args": "0 -45",
+     "wait": 2
+    },
+    {
+     "shot": "c1_0_0_down"
+    },
+    {
+     "cmd": "look",
+     "args": "0 0",
+     "wait": 2
+    },
+    {
+     "shot": "c1_0_0_fwd"
+    }
+   ]
+  },
+  {
+   "name": "c0_0_1",
+   "offset": [
+    47350.0,
+    -2350.0,
+    -8552.2
+   ],
+   "views": "script",
+   "steps": [
+    {
+     "cmd": "o2fill",
+     "args": "",
+     "wait": 1
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "c0_0_1_a",
+     "wait": 9
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "c0_0_1_b",
+     "wait": 10
+    },
+    {
+     "cmd": "look",
+     "args": "0 -45",
+     "wait": 2
+    },
+    {
+     "shot": "c0_0_1_down"
+    },
+    {
+     "cmd": "look",
+     "args": "0 0",
+     "wait": 2
+    },
+    {
+     "shot": "c0_0_1_fwd"
+    }
+   ]
+  },
+  {
+   "name": "cm2_0_1",
+   "offset": [
+    49950.0,
+    -100050.0,
+    -19929.9
+   ],
+   "views": "script",
+   "steps": [
+    {
+     "cmd": "o2fill",
+     "args": "",
+     "wait": 1
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "cm2_0_1_a",
+     "wait": 9
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "cm2_0_1_b",
+     "wait": 10
+    },
+    {
+     "cmd": "look",
+     "args": "0 -45",
+     "wait": 2
+    },
+    {
+     "shot": "cm2_0_1_down"
+    },
+    {
+     "cmd": "look",
+     "args": "0 0",
+     "wait": 2
+    },
+    {
+     "shot": "cm2_0_1_fwd"
+    }
+   ]
+  },
+  {
+   "name": "cm1_0_1",
+   "offset": [
+    49950.0,
+    -50050.0,
+    -16064.1
+   ],
+   "views": "script",
+   "steps": [
+    {
+     "cmd": "o2fill",
+     "args": "",
+     "wait": 1
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "cm1_0_1_a",
+     "wait": 9
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "cm1_0_1_b",
+     "wait": 10
+    },
+    {
+     "cmd": "look",
+     "args": "0 -45",
+     "wait": 2
+    },
+    {
+     "shot": "cm1_0_1_down"
+    },
+    {
+     "cmd": "look",
+     "args": "0 0",
+     "wait": 2
+    },
+    {
+     "shot": "cm1_0_1_fwd"
+    }
+   ]
+  },
+  {
+   "name": "c1_0_1",
+   "offset": [
+    49950.0,
+    49950.0,
+    -18366.8
+   ],
+   "views": "script",
+   "steps": [
+    {
+     "cmd": "o2fill",
+     "args": "",
+     "wait": 1
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "c1_0_1_a",
+     "wait": 9
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "c1_0_1_b",
+     "wait": 10
+    },
+    {
+     "cmd": "look",
+     "args": "0 -45",
+     "wait": 2
+    },
+    {
+     "shot": "c1_0_1_down"
+    },
+    {
+     "cmd": "look",
+     "args": "0 0",
+     "wait": 2
+    },
+    {
+     "shot": "c1_0_1_fwd"
+    }
+   ]
+  },
+  {
+   "name": "c1_0_2",
+   "offset": [
+    99950.0,
+    49950.0,
+    -19984.2
+   ],
+   "views": "script",
+   "steps": [
+    {
+     "cmd": "o2fill",
+     "args": "",
+     "wait": 1
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "c1_0_2_a",
+     "wait": 9
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "c1_0_2_b",
+     "wait": 10
+    },
+    {
+     "cmd": "look",
+     "args": "0 -45",
+     "wait": 2
+    },
+    {
+     "shot": "c1_0_2_down"
+    },
+    {
+     "cmd": "look",
+     "args": "0 0",
+     "wait": 2
+    },
+    {
+     "shot": "c1_0_2_fwd"
+    }
+   ]
+  },
+  {
+   "name": "c0_0_2",
+   "offset": [
+    101400.0,
+    -1000.0,
+    -25420.0
+   ],
+   "views": "script",
+   "steps": [
+    {
+     "cmd": "o2fill",
+     "args": "",
+     "wait": 1
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "c0_0_2_a",
+     "wait": 9
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "c0_0_2_b",
+     "wait": 10
+    },
+    {
+     "cmd": "look",
+     "args": "0 -45",
+     "wait": 2
+    },
+    {
+     "shot": "c0_0_2_down"
+    },
+    {
+     "cmd": "look",
+     "args": "0 0",
+     "wait": 2
+    },
+    {
+     "shot": "c0_0_2_fwd"
+    }
+   ]
+  },
+  {
+   "name": "far",
+   "offset": [
+    120000,
+    -120000,
+    -300
+   ],
+   "views": "script",
+   "steps": [
+    {
+     "cmd": "o2fill",
+     "args": "",
+     "wait": 1
+    },
+    {
+     "cmd": "wpdiag",
+     "args": "far wp.Runtime.DumpStreamingSources",
+     "wait": 2
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "far_10s",
+     "wait": 30
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "far_40s",
+     "wait": 30
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "far_70s",
+     "wait": 30
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "far_100s",
+     "wait": 2
+    }
+   ]
+  }
+ ]
+}

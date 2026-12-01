@@ -37,7 +37,7 @@ from the superseded `<Workspace>\WORLD_MODDING_NOTES.md` (outside git, history o
 - `sn2world_map.py` builds `L_SN2World` from `L_Main` copies: pod moved to the origin, ocean `BP_Ocean_C` with `CollisionBoxes` cleared, sky,
   standalone water region at (0, 0, -5e6) plus an air volume, and a single `BP_ShallowsPlayerStart_C`, so New Game starts in the pod with the intro skipped.
   VERIFIED 2026-11-18 (map), 2026-11-19 (pod, swim physics), 2026-11-22 (start), 2026-11-27 (region water MID, blue water).
-- Open: character select is missing on this path, and `Lifepod Manager failed to find data layer manager` appears (`research/sn2/l_sn2world_map.md` "Open problems").
+- Open: character select is missing on this path, (`research/sn2/l_sn2world_map.md` "Open problems"). L_SN2World is a World Partition map since 2026-12-01 (`research/terrain/streaming.md` "Conversion of L_SN2World"); the lifepod data-layer error is gone with it.
   Cooked differences against L_Main are listed in `research/sn2/l_sn2world_water_region.md` "Task B".
 - **Gotcha:** any editor load and save of `L_SN2World` can drop the ocean tick bake and darken the whole map. Re-run step 4 after any script that saves the map.
 

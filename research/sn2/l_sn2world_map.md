@@ -65,7 +65,7 @@ Relevant to the open "never load SN2 terrain" design (when L_Main is used, e.g. 
 - **L_SN2World darker/greyer than L_Main:** SOLVED 2026-11-27 (unbaked region volume MID, `l_sn2world_water.md`).
 - **Character select is missing on the L_SN2World path** (user requirement: it must stay); the Shallows start applies no `WBP_CharacterIntroScreen_C` (pushed by `BP_CreativeModePlayerStart`). VERIFIED 2026-11-18: PLAY click -> `WORLD L_SN2World` + `PAWN possessed` within ~1 s.
 - Fabricator `Crafter.OnCraftingCompleted` delegate not bound (UNTESTED).
-- `Lifepod Manager failed to find data layer manager` (`LogSN2Lifepod: Error`; no WorldDataLayers actor) in L_SN2World; effect unknown.
+- `Lifepod Manager failed to find data layer manager` (`LogSN2Lifepod: Error`; no WorldDataLayers actor) in L_SN2World: gone since the World Partition conversion (VERIFIED 2026-12-01, run `20261201_115838_sn1stream`, 0 lines; `research/terrain/streaming.md` "Conversion of L_SN2World").
 - far_500m of the sn2world run: "REPRINTED" panel stays up (cause UNKNOWN; the driver dismisses it).
 - The 2 known ocean `AttachTo ... WaterSpline` abort lines; the air-volume box extent is not readable; ocean actor raw blob 169 B vs 143 B UNEXPLAINED; `MI_OceanVolume_Biome_BPDefined_0` runtime material UNTESTED.
 - Phase note (2026-11-16): lifepod vs the SN1 crater alignment (crater centre ~136 m from the lifepod); inventory work follows (start's `InventoryItems/EquippedItems`).
