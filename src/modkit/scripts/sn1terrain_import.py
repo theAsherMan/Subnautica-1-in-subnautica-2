@@ -9,7 +9,8 @@ map /Game/Mods/SN2EmptyWorld/L_SN2World as cooked static meshes with collision.
   * the OBJ winding is used AS IS (VERIFIED seabed normals +Z under UE's convention, see the self-check; do not flip)
 Sets: the set name (spot1 | origin) is read from <Workspace>/sn1_import_set.txt (first line; default spot1). Input dir sn1_extract/<set>, assets
 SM_<set>_tile_*, actors tagged "SN1Terrain" (common) + "SN1Terrain_<set>". The origin set also logs pod / Tadpole clearance traces.
-Idempotent per set: deletes only the actors of the set being imported and overwrites its assets. Safe to re-run. MUST be re-run (for every set)
+World Partition map (2026-12-01): tiles are spatially loaded actors on the default grid; the set is found / loaded / unloaded via actor descs (sn1terrain_wp.py);
+new meshes get has_navigation_data=False. Idempotent per set: deletes only the actors of the set being imported and overwrites its assets. Safe to re-run. MUST be re-run (for every set)
 after a rebuild of L_SN2World (sn2world_map.py creates a fresh level without these actors).
 Self-check at the end: reload the level from disk, assert 16 tagged actors at the expected locations, assert collision complex-as-simple, line trace
 straight down from spot + 3 m.
@@ -30,7 +31,9 @@ except NameError:
     pass
 import importlib
 import sn1terrain_udata as U  # noqa: E402
-importlib.reload(U)  # the editor keeps imported modules between runs
+import sn1terrain_wp as W  # noqa: E402
+importlib.reload(U)
+importlib.reload(W)  # the editor keeps imported modules between runs
 
 MAP = "/Game/Mods/SN2EmptyWorld/L_SN2World"
 ASSET_DIR = "/Game/Mods/SN2EmptyWorld/SN1Terrain"
@@ -174,11 +177,15 @@ def _in_set(a):
     return a.actor_has_tag(SET_TAG) or a.get_actor_label().startswith(PREFIX)
 
 
-all_before = [a for a in eas.get_all_level_actors() if a.actor_has_tag(TAG) or a.get_actor_label().startswith("SM_spot1_tile_") or a.get_actor_label().startswith("SM_origin_tile_")]
-old = [a for a in all_before if _in_set(a)]
+# L_SN2World is a World Partition map (research/terrain/streaming.md "Conversion of L_SN2World"): opening it loads no tile. Replacing a set:
+# load only THAT set's old actors from the actor descs, delete them; the new ones are saved and unloaded again below, so the editor holds one set at most.
+by_set = {k: len(v) for k, v in W.tile_descs().items()}
+log(f"descs before: {sum(by_set.values())} tile descs in {len(by_set)} sets; set {SET} has {by_set.get(SET, 0)}")
+n_old = W.load_set(SET)
+old = [a for a in W.loaded_tiles(eas, SET) if _in_set(a)]
 for a in old:
     eas.destroy_actor(a)
-log(f"deleted {len(old)} existing actors of set {SET}; kept {len(all_before) - len(old)} actors of other sets")
+log(f"loaded {n_old} descs of set {SET}, deleted {len(old)} existing actors of set {SET}; kept {sum(by_set.values()) - n_old} tile descs of other sets (not loaded)")
 
 mat = eal.load_asset(MATERIAL)
 if not mat:
@@ -254,6 +261,7 @@ for (ti, tk, path) in files:
     if not mesh:
         die(f"{asset_path} not created ({out})")
     mesh.set_material(0, mat)
+    setp(mesh, "has_navigation_data", False)   # NavCollision is ~48 % of a cooked tile; SN2 creature nav is not used on the SN1 terrain (streaming.md step 1)
     log("  ground user data: " + U.add_ground_udata(mesh))   # Habitat Builder ground surface (research/features/README.md)
     bs = mesh.get_editor_property("body_setup")
     if bs:
@@ -269,6 +277,7 @@ for (ti, tk, path) in files:
     actor.set_actor_label(name)
     actor.tags = [unreal.Name(TAG), unreal.Name(SET_TAG)]
     actor.set_folder_path(FOLDER)
+    actor.set_editor_property("is_spatially_loaded", True)   # tiles stream by distance: spatially loaded, default grid (empty runtime_grid)
     actor.static_mesh_component.set_static_mesh(mesh)
     expected[name] = tuple(c)
     tri_total += nt
@@ -288,17 +297,22 @@ log(f"save_current_level -> {les.save_current_level()}")
 log(f"save_dirty_packages -> {unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)}")
 
 # ---------- 3. self-check on a fresh load from disk ----------
+# Unload the set (saved above), reopen the map from disk and count the descs; then load only this set again for the per-actor checks.
+W.unload_set(SET)
 unreal.EditorLoadingAndSavingUtils.new_blank_map(False)
 if not unreal.EditorLoadingAndSavingUtils.load_map(MAP):
     die("reload failed")
-every = [a for a in eas.get_all_level_actors() if a.actor_has_tag(TAG)]
+cnt = {k: len(v) for k, v in W.tile_descs().items()}
+n_desc = cnt.get(SET, 0)
+log(f"after reload: {sum(cnt.values())} tile descs in total, per set {cnt}; {n_desc} of set {SET}; loaded tile actors before load_set: {len(W.loaded_tiles(eas))}")
+assert n_desc == EXPECTED_TILES, f"expected {EXPECTED_TILES} tile descs of set {SET}, found {n_desc}"
+bad = [str(d.label) for d in W.tile_descs(SET)[SET] if not d.is_spatially_loaded or str(d.runtime_grid) not in ("", "None")]
+assert not bad, f"descs not spatially loaded / not on the default grid: {bad[:5]}"
+W.load_set(SET)
+every = W.loaded_tiles(eas)
 got = [a for a in every if _in_set(a)]
-cnt = {}
-for a in every:
-    k = a.get_actor_label().rsplit("_tile_", 1)[0]
-    cnt[k] = cnt.get(k, 0) + 1
-log(f"after reload: {len(every)} actors tagged {TAG} in total, per set {cnt}; {len(got)} of set {SET}")
-assert len(got) == EXPECTED_TILES, f"expected {EXPECTED_TILES} tagged actors, found {len(got)}"
+log(f"after load_set: {len(every)} tile actors loaded (must be only this set), {len(got)} of set {SET}")
+assert len(every) == len(got) == EXPECTED_TILES, f"expected {EXPECTED_TILES} loaded actors of set {SET} only, found {len(got)} of {len(every)}"
 for a in got:
     lab = a.get_actor_label()
     e = expected[lab]
@@ -312,11 +326,13 @@ for a in got:
     assert a.get_editor_property("tags")[0] == TAG, lab
     assert a.actor_has_tag(SET_TAG), f"{lab}: missing tag {SET_TAG}"
     assert U.has_ground_udata(sm), f"{lab}: mesh has no ground user data (Habitat Builder)"
+    assert not sm.get_editor_property("has_navigation_data"), f"{lab}: mesh has navigation data (NavCollision) on"
+    assert a.is_spatially_loaded, f"{lab}: not spatially loaded"
     assert str(a.get_folder_path()) == FOLDER, f"{lab}: folder {a.get_folder_path()}"
     nanite = sm.get_editor_property("nanite_settings").get_editor_property("enabled")
     log(f"  ok {lab}: loc ({l.x:.1f},{l.y:.1f},{l.z:.1f}) complex-as-simple nanite={nanite} folder={a.get_folder_path()} "
         f"material={comp.get_material(0).get_name() if comp.get_material(0) else None}")
-log(f"RELOAD CHECK PASSED: {EXPECTED_TILES} actors of set {SET}, locations, complex-as-simple collision, ground user data; total tagged {TAG}: {len(every)}")
+log(f"RELOAD CHECK PASSED: {EXPECTED_TILES} actors of set {SET} (descs and loaded), locations, complex-as-simple collision, ground user data, nav data off, spatially loaded; total tile descs: {sum(cnt.values())}")
 os.makedirs(os.path.join(WORKSPACE, "sn1_import"), exist_ok=True)
 with open(os.path.join(WORKSPACE, "sn1_import", f"result_{SET}.json"), "w", encoding="utf-8") as fh:
     json.dump({"set": SET, "actors": len(got), "tiles": EXPECTED_TILES, "triangles": tri_total, "triangles_lost": tri_lost,
@@ -423,4 +439,7 @@ if SET == "origin":
     log(f"TADPOLE spawn {TADPOLE}: terrain below at {hd}  -> clearance {((TADPOLE[2] - hd[2]) / 100) if hd else None} m; terrain above {hu}")
     # origin viewpoint trace (spot) is the self-check trace above
 
+# ---------- 5. unload the set again (saved above; the editor never holds more than one set) ----------
+n_unl = W.unload_set(SET)
+log(f"unloaded set {SET} ({n_unl} descs); tile actors still loaded: {len(W.loaded_tiles(eas))}")
 log(f"DONE in {time.time() - T0:.1f} s")
