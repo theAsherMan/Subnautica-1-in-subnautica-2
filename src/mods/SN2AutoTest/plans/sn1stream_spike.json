@@ -1,0 +1,148 @@
+{
+ "name": "sn1stream_spike",
+ "worldLevel": "/Game/Mods/SN2EmptyWorld/L_SN2WorldWPTest",
+ "start": "new",
+ "_note": "2026-12-01 WP streaming spike (research/terrain/streaming.md step 0): near start no tiles in range?, teleport onto the c1_0_0 tiles (centre x 0 / y 25000..75000 cm), far into open ocean, back. SN1PROBE COUNT tagged_or_named = tile actors present.",
+ "waypoints": [
+  {
+   "name": "spawn",
+   "views": "script",
+   "steps": [
+    {
+     "cmd": "sn1probe",
+     "args": "spawn_a",
+     "wait": 20
+    },
+    {
+     "shot": "spawn_fwd"
+    }
+   ]
+  },
+  {
+   "name": "w1_near",
+   "offset": [
+    -6249,
+    43752,
+    -500
+   ],
+   "views": "script",
+   "steps": [
+    {
+     "cmd": "o2fill",
+     "args": "",
+     "wait": 1
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "w1_near_a",
+     "wait": 20
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "w1_near_b",
+     "wait": 2
+    },
+    {
+     "cmd": "look",
+     "args": "0 -45",
+     "wait": 3
+    },
+    {
+     "shot": "w1_near_down"
+    },
+    {
+     "cmd": "look",
+     "args": "0 0",
+     "wait": 2
+    },
+    {
+     "shot": "w1_near_fwd"
+    }
+   ]
+  },
+  {
+   "name": "w2_far",
+   "offset": [
+    120000,
+    -120000,
+    -300
+   ],
+   "views": "script",
+   "steps": [
+    {
+     "cmd": "o2fill",
+     "args": "",
+     "wait": 1
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "w2_far_a",
+     "wait": 10
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "w2_far_b",
+     "wait": 2
+    },
+    {
+     "cmd": "look",
+     "args": "0 -45",
+     "wait": 3
+    },
+    {
+     "shot": "w2_far_down"
+    },
+    {
+     "cmd": "look",
+     "args": "0 0",
+     "wait": 2
+    },
+    {
+     "shot": "w2_far_fwd"
+    }
+   ]
+  },
+  {
+   "name": "w3_back",
+   "offset": [
+    6247,
+    43752,
+    -500
+   ],
+   "views": "script",
+   "steps": [
+    {
+     "cmd": "o2fill",
+     "args": "",
+     "wait": 1
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "w3_back_a",
+     "wait": 20
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "w3_back_b",
+     "wait": 2
+    },
+    {
+     "cmd": "look",
+     "args": "0 -45",
+     "wait": 3
+    },
+    {
+     "shot": "w3_back_down"
+    },
+    {
+     "cmd": "look",
+     "args": "0 0",
+     "wait": 2
+    },
+    {
+     "shot": "w3_back_fwd"
+    }
+   ]
+  }
+ ]
+}

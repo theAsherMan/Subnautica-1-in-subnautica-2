@@ -346,16 +346,22 @@ try:
     gone1 = call(ACTOR, "K2_DestroyActor")
     link(setwl, "then", gone1, "execute")
     # L_SN2World: the ocean is saved in the level itself (sn2world_map.py clears its CollisionBoxes) -> the ModActor only destroys itself
-    is_new = call(KSTR, "EqualEqual_StrStr", B="L_SN2World")
-    link(lvl, "ReturnValue", is_new, "A")
-    b2 = branch(is_new, "ReturnValue")
+    is_new0 = call(KSTR, "EqualEqual_StrStr", B="L_SN2World")
+    link(lvl, "ReturnValue", is_new0, "A")
+    is_new1 = call(KSTR, "EqualEqual_StrStr", B="L_SN2WorldWPTest")   # World Partition spike map (research/terrain/streaming.md step 0)
+    link(lvl, "ReturnValue", is_new1, "A")
+    is_new = bool_op("BooleanOR", is_new0, "ReturnValue", is_new1, "ReturnValue")
+    b2 = branch(*is_new)
     link(b1, "else", b2, "execute")
     # The editor's stub class default for BiomeRegionVolumeType is Shape, the game's real default is Brush, so a Shape saved in the map is never
     # serialized (research/sn1/README.md). Set it on the saved ocean region(s) here, then destroy self.
     OCEAN = _cls("/Game/Blueprints/World/Water/BP_UWEOceanBiomeRegionActor.BP_UWEOceanBiomeRegionActor_C")
     gao = call(GS, "GetAllActorsOfClass")
     L.set_pin_default_object(gao, "ActorClass", OCEAN)
-    link(b2, "then", gao, "execute")
+    # streaming sources were frozen at BeginPlay (UpdateStreamingSources 0 protects L_Main, set in the lobby before travel); the replacement maps are
+    # World Partition (spike) or need no cells, so unfreeze them here. L_Main never reaches this branch and keeps 0.
+    unfreeze = console_cmd("wp.Runtime.UpdateStreamingSources 1", b2, "then")
+    link(unfreeze, "then", gao, "execute")
     fe2 = macro("ForEachLoop")
     link(gao, "then", fe2, "Exec")
     link(gao, "OutActors", fe2, "Array")
