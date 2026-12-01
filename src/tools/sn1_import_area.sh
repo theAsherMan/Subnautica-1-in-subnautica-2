@@ -178,7 +178,20 @@ if [ -n "$REPL" ]; then
   python -I "$MK/tools/ue_run.py" "$MK/scripts/sn1terrain_delete_set.py" >> "$LOG" 2>&1 || fail "delete of legacy set $REPL failed"
   say "  legacy set $REPL deleted from the level"
 fi
+restart_editor() {   # $1 = reason
+  say "  $1: restarting the editor before the next set"
+  quit_editor_wait || { QUIT_FAILED=1; fail "editor did not finish shutting down within ${QUIT_MAX}s"; }
+  bash "$MK/tools/launch_editor.sh" >> "$LOG" 2>&1 || fail "editor not relaunched"
+  UP=0; for i in $(seq 1 120); do python -I "$MK/tools/ue_run.py" -c "print('up')" >/dev/null 2>&1 && { UP=1; break; }; sleep 10; done
+  [ $UP = 1 ] || fail "editor did not answer after restart"
+}
+SETHEAD="${SN1_SET_HEADROOM_MB:-2000}"   # free RAM a set may use on top of the guard limit (sets used 1.1-1.6 GB, kooshZone 2026-12-01)
+NSET=0
 for s in "${IMPORTSETS[@]}"; do
+  # the editor never gives imported-cell memory back: restart it when the next set would push free RAM under the guard limit
+  F="$(free_mb)"
+  if [ $NSET -gt 0 ] && [ -n "$F" ] && [ "$F" -lt $((MINFREE + SETHEAD)) ]; then restart_editor "free RAM $F MB < $MINFREE + $SETHEAD MB"; fi
+  NSET=$((NSET + 1))
   ram_guard "before set $s"
   printf '%s\n' "$s" > "$WS/sn1_import_set.txt"
   OUT="${LOG%.log}_import_$s.log"
@@ -192,13 +205,9 @@ for s in "${IMPORTSETS[@]}"; do
   grep -a "RELOAD CHECK PASSED\|NORMAL CHECK\|TRACE RESULT\|lost \|WARNING\|STOP" "$OUT" | cut -c1-260 | tee -a "$LOG"
   [ $RC = 0 ] && grep -aq "RELOAD CHECK PASSED" "$OUT" || fail "import of $s failed (see $OUT)"
   grep -aq "lost 0 (must be 0)" "$OUT" || fail "import of $s lost triangles (see $OUT)"
-  # the editor never gives imported-cell memory back (about 1.2 GB per cell, +5 GB at its first mesh build): restart it between sets once it is big
+  # also restart when the editor itself is big (about 1.2 GB per cell, +5 GB at its first mesh build)
   if [ "${PEAK:-0}" -gt "${SN1_RESTART_MB:-13000}" ] && [ "$s" != "${IMPORTSETS[${#IMPORTSETS[@]}-1]}" ]; then
-    say "  editor private $PEAK MB > ${SN1_RESTART_MB:-13000}: restarting the editor before the next set"
-    quit_editor_wait || { QUIT_FAILED=1; fail "editor did not finish shutting down within ${QUIT_MAX}s"; }
-    bash "$MK/tools/launch_editor.sh" >> "$LOG" 2>&1 || fail "editor not relaunched"
-    UP=0; for i in $(seq 1 120); do python -I "$MK/tools/ue_run.py" -c "print('up')" >/dev/null 2>&1 && { UP=1; break; }; sleep 10; done
-    [ $UP = 1 ] || fail "editor did not answer after restart"
+    restart_editor "editor private $PEAK MB > ${SN1_RESTART_MB:-13000}"; NSET=0
   fi
 done
 python -I "$MK/tools/ue_run.py" "$MK/scripts/sn1terrain_state.py" > "${LOG%.log}_state.log" 2>&1 || fail "state script failed"

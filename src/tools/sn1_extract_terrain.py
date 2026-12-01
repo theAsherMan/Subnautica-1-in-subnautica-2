@@ -169,7 +169,7 @@ def surface_nets(T, D):
         s_a = np.where(a_in, s_in, 1.0 - s_in).astype(np.float32)
         edges.append((idx, a_in, s_a, Tf[fin]))
     # accumulate per cell
-    keys, pts = [], []
+    keys, pts, offs = [], [], []
     for ax, (idx, a_in, s_a, _) in enumerate(edges):
         p = idx.astype(np.float32)
         p[:, ax] += s_a  # crossing point in voxel-centre index space
@@ -182,14 +182,23 @@ def surface_nets(T, D):
                 ok = np.all((c >= 0) & (c < np.array(cs)), axis=1)
                 keys.append(cell_flat(c[ok, 0], c[ok, 1], c[ok, 2]))
                 pts.append(p[ok])
+                o = np.zeros((int(ok.sum()), 3), np.float32)  # crossing point relative to the cell's min corner (no grid offset in it)
+                o[:, ax] = s_a[ok]
+                o[:, u] = du
+                o[:, v] = dv
+                offs.append(o)
     keys = np.concatenate(keys)
     pts = np.concatenate(pts)
+    offs = np.concatenate(offs)
     uk, inv = np.unique(keys, return_inverse=True)
     cnt = np.bincount(inv, minlength=len(uk)).astype(np.float32)
     verts = np.empty((len(uk), 3), np.float32)
+    frac = np.empty((len(uk), 3), np.float64)  # vertex - cell min corner, from the same values in the same order in every extraction
     for i in range(3):
         verts[:, i] = np.bincount(inv, weights=pts[:, i], minlength=len(uk)) / cnt
-    del keys, pts, inv
+        frac[:, i] = np.bincount(inv, weights=offs[:, i], minlength=len(uk)) / cnt.astype(np.float64)
+    del keys, pts, offs, inv
+    cell_int = np.stack([uk // (cs[1] * cs[2]), (uk // cs[2]) % cs[1], uk % cs[2]], axis=1)
     # quads
     tris, ttype = [], []
     for ax, (idx, a_in, _, tin) in enumerate(edges):
@@ -210,10 +219,14 @@ def surface_nets(T, D):
         q = np.where(flip[:, None], q[:, ::-1], q)
         q = q[okall]
         tin = tin[okall]
-        # split along the shorter diagonal
-        d02 = np.linalg.norm(verts[q[:, 0]] - verts[q[:, 2]], axis=1)
-        d13 = np.linalg.norm(verts[q[:, 1]] - verts[q[:, 3]], axis=1)
-        use02 = d02 <= d13
+        # split along the shorter diagonal, d02 <= d13 in the flipped order (a tie takes 0-2, as before). Two neighbouring extractions
+        # mesh the quads on their shared plane independently and must split them the same way, so the lengths come from (integer cell
+        # difference) + (frac difference): bitwise the same in every extraction. The float32 local-grid verts were not: on a tie whose
+        # coordinates float32 cannot hold exactly (thirds), rounding split c3_m1_2 | c3_m1_3 along different diagonals (4 open seam edges,
+        # 2026-12-01). Ties on exactly representable coordinates (the common case) give the same result as the old float32 rule.
+        def dlen(i, j):
+            return np.linalg.norm((cell_int[q[:, i]] - cell_int[q[:, j]]).astype(np.float64) + (frac[q[:, i]] - frac[q[:, j]]), axis=1)
+        use02 = dlen(0, 2) <= dlen(1, 3)
         t_a = np.where(use02[:, None], q[:, [0, 1, 2]], q[:, [1, 2, 3]])
         t_b = np.where(use02[:, None], q[:, [0, 2, 3]], q[:, [1, 3, 0]])
         tris += [t_a, t_b]
