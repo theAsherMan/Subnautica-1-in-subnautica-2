@@ -15,6 +15,8 @@ Crash investigations. Open: the GC-watchdog crash (lobby to world) and the Deep-
 - [gc_watchdog_io_queue_2026-11-26.md](gc_watchdog_io_queue_2026-11-26.md) — H8 series: IoStore queue scans, what the lobby reads, purge ends when the BelowNormal queue empties; dead ends.
 - [gc_watchdog_vtprio_2026-11-26.md](gc_watchdog_vtprio_2026-11-26.md) — Fix directions; fix 1 (`r.VT.IOPriority_HighPagePri`) route analysis and setup attempts.
 - [gc_watchdog_exe_analysis.md](gc_watchdog_exe_analysis.md) — Shipping exe analysis by byte reading (method) and the CL-131439 RVA map.
+- [gc_watchdog_drain_2026-12-01.md](gc_watchdog_drain_2026-12-01.md) — 2026-12-01: drain model over 224 loads, memory-pressure check, recommended fix (ModActor cvars), dead ends.
+- [gc_watchdog_dumps_2026-12-01.md](gc_watchdog_dumps_2026-12-01.md) — 2026-12-01 two more dumps: failure log text, abort path in engine source, fault site in the exe, render thread in the VT release.
 - [gc_watchdog_stacks_2026-11-24.md](gc_watchdog_stacks_2026-11-24.md) — Per-thread CPU sampling and GameThread stack sampling of a slow purge.
 - [gc_watchdog_purge_source_2026-11-25.md](gc_watchdog_purge_source_2026-11-25.md) — Engine source of the purge loop: not-ready busy-poll, timeout, render fences, per-class waits, run 3 timeline.
 - [gc_watchdog_stack_series_2026-11-25.md](gc_watchdog_stack_series_2026-11-25.md) — All-thread stack series attempts (timeouts, screenshots) and boot-phase timings.

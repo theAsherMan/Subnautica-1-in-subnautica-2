@@ -23,7 +23,7 @@ Pass-1 text (full rows, items and tails): `git show 3449200:research/status.md`;
 | SN1 terrain: extract (spot 1, 1.1M tris, 0.029 m error), import into L_SN2World (`src/modkit/scripts/sn1terrain_import.py`, 16 Nanite StaticMeshActors tagged `SN1Terrain`), visible in game; origin cube run 12/12; holes fixed (manifold); Safe Shallows area import (6 cells, `sn1_import_area.sh`, cooked 1.31 GB, in game 12 shots, 2026-11-29 run 7) | VERIFIED 2026-11-22 / 2026-11-23 / 2026-11-29; [extract](terrain/extract.md), [import](terrain/import.md), [spot1](terrain/checks_spot1.md), [origin](terrain/checks_origin.md) |
 
 ## Next steps (open items only; one line per OPEN heading)
-2. NOT fixed; Fix 1 (`--vt-prio 3`) is the next test — `research/crashes/gc_watchdog.md` "Summary"
+2. NOT fixed; cause chain re-confirmed 2026-12-01 (2 more dumps, RenderThread in the VT release; drain model over 224 loads, 53 crashes; memory pressure not the cause); recommended fix UNTESTED: ModActor BeginPlay sets `gc.MaxTimeForFinishDestroyGC 180` + `r.VT.IOPriority_HighPagePri 3` (the GC cvar needs the project owner's yes), test >= 10 loads with `src/tools/mem_perf_log.sh` running — `research/crashes/gc_watchdog.md` "Summary"
 3. Deep (default) start crash in L_Main, UNEXPLAINED; use the Shallows start for diagnostics — `research/crashes/deep_start_crash.md` "Deep-start crash in L_Main"
 5. Multi-launch create-then-load test not implemented; loaded save spawns at 50000,0,-200 — `research/process/autotest_saves.md` "Open points"
 6. Focus/mouse-grab probe (MOUSEPROBE) not run, load-time variability, no-occluder default needs a routine run (UNTESTED) — `research/process/autotest_input.md` "Open points"
