@@ -1,0 +1,261 @@
+{
+ "name": "deepregions",
+ "worldLevel": null,
+ "start": "new",
+ "waypoints": [
+  {
+   "name": "deep_safeShallows",
+   "offset": [
+    -24980.0,
+    16644.0,
+    -25507.1
+   ],
+   "views": "script",
+   "steps": [
+    {
+     "cmd": "o2fill",
+     "args": "",
+     "wait": 6
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "deep_safeShallows",
+     "wait": 2
+    },
+    {
+     "cmd": "buildprobe",
+     "args": "ground",
+     "wait": 2
+    },
+    {
+     "cmd": "look",
+     "args": "0 -45",
+     "wait": 3
+    },
+    {
+     "shot": "deep_safeShallows_down"
+    },
+    {
+     "cmd": "look",
+     "args": "0 0",
+     "wait": 2
+    },
+    {
+     "shot": "deep_safeShallows_fwd"
+    }
+   ]
+  },
+  {
+   "name": "deep_kelpForest",
+   "offset": [
+    1257.4,
+    -25027.8,
+    -23783.3
+   ],
+   "views": "script",
+   "steps": [
+    {
+     "cmd": "o2fill",
+     "args": "",
+     "wait": 6
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "deep_kelpForest",
+     "wait": 2
+    },
+    {
+     "cmd": "buildprobe",
+     "args": "ground",
+     "wait": 2
+    },
+    {
+     "cmd": "look",
+     "args": "0 -45",
+     "wait": 3
+    },
+    {
+     "shot": "deep_kelpForest_down"
+    },
+    {
+     "cmd": "look",
+     "args": "0 0",
+     "wait": 2
+    },
+    {
+     "shot": "deep_kelpForest_fwd"
+    }
+   ]
+  },
+  {
+   "name": "deep_grassyPlateaus",
+   "offset": [
+    -24974.5,
+    -56465.7,
+    -25300.8
+   ],
+   "views": "script",
+   "steps": [
+    {
+     "cmd": "o2fill",
+     "args": "",
+     "wait": 6
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "deep_grassyPlateaus",
+     "wait": 2
+    },
+    {
+     "cmd": "buildprobe",
+     "args": "ground",
+     "wait": 2
+    },
+    {
+     "cmd": "look",
+     "args": "0 -45",
+     "wait": 3
+    },
+    {
+     "shot": "deep_grassyPlateaus_down"
+    },
+    {
+     "cmd": "look",
+     "args": "0 0",
+     "wait": 2
+    },
+    {
+     "shot": "deep_grassyPlateaus_fwd"
+    }
+   ]
+  },
+  {
+   "name": "deep_sparseReef",
+   "offset": [
+    -74979.2,
+    -97080.0,
+    -24981.1
+   ],
+   "views": "script",
+   "steps": [
+    {
+     "cmd": "o2fill",
+     "args": "",
+     "wait": 6
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "deep_sparseReef",
+     "wait": 2
+    },
+    {
+     "cmd": "buildprobe",
+     "args": "ground",
+     "wait": 2
+    },
+    {
+     "cmd": "look",
+     "args": "0 -45",
+     "wait": 3
+    },
+    {
+     "shot": "deep_sparseReef_down"
+    },
+    {
+     "cmd": "look",
+     "args": "0 0",
+     "wait": 2
+    },
+    {
+     "shot": "deep_sparseReef_fwd"
+    }
+   ]
+  },
+  {
+   "name": "deep_mushroomForest",
+   "offset": [
+    47035.0,
+    -122488.7,
+    -24813.7
+   ],
+   "views": "script",
+   "steps": [
+    {
+     "cmd": "o2fill",
+     "args": "",
+     "wait": 6
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "deep_mushroomForest",
+     "wait": 2
+    },
+    {
+     "cmd": "buildprobe",
+     "args": "ground",
+     "wait": 2
+    },
+    {
+     "cmd": "look",
+     "args": "0 -45",
+     "wait": 3
+    },
+    {
+     "shot": "deep_mushroomForest_down"
+    },
+    {
+     "cmd": "look",
+     "args": "0 0",
+     "wait": 2
+    },
+    {
+     "shot": "deep_mushroomForest_fwd"
+    }
+   ]
+  },
+  {
+   "name": "deep_underwaterIslands",
+   "offset": [
+    97015.7,
+    -11019.6,
+    -24800.0
+   ],
+   "views": "script",
+   "steps": [
+    {
+     "cmd": "o2fill",
+     "args": "",
+     "wait": 6
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "deep_underwaterIslands",
+     "wait": 2
+    },
+    {
+     "cmd": "buildprobe",
+     "args": "ground",
+     "wait": 2
+    },
+    {
+     "cmd": "look",
+     "args": "0 -45",
+     "wait": 3
+    },
+    {
+     "shot": "deep_underwaterIslands_down"
+    },
+    {
+     "cmd": "look",
+     "args": "0 0",
+     "wait": 2
+    },
+    {
+     "shot": "deep_underwaterIslands_fwd"
+    }
+   ]
+  }
+ ],
+ "settleSeconds": 15,
+ "_note": "one-off deep-region check 2026-12-01: per placed biome a seabed spot 200..320 m deep (ground under the camera) inside the biome's -1000 m boxes; made with a scratch script (5 m column topmost vertex, uniform biomeMap pixels around, inside a box)"
+}
