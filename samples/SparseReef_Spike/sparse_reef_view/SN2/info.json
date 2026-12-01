@@ -3,11 +3,11 @@
  "shot": "sparse_reef_view",
  "biome": "SparseReef_Spike",
  "image": "shot.png",
- "capture_time_utc": "2026-12-01T02:19:18Z",
- "capture_time_local": "2026-12-01T10:19:18+08:00",
+ "capture_time_utc": "2026-12-01T09:29:21Z",
+ "capture_time_local": "2026-12-01T17:29:21+08:00",
  "world": "L_SN2World",
  "game_build": "131439 2026-09-18T20:24:32",
- "run": "<Workspace>/autotest/20261201_101608_samples",
+ "run": "<Workspace>/autotest/20261201_172659_samples",
  "plan": "samples",
  "target": {
   "name": "sparse_reef_view",
@@ -31,7 +31,7 @@
   "camera": [
    -65400.0,
    -55400.0,
-   -17372.7
+   -17371.9
   ],
   "yaw": 88.58,
   "pitch": -16.25
@@ -42,14 +42,14 @@
  ],
  "terrain_check": {
   "loaded": true,
-  "tiles": 240,
-  "tiles_visible": 240,
+  "tiles": 69,
+  "tiles_visible": 69,
   "trace_down_40m": {
    "hit": true,
    "owner": "StaticMeshActor_132",
-   "component": "StaticMeshComponent /Game/Mods/SN2EmptyWorld/L_SN2World.L_SN2World:PersistentLevel.StaticMeshActor_132.StaticMeshComponent0",
+   "component": "StaticMeshComponent /Game/Mods/SN2EmptyWorld/L_SN2World/_Generated_/2I92FX6IQ9VLKD9AFV7NSNFD4.L_SN2World:PersistentLevel.StaticMeshActor_132.StaticMeshComponent0",
    "impact": "-65400,-55400,-17922",
-   "dist_cm": 549.5
+   "dist_cm": 551.0
   },
   "trace_tile": "SM_cm1_0_m1_tile_1_0",
   "shader_text": "Compiling|Loading Shaders... {a}"

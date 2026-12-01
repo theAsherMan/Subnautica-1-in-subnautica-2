@@ -3,11 +3,11 @@
  "shot": "mushroom_cave_view",
  "biome": "JellyshroomCaves",
  "image": "shot.png",
- "capture_time_utc": "2026-12-01T02:19:01Z",
- "capture_time_local": "2026-12-01T10:19:01+08:00",
+ "capture_time_utc": "2026-12-01T09:29:01Z",
+ "capture_time_local": "2026-12-01T17:29:01+08:00",
  "world": "L_SN2World",
  "game_build": "131439 2026-09-18T20:24:32",
- "run": "<Workspace>/autotest/20261201_101608_samples",
+ "run": "<Workspace>/autotest/20261201_172659_samples",
  "plan": "samples",
  "target": {
   "name": "mushroom_cave_view",
@@ -31,7 +31,7 @@
   "camera": [
    -18571.0,
    -35608.0,
-   -21229.7
+   -21229.6
   ],
   "yaw": -17.92,
   "pitch": -20.0
@@ -42,14 +42,14 @@
  ],
  "terrain_check": {
   "loaded": true,
-  "tiles": 240,
-  "tiles_visible": 240,
+  "tiles": 30,
+  "tiles_visible": 30,
   "trace_down_40m": {
    "hit": true,
    "owner": "StaticMeshActor_44",
-   "component": "StaticMeshComponent /Game/Mods/SN2EmptyWorld/L_SN2World.L_SN2World:PersistentLevel.StaticMeshActor_44.StaticMeshComponent0",
+   "component": "StaticMeshComponent /Game/Mods/SN2EmptyWorld/L_SN2World/_Generated_/ER7WDVCCZP5VRZMFJISHVSUZR.L_SN2World:PersistentLevel.StaticMeshActor_44.StaticMeshComponent0",
    "impact": "-18571,-35608,-23205",
-   "dist_cm": 1975.6
+   "dist_cm": 1974.2
   },
   "trace_tile": "SM_cm1_0_0_tile_3_0",
   "shader_text": "Compiling|Loading Shaders... {a}"

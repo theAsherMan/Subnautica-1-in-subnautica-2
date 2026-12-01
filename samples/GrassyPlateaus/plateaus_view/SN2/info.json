@@ -3,11 +3,11 @@
  "shot": "plateaus_view",
  "biome": "GrassyPlateaus",
  "image": "shot.png",
- "capture_time_utc": "2026-12-01T02:18:54Z",
- "capture_time_local": "2026-12-01T10:18:54+08:00",
+ "capture_time_utc": "2026-12-01T09:28:52Z",
+ "capture_time_local": "2026-12-01T17:28:52+08:00",
  "world": "L_SN2World",
  "game_build": "131439 2026-09-18T20:24:32",
- "run": "<Workspace>/autotest/20261201_101608_samples",
+ "run": "<Workspace>/autotest/20261201_172659_samples",
  "plan": "samples",
  "target": {
   "name": "plateaus_view",
@@ -31,7 +31,7 @@
   "camera": [
    -2897.0,
    -49099.0,
-   -8064.3
+   -8064.4
   ],
   "yaw": -133.22,
   "pitch": -14.56
@@ -42,14 +42,14 @@
  ],
  "terrain_check": {
   "loaded": true,
-  "tiles": 240,
-  "tiles_visible": 240,
+  "tiles": 21,
+  "tiles_visible": 21,
   "trace_down_40m": {
    "hit": true,
    "owner": "StaticMeshActor_41",
-   "component": "StaticMeshComponent /Game/Mods/SN2EmptyWorld/L_SN2World.L_SN2World:PersistentLevel.StaticMeshActor_41.StaticMeshComponent0",
+   "component": "StaticMeshComponent /Game/Mods/SN2EmptyWorld/L_SN2World/_Generated_/BKYWRGJ0AGMCHPMCR5PKO8H04.L_SN2World:PersistentLevel.StaticMeshActor_41.StaticMeshComponent0",
    "impact": "-2897,-49099,-9219",
-   "dist_cm": 1154.6
+   "dist_cm": 1155.2
   },
   "trace_tile": "SM_cm1_0_0_tile_2_1",
   "shader_text": "Compiling|Loading Shaders... {a}"

@@ -3,11 +3,11 @@
  "shot": "kelp_forest_view",
  "biome": "kelpForest",
  "image": "shot.png",
- "capture_time_utc": "2026-12-01T02:19:34Z",
- "capture_time_local": "2026-12-01T10:19:34+08:00",
+ "capture_time_utc": "2026-12-01T09:29:41Z",
+ "capture_time_local": "2026-12-01T17:29:41+08:00",
  "world": "L_SN2World",
  "game_build": "131439 2026-09-18T20:24:32",
- "run": "<Workspace>/autotest/20261201_101608_samples",
+ "run": "<Workspace>/autotest/20261201_172659_samples",
  "plan": "samples",
  "target": {
   "name": "kelp_forest_view",
@@ -42,14 +42,14 @@
  ],
  "terrain_check": {
   "loaded": true,
-  "tiles": 240,
-  "tiles_visible": 240,
+  "tiles": 52,
+  "tiles_visible": 52,
   "trace_down_40m": {
    "hit": true,
    "owner": "StaticMeshActor_46",
-   "component": "StaticMeshComponent /Game/Mods/SN2EmptyWorld/L_SN2World.L_SN2World:PersistentLevel.StaticMeshActor_46.StaticMeshComponent0",
+   "component": "StaticMeshComponent /Game/Mods/SN2EmptyWorld/L_SN2World/_Generated_/60T4YJSJZ56IS6R5C0U5VSZD8.L_SN2World:PersistentLevel.StaticMeshActor_46.StaticMeshComponent0",
    "impact": "4103,-26872,-6269",
-   "dist_cm": 1675.2
+   "dist_cm": 1675.6
   },
   "trace_tile": "SM_cm1_0_0_tile_3_2",
   "shader_text": "Compiling|Loading Shaders... {a}"

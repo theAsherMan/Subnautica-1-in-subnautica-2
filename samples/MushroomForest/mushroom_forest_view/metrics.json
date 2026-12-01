@@ -1,10 +1,10 @@
 {
  "biome": "MushroomForest",
  "shot": "mushroom_forest_view",
- "analyzed_utc": "2026-12-01T02:21:10.636543Z",
+ "analyzed_utc": "2026-12-01T09:43:36.503274Z",
  "sn1_capture_utc": "2026-11-30T12:55:34Z",
- "sn2_capture_utc": "2026-12-01T02:19:10Z",
- "sn2_run": "<Workspace>/autotest/20261201_101608_samples",
+ "sn2_capture_utc": "2026-12-01T09:29:11Z",
+ "sn2_run": "<Workspace>/autotest/20261201_172659_samples",
  "SN1": {
   "mean_rgb": [
    51.5,
@@ -34,36 +34,36 @@
  },
  "SN2": {
   "mean_rgb": [
-   14.0,
-   62.7,
-   67.9
+   9.4,
+   51.4,
+   57.7
   ],
-  "lum_mean": 52.8,
-  "lum_std": 26.0,
-  "blue_over_red": 4.865,
+  "lum_mean": 42.9,
+  "lum_std": 25.7,
+  "blue_over_red": 6.146,
   "top_mid_bottom_rgb": [
    [
-    6.3,
-    90.2,
-    105.4
+    4.1,
+    79.0,
+    93.7
    ],
    [
-    11.8,
-    54.8,
-    60.2
+    7.9,
+    42.2,
+    47.4
    ],
    [
-    23.8,
-    43.3,
-    38.2
+    16.1,
+    33.0,
+    31.9
    ]
   ]
  },
  "delta_mean_rgb_sn2_minus_sn1": [
-  -37.5,
-  -37.8,
-  -35.3
+  -42.1,
+  -49.1,
+  -45.5
  ],
- "mean_colour_distance": 63.9,
+ "mean_colour_distance": 79.1,
  "sn2_terrain_loaded": true
 }
