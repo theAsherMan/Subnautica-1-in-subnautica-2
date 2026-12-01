@@ -2,12 +2,17 @@
  "name": "sn1stream_spike",
  "worldLevel": "/Game/Mods/SN2EmptyWorld/L_SN2WorldWPTest",
  "start": "new",
- "_note": "2026-12-01 WP streaming spike (research/terrain/streaming.md step 0): near start no tiles in range?, teleport onto the c1_0_0 tiles (centre x 0 / y 25000..75000 cm), far into open ocean, back. SN1PROBE COUNT tagged_or_named = tile actors present.",
+ "_note": "2026-12-01 WP streaming spike (research/terrain/streaming.md step 0): near start no tiles in range?, teleport onto the c1_0_0 tiles (centre x 0 / y 25000..75000 cm), far into open ocean, back. SN1PROBE COUNT tagged_or_named = tile actors present. Spike 2 (2026-12-01): wpdiag console dumps (output in Subnautica2.log), obj gc, 70 s far dwell, then override loading range 3000 at far, w3_back x sign fixed.",
  "waypoints": [
   {
    "name": "spawn",
    "views": "script",
    "steps": [
+    {
+     "cmd": "wpdiag",
+     "args": "spawn wp.Runtime.DumpStreamingSources|wp.Runtime.DumpWorldPartitions",
+     "wait": 2
+    },
     {
      "cmd": "sn1probe",
      "args": "spawn_a",
@@ -35,24 +40,16 @@
     {
      "cmd": "sn1probe",
      "args": "w1_near_a",
-     "wait": 20
+     "wait": 30
+    },
+    {
+     "cmd": "wpdiag",
+     "args": "w1_near wp.Runtime.DumpStreamingSources|wp.Runtime.DumpWorldPartitions",
+     "wait": 2
     },
     {
      "cmd": "sn1probe",
      "args": "w1_near_b",
-     "wait": 2
-    },
-    {
-     "cmd": "look",
-     "args": "0 -45",
-     "wait": 3
-    },
-    {
-     "shot": "w1_near_down"
-    },
-    {
-     "cmd": "look",
-     "args": "0 0",
      "wait": 2
     },
     {
@@ -80,8 +77,53 @@
      "wait": 10
     },
     {
+     "cmd": "wpdiag",
+     "args": "far10 wp.Runtime.DumpStreamingSources|wp.Runtime.DumpWorldPartitions",
+     "wait": 2
+    },
+    {
+     "cmd": "wpdiag",
+     "args": "far_gc1 obj gc|wp.Runtime.DumpStreamingSources",
+     "wait": 15
+    },
+    {
      "cmd": "sn1probe",
      "args": "w2_far_b",
+     "wait": 2
+    },
+    {
+     "cmd": "wpdiag",
+     "args": "far30 wp.Runtime.DumpStreamingSources|wp.Runtime.DumpWorldPartitions|obj gc",
+     "wait": 30
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "w2_far_c",
+     "wait": 2
+    },
+    {
+     "cmd": "wpdiag",
+     "args": "far70 wp.Runtime.DumpStreamingSources|wp.Runtime.DumpWorldPartitions|obj gc",
+     "wait": 15
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "w2_far_d",
+     "wait": 2
+    },
+    {
+     "cmd": "wpdiag",
+     "args": "far_override wp.Runtime.OverrideRuntimeSpatialHashLoadingRange 3000",
+     "wait": 25
+    },
+    {
+     "cmd": "wpdiag",
+     "args": "far_override_gc obj gc|wp.Runtime.DumpStreamingSources|wp.Runtime.DumpWorldPartitions",
+     "wait": 10
+    },
+    {
+     "cmd": "sn1probe",
+     "args": "w2_far_e",
      "wait": 2
     },
     {
@@ -105,7 +147,7 @@
   {
    "name": "w3_back",
    "offset": [
-    6247,
+    -6249,
     43752,
     -500
    ],
@@ -117,9 +159,19 @@
      "wait": 1
     },
     {
+     "cmd": "wpdiag",
+     "args": "back_pre wp.Runtime.OverrideRuntimeSpatialHashLoadingRange 30000",
+     "wait": 1
+    },
+    {
      "cmd": "sn1probe",
      "args": "w3_back_a",
-     "wait": 20
+     "wait": 25
+    },
+    {
+     "cmd": "wpdiag",
+     "args": "back wp.Runtime.DumpStreamingSources|wp.Runtime.DumpWorldPartitions",
+     "wait": 2
     },
     {
      "cmd": "sn1probe",

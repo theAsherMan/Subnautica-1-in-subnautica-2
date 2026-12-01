@@ -694,6 +694,26 @@ end
 -- DIAGNOSTIC (test only, read-only): 'sn1probe LABEL' - are the SN1 terrain tile actors in the loaded world, are they visible, what is under the camera,
 -- and how many shaders does the HUD still say it is compiling. One log line per item, every call in its own pcall. Plan waypoint fields
 -- "probe": "sn1" (before the shots) and "probeAfter": "sn1" (after) call it.
+-- wpdiag LABEL cmd1|cmd2|...: runs console commands (ExecuteConsoleCommand with the pawn as world context) and logs them as "WPDIAG LABEL <cmd>"; the output of
+-- wp.Runtime.Dump* lands in Subnautica2.log (LogWorldPartition), not in UE4SS.log. Then logs the pawn location. 2026-12-01 streaming spike 2.
+function verbs.wpdiag(args)
+    local label, rest = args:match("^(%S+)%s*(.*)$")
+    if not label then return false, "usage: wpdiag LABEL cmd1|cmd2" end
+    local ksl = StaticFindObject("/Script/Engine.Default__KismetSystemLibrary")
+    local pc = getPC()
+    local pawn = getPawn(pc)
+    local n = 0
+    for cmd in (rest .. "|"):gmatch("([^|]*)|") do
+        cmd = cmd:match("^%s*(.-)%s*$")
+        if cmd ~= "" then
+            local ok, err = pcall(function() ksl:ExecuteConsoleCommand(pawn, cmd, pc) end)
+            log("WPDIAG " .. label .. " exec '" .. cmd .. "' ok=" .. tostring(ok) .. (ok and "" or (" " .. shortErr(err))))
+            n = n + 1
+        end
+    end
+    pcall(function() local l = pawn:K2_GetActorLocation(); log(string.format("WPDIAG %s pawn=%.0f,%.0f,%.0f", label, l.X, l.Y, l.Z)) end)
+    return true, n .. " commands"
+end
 function verbs.sn1probe(args)
     local label = tostring(args ~= "" and args or "probe")
     local function P(s) log("SN1PROBE " .. label .. " " .. s) end
