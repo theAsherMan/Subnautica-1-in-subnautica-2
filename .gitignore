@@ -31,3 +31,6 @@ obj/
 samples/**/compare.png
 src/mods/SN2AutoTest/plans/samples.json
 src/mods/SN2AutoTest/plans/burst_*.json
+
+# game_mods/: mod binaries moved out of the game folder by src/tools/game_mods.sh off (multi-GB, not source)
+game_mods/
