@@ -32,3 +32,18 @@ every 10 minutes while agents work, how fast the desktop answers a real mouse cl
   FullScreenWindow). Stand-in borderless fullscreen window (focused; plain and `-topmost`): probe window shown on top, presses on the button
   centres, boot 0.16 s, ping 0.005 s, close 0.014 s. VERIFIED (2026-12-02, stand-in only). Real SN2 check not run: Steam was updating the
   game (launch did not start, `heavy_action` game-162432-7568). Exclusive fullscreen untested (neither game uses it).
+
+## Overnight lag 2026-12-01 — OPEN (2026-12-02)
+The PC was too laggy to use after the 2026-12-01 session; the user force-shut it down (time not recorded). Evidence so far (2026-12-02):
+- Last pipeline: `sn1_import_area.sh CragField` (`<Workspace>/reports/sn1import_cragfield_20261201_222217.log`). All 3 sets imported
+  (free RAM before the sets 6247, 5135, 4253 MB; the headroom restart did not fire, 4253 > 2048 + 2000), `state.json` written 22:48:19.
+- Editor log (`<ModkitDir>/Subnautica2-Project/Saved/Logs/Subnautica2.log`) ends at 22:48:54 local, frame counter 50 -> 51 in about
+  1 min after the state script: the editor froze. The stamp check at 22:48:37 got `NO EDITOR FOUND` (remote execution did not answer).
+- The script then sat in `quit_editor_wait` and logged nothing more. The RAM guard (`ram_watch`) runs only during each set, so nothing
+  watched memory after the import sets. Hypothesis (UNTESTED): the frozen editor kept or grew its ~10-12 GB private memory and the PC
+  paged (pagefile on the HDD `D:`), which matches the gc_watchdog paging notes.
+- A System event-log query (IDs 41, 6008, 2004 Resource-Exhaustion, 2026-12-01 22:30 to 12-02 16:00) returned nothing; re-check, a forced
+  shutdown should leave 41 / 6008.
+- Next: Fable investigator on this evidence; extend the RAM guard to the whole editor session (state, stamp, quit) and give
+  `quit_editor_wait` a hard kill when the editor neither answers nor closes its log.
+

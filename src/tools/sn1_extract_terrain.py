@@ -142,8 +142,18 @@ def crossing_s(tin, din, tout, dout):
     return np.clip(s, 0.0, 1.0)
 
 
-def surface_nets(T, D):
-    """Returns (verts float32 (n,3) in voxel-index space (centres at +0.5 applied later), tris int32 (m,3), tri_type uint8)."""
+SPLIT_RULE = "frac_exact_v2"
+# Quad split rule, written to summary.json "split_rule". Extracts without the key ("old", before 2026-12-01) split every quad with
+# d02 <= d13 on their float32 local-grid verts. "frac_exact_v1" (kooshZone + cm3_0_m1 + first CragField extract, 2026-12-01) used the
+# exact rule everywhere. "frac_exact_v2" (this code): per quad, inside a v1 neighbour's grid -> exact rule; else inside an old
+# neighbour's grid -> the old float32 rule recomputed in that neighbour's frame (first by grid origin); else the exact rule.
+# Later extracts see a superset of the cells an earlier v2 extract saw, the extra ones all v2, so both decide shared quads alike.
+
+
+def surface_nets(T, D, neighbours=()):
+    """Returns (verts float32 (n,3) in voxel-index space (centres at +0.5 applied later), tris int32 (m,3), tri_type uint8).
+    neighbours: [(kind "v1"|"old", shift = own grid origin - neighbour grid origin (voxels), neighbour grid_voxels)], v1 first,
+    then old sorted by grid origin (see SPLIT_RULE)."""
     ins = inside_mask(T, D)
     sx, sy, sz = ins.shape
     cs = (sx - 1, sy - 1, sz - 1)  # cells
@@ -199,6 +209,40 @@ def surface_nets(T, D):
         frac[:, i] = np.bincount(inv, weights=offs[:, i], minlength=len(uk)) / cnt.astype(np.float64)
     del keys, pts, offs, inv
     cell_int = np.stack([uk // (cs[1] * cs[2]), (uk // cs[2]) % cs[1], uk % cs[2]], axis=1)
+    # neighbour frames: (kind, shift into the neighbour's grid, its cell counts, emulated (keys, float32 verts) for kind "old")
+    frames = []
+    for kind, shift, gv in neighbours:
+        shift = np.asarray(shift, np.int64)
+        cs_nb = tuple(int(g) - 1 for g in gv)
+        if kind != "old":
+            frames.append((kind, shift, cs_nb, None))
+            continue
+        k2, p2 = [], []
+        for ax, (idx, a_in, s_a, _) in enumerate(edges):  # the old accumulation, in the neighbour's local grid
+            p = (idx + shift).astype(np.float32)
+            p[:, ax] += s_a
+            u, v = [(1, 2), (2, 0), (0, 1)][ax]
+            for du in (0, 1):
+                for dv in (0, 1):
+                    c = idx.copy()
+                    c[:, u] -= du
+                    c[:, v] -= dv
+                    cn = c + shift
+                    ok = np.all((c >= 0) & (c < np.array(cs)), axis=1) & np.all((cn >= 0) & (cn < np.array(cs_nb)), axis=1)
+                    if ok.any():
+                        k2.append(cell_flat(c[ok, 0], c[ok, 1], c[ok, 2]))
+                        p2.append(p[ok])
+        if not k2:
+            continue
+        k2 = np.concatenate(k2)
+        p2 = np.concatenate(p2)
+        uk2, inv2 = np.unique(k2, return_inverse=True)
+        cnt2 = np.bincount(inv2, minlength=len(uk2)).astype(np.float32)
+        v2 = np.empty((len(uk2), 3), np.float32)
+        for i in range(3):
+            v2[:, i] = np.bincount(inv2, weights=p2[:, i], minlength=len(uk2)) / cnt2
+        frames.append((kind, shift, cs_nb, (uk2, v2)))
+        del k2, p2, inv2
     # quads
     tris, ttype = [], []
     for ax, (idx, a_in, _, tin) in enumerate(edges):
@@ -227,6 +271,18 @@ def surface_nets(T, D):
         def dlen(i, j):
             return np.linalg.norm((cell_int[q[:, i]] - cell_int[q[:, j]]).astype(np.float64) + (frac[q[:, i]] - frac[q[:, j]]), axis=1)
         use02 = dlen(0, 2) <= dlen(1, 3)
+        # Quads an already extracted neighbour also meshes must be split the way that neighbour split them (see SPLIT_RULE).
+        done = np.zeros(len(q), bool)
+        for kind, shift, cs_nb, vnb in frames:
+            cq = cell_int[q] + shift  # (n,4,3) vertex cells in the neighbour's frame
+            inn = ~done & np.all((cq >= 0) & (cq < np.array(cs_nb)), axis=(1, 2))
+            if kind == "old" and inn.any():
+                pos = np.searchsorted(vnb[0], uk[q[inn]])
+                if not np.array_equal(vnb[0][np.minimum(pos, len(vnb[0]) - 1)], uk[q[inn]]):
+                    raise RuntimeError("old-neighbour emulation: a quad vertex cell has no emulated position")
+                vv = vnb[1][pos]  # (k,4,3) float32 positions in the neighbour's local grid, as the neighbour computed them
+                use02[inn] = np.linalg.norm(vv[:, 0] - vv[:, 2], axis=1) <= np.linalg.norm(vv[:, 1] - vv[:, 3], axis=1)
+            done |= inn  # kind "v1": the exact rule above, as that neighbour used it everywhere
         t_a = np.where(use02[:, None], q[:, [0, 1, 2]], q[:, [1, 2, 3]])
         t_b = np.where(use02[:, None], q[:, [0, 2, 3]], q[:, [1, 3, 0]])
         tris += [t_a, t_b]
@@ -625,6 +681,30 @@ def tile_gap_check(out, tile_files, bmin_ue, bmax_ue, tol_cm=100.0):
     return {"edges": len(allk), "open_edges": open_cnt, "open_near_cube_xy_border": near_border, "open_interior": unmatched}
 
 
+def split_neighbours(out, vmin, vmax):
+    """Extracts next to this one (sibling folders of out whose grid overlaps ours) that are not v2, as surface_nets(neighbours)."""
+    root = os.path.dirname(os.path.abspath(out))
+    me = os.path.basename(os.path.abspath(out))
+    found = []
+    for d in sorted(os.listdir(root)):
+        f = os.path.join(root, d, "summary.json")
+        if d == me or not os.path.isfile(f):
+            continue
+        s = json.load(open(f))
+        if s.get("empty") or "grid_voxels" not in s:
+            continue
+        rule = s.get("split_rule")
+        if rule == "frac_exact_v2":
+            continue
+        kind = "v1" if rule == "frac_exact_v1" else "old"
+        o = np.array(s["grid_origin_voxel_index"], np.int64)
+        g = np.array(s["grid_voxels"], np.int64)
+        if np.all(np.minimum(vmax, o + g) > np.maximum(vmin, o)):
+            found.append((0 if kind == "v1" else 1, o.tolist(), kind, d, vmin - o, g.tolist()))
+    found.sort(key=lambda t: (t[0], t[1]))
+    return [(k, sh, g) for _, _, k, _, sh, g in found], [[k, d] for _, _, k, d, _, _ in found]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--center", nargs=3, type=float, required=True)
@@ -650,12 +730,15 @@ def main():
     vmin = np.floor(umin - ORIGIN).astype(np.int64) - 2  # +margin voxels
     vmax = np.ceil(umax - ORIGIN).astype(np.int64) + 2
     print("grid voxels", vmax - vmin, flush=True)
+    neighbours, nb_info = split_neighbours(out, vmin, vmax)
+    print("split neighbours", nb_info, flush=True)
     T, D, read = build_grid(sn1, vmin, vmax)
+    assert tuple(T.shape) == tuple((vmax - vmin).tolist()), (T.shape, vmax - vmin)
     t_dec = time.time() - t0
     print("decoded %.1fs" % t_dec, flush=True)
     hist = np.bincount(T.reshape(-1), minlength=256)
     ins = inside_mask(T, D)
-    verts, tris, ttype = surface_nets(T, D)
+    verts, tris, ttype = surface_nets(T, D, neighbours)
     verts, tris, mfinfo = make_manifold(verts, tris, ttype)
     print("make_manifold", mfinfo, flush=True)
     if mfinfo["final_bad_edges"] and os.environ.get("SN1X_DIAG"):
@@ -671,7 +754,7 @@ def main():
     tris, ttype, cen = tris[keep], ttype[keep], cen[keep]
     if len(tris) == 0:
         json.dump({"empty": True, "total_triangles": 0, "cube_unity_min": umin.tolist(), "cube_unity_max": umax.tolist(),
-                   "grid_origin_voxel_index": vmin.tolist(), "tiles": {},
+                   "grid_origin_voxel_index": vmin.tolist(), "tiles": {}, "split_rule": SPLIT_RULE,
                    "timing_s": {"total": round(time.time() - t0, 1)}}, open(os.path.join(out, "summary.json"), "w"), indent=1)
         print("EMPTY cell: 0 triangles", flush=True)
         return
@@ -744,6 +827,7 @@ def main():
         "timing_s": {"decode": round(t_dec, 1), "decode_and_mesh": round(t_mesh, 1), "total": round(time.time() - t0, 1)},
         "mesher": "surface nets on SN1 density semantics (inside = density>=126 or far-inside type>0; crossing via ComputeSurfaceIntersection)",
         "winding": "cross(b-a,c-a) points out of solid, in Unity and UE axes",
+        "split_rule": SPLIT_RULE, "split_neighbours": nb_info,
     }
     json.dump(summary, open(os.path.join(out, "summary.json"), "w"), indent=1)
     previews(out, ins, vmin, c, spot, water)
