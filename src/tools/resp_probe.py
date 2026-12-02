@@ -7,8 +7,10 @@ Each cycle appends one JSON line to <out>/probe.jsonl (with free RAM / commit at
 that never finishes (--phase-timeout), is an ALERT: a system snapshot (top processes by CPU over 2 s and by memory, memory and
 disk counters) is written to <out>/alert_<ts>.txt, and in loop mode the driver exits with code 3 so the watcher is notified.
 Clicks happen only when the point under the cursor belongs to the probe window (never on another app); the cursor is put back.
+Nothing happens (no window, no cursor move) until the user has been idle for --idle s (default 60); a cycle where the user stays active
+for --idle-wait s (default 300) is logged as "skipped" (exit 4 in one-shot mode).
 
-Usage: python -I resp_probe.py [--every 600] [--limit 10] [--phase-timeout 120] [--out DIR]
+Usage: python -I resp_probe.py [--every 600] [--limit 10] [--phase-timeout 120] [--idle 60] [--idle-wait 300] [--out DIR]
   without --every: one cycle; exit 0 = ok, 3 = alert, 2 = could not click (window covered)
 """
 import argparse
@@ -124,6 +126,32 @@ $b | Sort-Object PrivateMemorySize64 -Descending | Select-Object -First 12 Proce
         f.write("ALERT %s\n%s\n\n%s\n" % (reason, json.dumps(rec), out))
 
 
+class LASTINPUT(ctypes.Structure):
+    _fields_ = [("cbSize", wt.UINT), ("dwTime", wt.DWORD)]
+
+
+def idle_s():
+    """Seconds since the last keyboard / mouse input on this session (GetLastInputInfo)."""
+    li = LASTINPUT()
+    li.cbSize = ctypes.sizeof(li)
+    U32.GetLastInputInfo(ctypes.byref(li))
+    return ((K32.GetTickCount() - li.dwTime) & 0xFFFFFFFF) / 1000.0
+
+
+def wait_idle(a):
+    """Never take the mouse while someone uses the PC (e.g. steering a game character: the click would steal focus from the game,
+    the glide could jerk the camera, and a raw-input game would see the injected click too). Waits until the user has been idle for
+    --idle s, checking every 5 s, for at most --idle-wait s. Returns (waited s, idle s) or None if the user stayed active."""
+    t0 = time.time()
+    while True:
+        i = idle_s()
+        if i >= a.idle:
+            return round(time.time() - t0, 1), round(i, 1)
+        if time.time() - t0 >= a.idle_wait:
+            return None
+        time.sleep(5)
+
+
 def cycle(a):
     os.makedirs(a.out, exist_ok=True)
     ts = time.strftime("%Y%m%d_%H%M%S")
@@ -189,6 +217,8 @@ def main():
     ap.add_argument("--limit", type=float, default=10.0)
     ap.add_argument("--phase-timeout", type=float, default=120.0)
     ap.add_argument("--out", default=None)
+    ap.add_argument("--idle", type=float, default=60.0, help="only click after this many s without user keyboard / mouse input")
+    ap.add_argument("--idle-wait", type=float, default=300.0, help="give up on a cycle (logged as skipped) if the user stays active this long")
     a = ap.parse_args()
     if not a.out:
         ws = None
@@ -199,7 +229,20 @@ def main():
                     ws = line.split("=", 1)[1].strip().strip('"')
         a.out = os.path.join(ws or HERE, "reports", "responsiveness")
     while True:
+        w = wait_idle(a)
+        if w is None:
+            rec = {"ts": time.strftime("%Y%m%d_%H%M%S"), "limit_s": a.limit, **mem(), "skipped": "user active for %d s" % a.idle_wait,
+                   "alert": False}
+            os.makedirs(a.out, exist_ok=True)
+            with open(os.path.join(a.out, "probe.jsonl"), "a", encoding="utf-8") as f:
+                f.write(json.dumps(rec) + "\n")
+            print("skip  " + json.dumps(rec), flush=True)
+            if not a.every:
+                sys.exit(4)
+            time.sleep(a.every)
+            continue
         rec, log = cycle(a)
+        rec["idle_wait_s"], rec["idle_s"] = w
         slow = [k for k in ("boot_s", "ping_s", "close_s") if rec.get(k) is not None and rec[k] > a.limit]
         alert = bool(slow) or (rec["error"] is not None and "covered" not in rec["error"])
         rec["alert"] = alert
