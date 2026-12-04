@@ -18,7 +18,8 @@ investigated by a Fable agent.
   `triggers` (event, action id, what, details: step number, rc, duration, command), `lock` (holder at run time), free RAM, commit,
   `top_mem` (top 8 processes by working set), idle times, press points. Lag > `--limit` (10 s) or a phase timeout = ALERT: also writes
   `alert_<ts>.txt` (top CPU over 2 s, top private memory, CPU / Available MBytes / Pages Input / Page Reads / disk idle + queue,
-  `heavy_action.sh status`) and exits 3.
+  `heavy_action.sh status`) and exits 3. Memory load ≥ `--ram-alert` (95 %) is also an ALERT, even on a run skipped because the user is active (`ram_alert` field).
+  Added 2026-12-04 after the 17:35 run logged 99 % (uaa.exe 21.8 GB, lock free) only as "skipped". UNTESTED.
 - **When it runs (`--watch`, user rule 2026-12-04):** (1) after every finished piece of heavy work: each step of a heavy action
   (`step_end`), the end of the hold on what the steps started (`hold_end`: game / editor exited or closed) and each attached command
   (`attach_end`: `heavy_action.sh attach`, auto-attached `ue_run.py`). `heavy_action.sh` / `ue_run.py` append these to

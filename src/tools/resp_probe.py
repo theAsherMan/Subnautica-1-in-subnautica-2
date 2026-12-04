@@ -5,7 +5,7 @@
   close = mouse click on "close" -> app process gone
 Every run (also a skipped one) appends one JSON line to <out>/probe.jsonl: the three lags, what triggered it, the heavy-lock holder,
 free RAM / commit and the top processes by memory. That file is what an investigator (Fable) reads. A lag over --limit s, or a phase
-that never finishes (--phase-timeout), is an ALERT: a fuller snapshot (top processes by CPU over 2 s and by memory, memory and disk
+that never finishes (--phase-timeout), or a memory load of --ram-alert % (95) or more (checked even on a skipped run), is an ALERT: a fuller snapshot (top processes by CPU over 2 s and by memory, memory and disk
 counters, heavy-lock status) goes to <out>/alert_<ts>.txt and the driver exits with code 3 so the agent that started it is notified.
 Clicks happen only when the point under the cursor belongs to the probe window (never on another app); the cursor is put back and the
 focus is handed back to the window that had it. Nothing happens (no window, no cursor move) until the user has been idle for --idle s
@@ -313,6 +313,10 @@ def run_one(a, triggers):
         slow = [k for k in ("boot_s", "ping_s", "close_s") if rec.get(k) is not None and rec[k] > a.limit]
         rec["alert"] = bool(slow) or (rec["error"] is not None and "covered" not in rec["error"])
         code = 3 if rec["alert"] else (2 if rec["error"] else 0)
+    # memory pressure alerts on its own, also on a skipped run (2026-12-04: an investigator's uaa.exe took 21.8 GB with the lock
+    # free and the PC thrashed; the run was only logged as "skipped" because the user was active)
+    if rec.get("mem_load_pct", 0) >= a.ram_alert:
+        rec["alert"], rec["ram_alert"], code = True, "memory load %d%% >= %d%%" % (rec["mem_load_pct"], a.ram_alert), 3
     with open(os.path.join(a.out, "probe.jsonl"), "a", encoding="utf-8") as f:
         f.write(json.dumps(rec) + "\n")
     tag = {0: "ok    ", 2: "COVER ", 3: "ALERT ", 4: "skip  "}[code]
@@ -320,7 +324,7 @@ def run_one(a, triggers):
     if code == 3:
         slow = [k for k in ("boot_s", "ping_s", "close_s") if rec.get(k) is not None and rec[k] > a.limit]
         p = os.path.join(a.out, "alert_%s.txt" % rec["ts"])
-        snapshot(p, ("over %.0f s: %s" % (a.limit, ",".join(slow))) if slow else rec["error"], rec)
+        snapshot(p, ("over %.0f s: %s" % (a.limit, ",".join(slow))) if slow else (rec.get("error") or rec.get("ram_alert")), rec)
         print("ALERT snapshot " + p + " app log " + str(log) + " | all runs: " + os.path.join(a.out, "probe.jsonl"), flush=True)
     return rec, code
 
@@ -367,6 +371,7 @@ def main():
     ap.add_argument("--phase-timeout", type=float, default=120.0)
     ap.add_argument("--out", default=None)
     ap.add_argument("--idle", type=float, default=60.0, help="only click after this many s without user keyboard / mouse input")
+    ap.add_argument("--ram-alert", type=int, default=95, help="memory load %% at which a run alerts even without a slow click (also when skipped)")
     ap.add_argument("--idle-wait", type=float, default=300.0, help="give up on a cycle (logged as skipped) if the user stays active this long")
     a = ap.parse_args()
     cfg = {}
