@@ -28,6 +28,8 @@ status() {
 move_all() {  # $1 = from dir, $2 = to dir
   local rc=0
   for f in $ITEMS; do
+    # an empty leftover folder tree at the target (seen 2026-12-04: ue4ss/Mods recreated empty while the mods were off) is no copy
+    if [ -d "$2/$f" ] && [ -e "$1/$f" ] && [ -z "$(find "$2/$f" -type f | head -1)" ]; then rm -r "$2/$f"; fi
     if [ -e "$2/$f" ]; then echo "skip $f: already in $2"; rc=1; continue; fi
     [ -e "$1/$f" ] || { echo "absent $f"; continue; }
     mkdir -p "$(dirname "$2/$f")" && mv "$1/$f" "$2/$f" && echo "moved $f" || { echo "FAILED $f"; rc=1; }
