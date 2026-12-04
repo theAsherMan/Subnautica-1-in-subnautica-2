@@ -1752,11 +1752,22 @@ local function isWidget(o)
     if not isValid(widgetClass) then widgetClass = StaticFindObject("/Script/UMG.Widget") end
     return isA(o, widgetClass)
 end
+-- Build 141370 / UE4SS v4: GetParent() is a UWidget function, but UE4SS v4 also lets it run on a UClass object (the Blueprint class that owns a widget
+-- template's WidgetTree, reached through GetOuter) with the class as `this`. That returns a garbage non-null pointer that passes IsValid and crashes
+-- UE4SS.dll in GetFullName / the engine in GetFName (VERIFIED 2026-12-04, runs 20261204_185548 / 190424 sn2world, trace). So: GetParent on UWidgets only,
+-- and never climb out of a widget tree into its owning Blueprint class.
+local classClass = nil
 local function parentOf(o)
-    local ok, p = pcall(function() return o:GetParent() end)
-    if ok and isValid(p) then return p end
+    if isWidget(o) then
+        local ok, p = pcall(function() return o:GetParent() end)
+        if ok and isValid(p) then return p end
+    end
     local ok2, ou = pcall(function() return o:GetOuter() end)
-    if ok2 and isValid(ou) then return ou end
+    if ok2 and isValid(ou) then
+        if not isValid(classClass) then classClass = StaticFindObject("/Script/CoreUObject.Class") end
+        if isA(ou, classClass) then return nil end
+        return ou
+    end
     return nil
 end
 -- true when no widget on the way up is collapsed/hidden; second result = reached a viewport root

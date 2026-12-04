@@ -57,4 +57,13 @@ Question (user, 2026-12-04): SN2's world is bigger than ours and does not overlo
   - (b) A dedicated `SN1Terrain` grid at 15,000-20,000 cm (`streaming.md` section 5 step 6). It saves at most about 0.5 GB.
   - (c) A low-poly collision mesh, as SN2's `LODForCollision` does.
   - Decisive test: an editor probe building one about-100k-triangle tile per variant in a fresh editor (current recipe / single build / + fallback RE 0.2 / non-Nanite / + no complex collision), then cooking and comparing `retoc list --path --size`.
+- **Lowest system Available MB (16 GB PC)** (LOGGED 2026-12-04, re-read of `<Workspace>/reports`). "Available" includes the reclaimable standby cache.
+
+  | Run | Lowest | Median | Below 500 MB | Process at the low point |
+  |---|---|---|---|---|
+  | Game on L_SN2World before the World Partition conversion (`inv_streaming_game_ram.csv`, 12-01 07:00) | 196 MB | 1,099 MB | 102 of 297 samples | game private up to 14.7 GB |
+  | Game on L_SN2World after the conversion (`ram_uwi_retest.csv`, 12-01 14:24) | 536 MB | 2,034 MB | 0 | game private 10.8 GB |
+  | Editor import, batch 2 (`batch2_ram.log`, 11-30) | 160 MB | 3,183 MB | 9 of 437 samples | editor working set 9.2 GB |
+  | Editor, CragField state script (12-01 22:43) | no sampler ran | | | editor private 15.0 GB, thrashed |
+
 - Not a map-size problem: the GC watchdog in the lobby purge (`research/crashes/gc_watchdog.md`; same stack on L_Main).
