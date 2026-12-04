@@ -27,3 +27,34 @@ Earlier RAM data and why it could not separate terrain from baseline (**VERIFIED
 - The game already held 9.4 GB working set in the lobby, before L_SN2World began to load (21:42:25 local, with the log lines `LogStaticMesh: [SM_...] Mesh is marked for CPU read.` showing a start-up preload of SN2's own assets, 15 s); during the world load it moved only between 8.7 and 9.8 GB, then fell to 4.8 GB when the world was torn down. Free RAM was already about 1 GB before the world load and 300 MB at the peak, so Windows was trimming the working set: working set is the wrong metric under this pressure. The sampler `src/tools/ram_sample.ps1` records private bytes (commit), system commit, pagefile and GPU memory instead.
 - LoadMap of L_SN2World takes 28.9 s with 7 cell sets (112 tiles), 48.7 s with 13, 69.9 s with 15 (game logs of the three area runs): linear in tile count, about 0.3 s per tile.
 - Same machine: editor private bytes were about 20 GB (working set 4 GB) with 15 sets loaded (sample 2026-12-01 06:38, ambience stamp running); pagefile peak 6.1 GB, `D:\pagefile.sys` 26.8 GB. GPU is an RTX 2060 SUPER with **8 GB** VRAM (`nvidia-smi`), not 4 GB.
+
+### 2. Stock L_Main vs L_SN2World memory (investigator 2026-12-04, offline reads only)
+Question (user, 2026-12-04): SN2's world is bigger than ours and does not overload RAM; why. Answer: in game it does not differ much; the overload is the editor import.
+- **In game, same range.** Stock L_Main (build 131439, 32 min): private 10.0-12.6 GB, mean 10.9 GB (`<Workspace>/reports/memory_log.csv`; map attributed from the probe notes). L_SN2World on World Partition: 9.0-10.8 GB (`20261201_115838_sn1stream`). SN2 lobby alone: 11.5 GB (section 1). LOGGED (2026-12-04, recorded runs, no new run).
+- **How L_Main bounds memory.** VERIFIED (2026-12-04, old `L_Main.json` dump, build 131439):
+  - Four runtime grids: MainGrid loading range 12,800 cm; LongRangeGrid 30,000; HLOD0_256m_512m 51,200; HLOD1_512m_1024m 60,000. The two HLOD grids are `bClientOnlyVisible`.
+  - Tiny cells: build 141370 has 13,200 `L_Main/_Generated_` cells. Cooked size: median 10.6 KB, p90 212 KB, total 1,437 MB. Only 865 carry a `.ubulk` (2,676 MB, about the 869 HLOD actors: HLOD proxy bulk, about 3.5 MB each).
+  - Terrain: 5 Landscape actors and instanced kit meshes. `SM_*` median export 172 KB, bulk 346 KB.
+  - Rock collision comes from `LODForCollision` 3: BodySetup 76-81 KB.
+  - Caps: `r.Nanite.Streaming.StreamingPoolSize 512`, `r.Streaming.PoolSize 600/800`.
+- **Ours.** VERIFIED (2026-12-04, `retoc list --path --size` of the 12-01 `SN2EmptyWorld.utoc`, 456 tiles):
+  - Per tile: `SN1Terrain` export 8.2 MB (about SN2's p99 mesh) and bulk 2.8 MB. That is 5.0 GB in all, against 4.1 GB for all of L_Main's cell data.
+  - The tile's largest part is full-resolution complex collision.
+  - No HLOD is built (415 cells, 2.4 KB median, tile actors only).
+  - Default grid; 20-63 tiles resident, about 0.2-0.7 GB.
+- **Editor import cost per tile.** LOGGED (2026-12-04, `[SN1Mem]` deltas of 40 import logs, 288 tiles):
+  - Mean net growth 113 MB (median 82, p90 259).
+  - The create call itself: -18 MB. Create → save (the property edits): **+133 MB**.
+  - Cause from engine source (UE 5.6 modkit), UNTESTED:
+    - `UStaticMesh::PostEditChangeProperty` (`StaticMesh.cpp` ~5025-5107) ends in an unconditional `Build()`.
+    - Python `set_editor_property` notifies by default.
+    - `UStaticMesh::SetMaterial` also notifies, inside an `FScopedTransaction`.
+    - So the old recipe built each tile at least 4 times.
+    - `fallback_percent_triangles = 1.0` makes the Nanite fallback a full-resolution copy (`NaniteBuilder.cpp` ~599-609).
+- **Applied 2026-12-04 (UNTESTED, editor not usable on build 141370 yet):** `src/modkit/scripts/sn1terrain_import.py` puts the Nanite settings into the create options, then sets the materials (`static_materials`), the collision flag and the ground data with `notify_mode NEVER` (`setq`). The last edit, `has_navigation_data = False`, notifies once and gives the single rebuild. Check on the next import: the `after quiet edits` and `after save asset` `[SN1Mem]` lines, and whether the per-tile growth drops below 133 MB.
+- **Not applied, needs a measurement first:**
+  - (a) A reduced Nanite fallback (`RELATIVE_ERROR` about 0.1-0.25, roughly 0.2-0.5 m on a 125 m tile). It probably also coarsens complex collision, since collision comes from the fallback LOD (UNTESTED), so ground traces and Habitat Builder placement must be checked.
+  - (b) A dedicated `SN1Terrain` grid at 15,000-20,000 cm (`streaming.md` section 5 step 6). It saves at most about 0.5 GB.
+  - (c) A low-poly collision mesh, as SN2's `LODForCollision` does.
+  - Decisive test: an editor probe building one about-100k-triangle tile per variant in a fresh editor (current recipe / single build / + fallback RE 0.2 / non-Nanite / + no complex collision), then cooking and comparing `retoc list --path --size`.
+- Not a map-size problem: the GC watchdog in the lobby purge (`research/crashes/gc_watchdog.md`; same stack on L_Main).

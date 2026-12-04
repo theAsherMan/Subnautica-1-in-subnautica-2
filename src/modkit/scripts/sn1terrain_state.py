@@ -49,7 +49,7 @@ if not cur or cur.get_path_name().split(".")[0] != MAP:
 # The per-tile checks (collision, ground user data) read the tile's mesh ASSET (same name as the label), so no tile actor is ever loaded.
 eal = unreal.EditorAssetLibrary
 out = os.path.join(_workspace(), "sn1_import")
-# Incremental (2026-12-04): loading all 500 tile meshes ran a 10 GB editor out of RAM (2026-12-01, research/process/responsiveness_probe.md
+# Incremental (2026-12-04): loading all 500 tile meshes ran a 10 GB editor out of RAM (2026-12-01, research/terrain/import_biome_batches.md
 # "Overnight lag"). <out>/state_request.json {"check": [sets], "full": bool} (written by sn1_import_area.sh) names this run's sets; any other
 # set whose actor count matches the previous state.json keeps its previous flags (no mesh load). No request file or "full" = check every set.
 req, prev = {"full": True}, {}

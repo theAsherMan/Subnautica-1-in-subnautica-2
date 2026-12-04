@@ -132,6 +132,11 @@ def setp(obj, name, value):
         return False
 
 
+def setq(obj, name, value):
+    """set_editor_property without Pre/PostEditChange (no StaticMesh rebuild). Fails loudly: a silent miss would ship a wrong tile."""
+    obj.set_editor_property(name, value, unreal.PropertyAccessChangeNotifyMode.NEVER)
+
+
 def parse_obj(path):
     """stdlib-only OBJ parse -> (verts [(x,y,z)], tris [(a,b,c)] 0-based, material-group counts)"""
     verts, tris, groups, cur = [], [], {}, None
@@ -263,22 +268,34 @@ for (ti, tk, path) in files:
     setp(opts, "collision_mode", unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
     setp(opts, "enable_recompute_normals", False)
     setp(opts, "enable_recompute_tangents", True)
+    # One mesh build per edit: UStaticMesh::PostEditChangeProperty ends in an unconditional Build(), and set_editor_property /
+    # set_material call it (2026-12-04 investigation: +133 MB editor private bytes per tile between create and save, >= 4 builds).
+    # So the Nanite settings go into the create options (built once there), the other edits skip the notification (NEVER), and
+    # the last edit (has_navigation_data) notifies once: one rebuild that applies them all. research/terrain/import_biome_batches.md
+    nan = opts.get_editor_property("nanite_settings")
+    setp(nan, "enabled", True)
+    setp(nan, "fallback_target", unreal.NaniteFallbackTarget.PERCENT_TRIANGLES)
+    setp(nan, "fallback_percent_triangles", 1.0)
+    setp(opts, "nanite_settings", nan)
     out = unreal.GeometryScript_NewAssetUtils.create_new_static_mesh_asset_from_mesh(dm, asset_path, opts)
     W.mem(f"{name} after create asset")
     mesh = eal.load_asset(asset_path)
     if not mesh:
         die(f"{asset_path} not created ({out})")
-    mesh.set_material(0, mat)
-    setp(mesh, "has_navigation_data", False)   # NavCollision is ~48 % of a cooked tile; SN2 creature nav is not used on the SN1 terrain (streaming.md step 1)
-    log("  ground user data: " + U.add_ground_udata(mesh))   # Habitat Builder ground surface (research/features/README.md)
+    sm = list(mesh.get_editor_property("static_materials"))   # = set_material(0, mat) without its transaction + rebuild
+    sm[0].set_editor_property("material_interface", mat)
+    if sm[0].get_editor_property("material_slot_name") == unreal.Name("None"):
+        sm[0].set_editor_property("material_slot_name", mat.get_fname())
+    setq(mesh, "static_materials", sm)
+    log("  ground user data: " + U.add_ground_udata(mesh))   # Habitat Builder ground surface (research/features/README.md); no rebuild
     bs = mesh.get_editor_property("body_setup")
-    if bs:
-        setp(bs, "collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
-    nan = mesh.get_editor_property("nanite_settings")
-    setp(nan, "enabled", True)
-    setp(nan, "fallback_target", unreal.NaniteFallbackTarget.PERCENT_TRIANGLES)
-    setp(nan, "fallback_percent_triangles", 1.0)
-    setp(mesh, "nanite_settings", nan)
+    if bs and bs.get_editor_property("collision_trace_flag") != unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE:
+        setq(bs, "collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
+    W.mem(f"{name} after quiet edits")
+    setp(mesh, "has_navigation_data", False)   # LAST, notifies = the one rebuild. NavCollision is ~48 % of a cooked tile; SN2 creature nav is not used on the SN1 terrain (streaming.md step 1)
+    nv = mesh.get_editor_property("nanite_settings")
+    if not nv.get_editor_property("enabled") or nv.get_editor_property("fallback_target") != unreal.NaniteFallbackTarget.PERCENT_TRIANGLES:
+        die(f"{asset_path}: Nanite settings from the create options did not stick ({nv})")
     eal.save_asset(asset_path, only_if_is_dirty=False)
     W.mem(f"{name} after save asset")
 

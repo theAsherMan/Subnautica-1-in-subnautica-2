@@ -66,7 +66,7 @@ EDLOG="${SN2_MODKIT_DIR:?set SN2_MODKIT_DIR in local.config}/Subnautica2-Project
 QUIT_MAX="${SN1_QUIT_MAX:-900}"
 quit_editor_wait() {
   # bounded: remote_execution.py recv() has no timeout, so a frozen editor that accepted the connection would block the quit request forever
-  # (2026-12-01: the state script ran RAM out and froze the editor; research/process/responsiveness_probe.md "Overnight lag")
+  # (2026-12-01: the state script ran RAM out and froze the editor; research/terrain/import_biome_batches.md "Overnight lag")
   timeout 120 python -I "$MK/tools/ue_run.py" -c "unreal.SystemLibrary.quit_editor()" >/dev/null 2>&1
   local t=0 closed=0
   while tasklist 2>/dev/null | grep -qi "^UnrealEditor.exe" && [ $t -lt $QUIT_MAX ]; do
