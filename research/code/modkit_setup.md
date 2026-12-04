@@ -13,6 +13,12 @@ read-only and packages mods as IoStore pak chunks / content-only plugins.
 - Visual Studio 2022 Community with C++ desktop + game workloads and MSVC toolset **14.38** (newer toolsets alone are rejected).
 - Timings in these notes were measured on a mid-range 6-core desktop with the modkit on an HDD; expect faster on an SSD.
 
+## Game build 141370 (UE 5.7.4) breaks the 5.6 modkit — OPEN (2026-12-04)
+- **The 5.6 editor crashes on the 5.7 game content. VERIFIED (2026-12-04, action `editor-165443-28014`):** it mounts `Subnautica2-Windows.utoc` from `<GameDir>`, then 36 s after start: `Unhandled Exception: EXCEPTION_ACCESS_VIOLATION reading address 0x000000080000003c`, stack `FFMODAssetBuilder::ProcessBanks` -> `FFMODStudioEditorModule::ReloadBanks` -> Engine / UnrealEd -> AssetRegistry / CoreUObject (package load). No import or cook is possible.
+- Upstream state (checked 2026-12-04): the modkit branch `ea2` ("update for v0.2.0.1 (141370)", 2026-12-03) needs FMOD for UE 5.7 (`fmodstudio20313ue5.7win64.zip`, FMOD account) and a matching custom engine; Buckminsterfullerene02/UnrealEngine still lists only "Subnautica 2 Custom Engine V4" (`sn2-v0.1.2.0`, UE 5.6, 2026-08-21) as the newest SN2 engine. About 60 GB for engine + project.
+- Our 5.6-cooked paks (SN2EmptyWorld, SN2BugShot) mount in the 5.7 game and BPModLoader spawns their `ModActor_C` (2026-12-04, LOGGED); L_SN2World itself not loaded on 141370 yet.
+- `ue_run.py --wait` now stops when no `UnrealEditor.exe` is running twice in a row after 60 s (it retried 20 min against the crashed editor).
+
 ## Layout
 | Path | Content |
 |---|---|

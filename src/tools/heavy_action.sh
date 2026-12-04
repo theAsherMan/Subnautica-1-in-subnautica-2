@@ -114,6 +114,21 @@ close_owned() {
     done
   fi
   scan_owned; alive="$(owned_alive)"
+  # anything else with a window (the game): WM_CLOSE first, like the window's X button, and wait up to SN2_GAME_CLOSE_MAX s (60).
+  # A force kill before the lobby leaves both crash marks and the next launch blocks on the unclean-exit dialog (2026-12-04).
+  if [ -n "$alive" ]; then
+    local wpids; wpids="$(echo "$alive" | awk '{print $2}' | tr '\n' ' ')"
+    say "HEAVY_ACTION $ID asking to close (WM_CLOSE, up to ${SN2_GAME_CLOSE_MAX:-60} s): $(echo "$alive" | awk '{print $1}' | sort -u | tr '\n' ' ')"
+    # shellcheck disable=SC2086
+    local cmax="${SN2_GAME_CLOSE_MAX:-60}"
+    python -I "$HA_HERE/close_windows.py" $wpids >/dev/null 2>&1 || cmax=0   # no window found: nothing to wait for
+    t0=$(now)
+    while [ $(( $(now) - t0 )) -lt "$cmax" ]; do
+      sleep 2; bash "$HL" renew >/dev/null 2>&1; scan_owned; [ -z "$(owned_alive)" ] && break
+    done
+    scan_owned; alive="$(owned_alive)"
+    [ -z "$alive" ] && say "HEAVY_ACTION $ID closed cleanly after $(( $(now) - t0 )) s"
+  fi
   while read -r img pid; do
     [ -n "$pid" ] || continue
     taskkill //F //T //PID "$pid" >/dev/null 2>&1 && say "HEAVY_ACTION $ID killed $img (pid $pid)"
@@ -288,6 +303,11 @@ cmd_run() {
         while [ $(( $(now) - ts2 )) -lt "${SN2_ACTION_APPEAR:-300}" ]; do
           sleep "$POLL"; tick; [ -n "$STOP" ] && break
           owned_alive | grep -qiE "$re" && break
+          # the launcher says its launch is still in progress (heavy_expect_busy, e.g. Steam downloading an update): restart the window
+          if [ -f "$AD/expect_busy" ] && bash -c "$(cat "$AD/expect_busy")" >/dev/null 2>&1; then
+            [ -z "$BUSY_SAID" ] && { say "HEAVY_ACTION $ID the launcher reports the launch still in progress: waiting on (claim timeout still applies)"; BUSY_SAID=1; }
+            ts2=$(now)
+          fi
         done
         ALIVE="$(owned_alive)"
         [ -z "$ALIVE" ] && [ -z "$STOP" ] && say "HEAVY_ACTION $ID WARNING: the launched process did not appear"

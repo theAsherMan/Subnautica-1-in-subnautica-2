@@ -164,11 +164,25 @@ def _on_hidden_desktop(fn):
     if "err" in box: print("[driver] hidden-desktop worker: %s" % box["err"], flush=True)
     return box.get("r")
 
-def post_click(hwnd):
-    """BM_CLICK on a button (no focus, no mouse); on the hidden desktop through an attached worker thread"""
-    if os.environ.get("SN2_HIDDEN_DESKTOP") == "1":
-        _on_hidden_desktop(lambda: user32.PostMessageW(hwnd, 0x00F5, 0, 0)); return
+def _click_button_here(hwnd):
+    # BM_CLICK; if the dialog is still visible 1 s later, WM_COMMAND (BN_CLICKED, the button's control id, the button) to the dialog itself.
+    # Build 141370 (2026-12-04): BM_CLICK left the unclean-exit dialog open; the WM_COMMAND (SendMessageTimeout, 5 s) closed it.
     user32.PostMessageW(hwnd, 0x00F5, 0, 0)
+    dlg = user32.GetParent(wt.HWND(hwnd))
+    if not dlg:
+        return
+    time.sleep(1.0)
+    if user32.IsWindowVisible(dlg):
+        cid = user32.GetDlgCtrlID(wt.HWND(hwnd)) & 0xFFFF
+        res = ctypes.c_size_t()
+        user32.SendMessageTimeoutW(wt.HWND(dlg), 0x0111, wt.WPARAM(cid), wt.LPARAM(hwnd), 0x0002, 5000, ctypes.byref(res))
+        print("[driver] BM_CLICK did not close the dialog: sent WM_COMMAND id=%d, visible now=%d" % (cid, bool(user32.IsWindowVisible(dlg))), flush=True)
+
+def post_click(hwnd):
+    """click a dialog button without focus or mouse (BM_CLICK, WM_COMMAND fallback); on the hidden desktop through an attached worker thread"""
+    if os.environ.get("SN2_HIDDEN_DESKTOP") == "1":
+        _on_hidden_desktop(lambda: _click_button_here(hwnd)); return
+    _click_button_here(hwnd)
 
 def find_game_dialogs():
     """visible top-level windows of the game process with class #32770: [{hwnd,title,texts,buttons:[{text,hwnd,rect}]}]
@@ -1584,7 +1598,7 @@ def main(argv):
             for d in find_game_dialogs():
                 pick = next((b for b in d["buttons"] if b["text"].strip().lower() in ("ok", "continue", "close")), None)
                 print("DIALOG title=%r texts=%r buttons=%r -> %s" % (d["title"], d["texts"], [b["text"] for b in d["buttons"]], pick and pick["text"]))
-                if pick: user32.PostMessageW(pick["hwnd"], 0x00F5, 0, 0)
+                if pick: post_click(pick["hwnd"])
             return 0
         if c == "grabwin":   # engine mode: PrintWindow capture of the game window -> FILE
             ENG = True

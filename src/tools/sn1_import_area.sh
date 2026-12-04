@@ -65,8 +65,8 @@ heavy_enter --what sn1import --wait "${SN2_LOCK_WAIT:-10800}" --busy-exit 1 --ti
 EDLOG="${SN2_MODKIT_DIR:?set SN2_MODKIT_DIR in local.config}/Subnautica2-Project/Saved/Logs/Subnautica2.log"
 QUIT_MAX="${SN1_QUIT_MAX:-900}"
 quit_editor_wait() {
-  # bounded: a frozen editor can accept the remote-execution connection and never answer (2026-12-01 overnight: the run sat here
-  # with no further log line until the PC was force-shut down)
+  # bounded: remote_execution.py recv() has no timeout, so a frozen editor that accepted the connection would block the quit request forever
+  # (2026-12-01: the state script ran RAM out and froze the editor; research/process/responsiveness_probe.md "Overnight lag")
   timeout 120 python -I "$MK/tools/ue_run.py" -c "unreal.SystemLibrary.quit_editor()" >/dev/null 2>&1
   local t=0 closed=0
   while tasklist 2>/dev/null | grep -qi "^UnrealEditor.exe" && [ $t -lt $QUIT_MAX ]; do
@@ -179,19 +179,19 @@ if ! tasklist 2>/dev/null | grep -qi "^UnrealEditor.exe"; then
 fi
 session_watch_start
 UP=0
-for i in $(seq 1 120); do python -I "$MK/tools/ue_run.py" -c "print('up')" >/dev/null 2>&1 && { UP=1; break; }; sleep 10; done
+for i in $(seq 1 120); do timeout 60 python -I "$MK/tools/ue_run.py" -c "print('up')" >/dev/null 2>&1 && { UP=1; break; }; sleep 10; done
 [ $UP = 1 ] || fail "editor did not answer ue_run.py within 20 min"
 say "  editor answering after about $(( $(date +%s) - STAGE_T0 )) s"
 if [ -n "$REPL" ]; then
   printf '%s\n' "$REPL" > "$WS/sn1_import_set.txt"
-  python -I "$MK/tools/ue_run.py" "$MK/scripts/sn1terrain_delete_set.py" >> "$LOG" 2>&1 || fail "delete of legacy set $REPL failed"
+  timeout 1800 python -I "$MK/tools/ue_run.py" "$MK/scripts/sn1terrain_delete_set.py" >> "$LOG" 2>&1 || fail "delete of legacy set $REPL failed"
   say "  legacy set $REPL deleted from the level"
 fi
 restart_editor() {   # $1 = reason
   say "  $1: restarting the editor before the next set"
   quit_editor_wait || { QUIT_FAILED=1; fail "editor did not finish shutting down within ${QUIT_MAX}s"; }
   bash "$MK/tools/launch_editor.sh" >> "$LOG" 2>&1 || fail "editor not relaunched"
-  UP=0; for i in $(seq 1 120); do python -I "$MK/tools/ue_run.py" -c "print('up')" >/dev/null 2>&1 && { UP=1; break; }; sleep 10; done
+  UP=0; for i in $(seq 1 120); do timeout 60 python -I "$MK/tools/ue_run.py" -c "print('up')" >/dev/null 2>&1 && { UP=1; break; }; sleep 10; done
   [ $UP = 1 ] || fail "editor did not answer after restart"
 }
 SETHEAD="${SN1_SET_HEADROOM_MB:-2000}"   # free RAM a set may use on top of the guard limit (sets used 1.1-1.6 GB, kooshZone 2026-12-01)
@@ -206,11 +206,11 @@ for s in "${IMPORTSETS[@]}"; do
   OUT="${LOG%.log}_import_$s.log"
   WFLAG="$WS/sn1_import/ram_watch_$$"; : > "$WFLAG"; rm -f "$WFLAG.low"; ram_watch "$WFLAG" & WPID=$!
   # --wait: after a set the editor stays busy (mesh cards, PSO) and ue_run finds no editor for minutes (grassyPlateaus 2026-11-30, kelpForest run 1)
-  python -I "$MK/tools/ue_run.py" --wait 900 "$MK/scripts/sn1terrain_import.py" > "$OUT" 2>&1; RC=$?
+  timeout 3600 python -I "$MK/tools/ue_run.py" --wait 900 "$MK/scripts/sn1terrain_import.py" > "$OUT" 2>&1; RC=$?
   rm -f "$WFLAG"; wait "$WPID" 2>/dev/null
   grep -a "\[SN1Mem\]" "$OUT" | sed 's/^.*\[SN1Mem\] //' | awk '{split($(NF-1),b,"="); if (b[2]+0>m) m=b[2]+0} END {print "  editor private peak in the set script: " m " MB"}' | tee -a "$LOG"
   PEAK=$(grep -a "\[SN1Mem\]" "$OUT" | sed 's/^.*\[SN1Mem\] //' | awk '{split($(NF-1),b,"="); if (b[2]+0>m) m=b[2]+0} END {print m+0}')
-  [ -f "$WFLAG.low" ] && fail "RAM guard: free RAM fell to $(cat "$WFLAG.low") MB during the import of $s (limit $MINFREE MB); editor asked to quit"
+  [ -f "$WFLAG.low" ] && { QUIT_FAILED=1; fail "RAM guard: free RAM fell to $(cat "$WFLAG.low") MB during the import of $s (limit $MINFREE MB); editor asked to quit"; }
   grep -a "RELOAD CHECK PASSED\|NORMAL CHECK\|TRACE RESULT\|lost \|WARNING\|STOP" "$OUT" | cut -c1-260 | tee -a "$LOG"
   [ $RC = 0 ] && grep -aq "RELOAD CHECK PASSED" "$OUT" || fail "import of $s failed (see $OUT)"
   grep -aq "lost 0 (must be 0)" "$OUT" || fail "import of $s lost triangles (see $OUT)"
@@ -219,7 +219,12 @@ for s in "${IMPORTSETS[@]}"; do
     restart_editor "editor private $PEAK MB > ${SN1_RESTART_MB:-13000}"; NSET=0
   fi
 done
-timeout 1800 python -I "$MK/tools/ue_run.py" "$MK/scripts/sn1terrain_state.py" > "${LOG%.log}_state.log" 2>&1 || fail "state script failed"
+# the state script loads tile meshes: only this run's sets (state_request.json); SN1_STATE_FULL=1 re-checks every set (500 meshes ran RAM out
+# on 2026-12-01 with a 10 GB editor). Its RAM stop and timeout kill the editor at once (QUIT_FAILED) instead of a quit request it cannot answer.
+printf '{"check": [%s], "full": %s}\n' "$(printf '"%s",' "${IMPORTSETS[@]}" | sed 's/,$//')" "$([ "${SN1_STATE_FULL:-0}" = 1 ] && echo true || echo false)" > "$WS/sn1_import/state_request.json"
+timeout 1800 python -I "$MK/tools/ue_run.py" "$MK/scripts/sn1terrain_state.py" > "${LOG%.log}_state.log" 2>&1 || { QUIT_FAILED=1; fail "state script failed or timed out (see ${LOG%.log}_state.log)"; }
+ram_stop_check() { [ -n "$SWFLAG" ] && [ -f "$SWFLAG.low" ] && { QUIT_FAILED=1; fail "RAM guard: free RAM fell to $(cat "$SWFLAG.low") MB during $1"; }; return 0; }
+ram_stop_check "the state script"
 grep -a "SET \|STATE" "${LOG%.log}_state.log" | cut -c1-260 | tee -a "$LOG"
 for s in "${IMPORTSETS[@]}"; do
   V="$("${PYR[@]}" "$T/sn1_import_helper.py" verify "$WS" "$s")" || fail "state check: ${V//$'\r'/}"; V="${V//$'\r'/}"
@@ -229,10 +234,11 @@ done
 STAMPPY="$(cygpath -m "$MK/scripts/sn1biome_stamp.py")"; BAKEPY="$(cygpath -m "$MK/scripts/sn2world_ocean_tick_bake.py")"
 STAMPLOG="${LOG%.log}_stamp.log"
 timeout 1800 python -I "$MK/tools/ue_run.py" -c "import os; os.environ['SN2_STAMP_MODE']='check'; os.environ['SN2_STAMP_BIOMES']='all'; os.environ['SN2_STAMP_FILE']=r'$STAMPPY'; exec(open(os.environ['SN2_STAMP_FILE']).read())" > "$STAMPLOG" 2>&1 || say "  WARNING stamp check script failed (see $STAMPLOG)"
+ram_stop_check "the stamp check"
 grep -a "check mode\|DROPPED\|\[Stamp\].*MISMATCH\|\[Stamp\].*differs" "$STAMPLOG" | cut -c1-240 | tee -a "$LOG"
 if grep -aq "DROPPED" "$STAMPLOG" || grep -aq "ocean tick ok False" "$STAMPLOG"; then
   say "  ocean tick bake lost: applying sn2world_ocean_tick_bake.py (recook needed, it is part of this run's cook)"
-  python -I "$MK/tools/ue_run.py" -c "import os; os.environ['SN2_TICK_BAKE_APPLY']='1'; exec(open(r'$BAKEPY').read())" > "${LOG%.log}_tickbake.log" 2>&1 || fail "tick bake failed (see ${LOG%.log}_tickbake.log)"
+  timeout 1800 python -I "$MK/tools/ue_run.py" -c "import os; os.environ['SN2_TICK_BAKE_APPLY']='1'; exec(open(r'$BAKEPY').read())" > "${LOG%.log}_tickbake.log" 2>&1 || fail "tick bake failed (see ${LOG%.log}_tickbake.log)"
   grep -a "TickBake" "${LOG%.log}_tickbake.log" | tail -4 | cut -c1-240 | tee -a "$LOG"
 fi
 quit_editor_wait || { QUIT_FAILED=1; fail "editor did not finish shutting down within ${QUIT_MAX}s (log never closed)"; }

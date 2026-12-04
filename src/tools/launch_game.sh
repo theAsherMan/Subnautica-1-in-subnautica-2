@@ -23,6 +23,8 @@ if [ -z "$STEAMEXE" ] || ! [ -f "$(cygpath -u "$STEAMEXE" 2>/dev/null)" ]; then
 fi
 STEAMEXE_U=$(cygpath -u "$STEAMEXE" 2>/dev/null)
 if [ -z "$STEAMEXE" ] || [ ! -f "$STEAMEXE_U" ]; then echo "NOT LAUNCHED: steam.exe path not found"; exit 6; fi
+# Steam may download a game update before it starts the game (9 min on 2026-12-04): keep the appear window open while it works on this launch
+heavy_expect_busy "bash '$(dirname "$0")/steam_launch_busy.sh' '$(dirname "$STEAMEXE_U")' 1962700 '$(date '+%F %T')'"
 ARGS="$*"
 case "${SN2_START:-none}" in none|"") ;; *) ARGS="-OverridePlayerStart=$SN2_START $ARGS";; esac
 # shellcheck disable=SC2086

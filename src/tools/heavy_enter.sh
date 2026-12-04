@@ -24,3 +24,11 @@ heavy_expect() {
   [ -d "$d" ] && printf '%s\n' "$1" >> "$d/expect"
   return 0
 }
+# heavy_expect_busy <shell cmd>: while the expected process has not appeared, the action runs this command each poll; exit 0 = the launch is
+# still in progress (e.g. Steam updating the game first), so the appear window starts again (the claim timeout still applies). No-op outside an action.
+heavy_expect_busy() {
+  [ -n "${SN2_HEAVY_ACTION:-}" ] || return 0
+  local d="${SN2_LOCK_DIR:-$SN2_WORKSPACE/locks}/actions/$SN2_HEAVY_ACTION"
+  [ -d "$d" ] && printf '%s\n' "$1" > "$d/expect_busy"
+  return 0
+}

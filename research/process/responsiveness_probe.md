@@ -46,21 +46,9 @@ investigated by a Fable agent.
   game (launch did not start, `heavy_action` game-162432-7568). Exclusive fullscreen untested (neither game uses it).
 
 ## Overnight lag 2026-12-01 — OPEN (2026-12-02)
-The PC was too laggy to use after the 2026-12-01 session; the user force-shut it down (time not recorded). Evidence so far (2026-12-02):
-- Last pipeline: `sn1_import_area.sh CragField` (`<Workspace>/reports/sn1import_cragfield_20261201_222217.log`). All 3 sets imported
-  (free RAM before the sets 6247, 5135, 4253 MB; the headroom restart did not fire, 4253 > 2048 + 2000), `state.json` written 22:48:19.
-- Editor log (`<ModkitDir>/Subnautica2-Project/Saved/Logs/Subnautica2.log`) ends at 22:48:54 local, frame counter 50 -> 51 in about
-  1 min after the state script: the editor froze. The stamp check at 22:48:37 got `NO EDITOR FOUND` (remote execution did not answer).
-- The script then sat in `quit_editor_wait` and logged nothing more. The RAM guard (`ram_watch`) runs only during each set, so nothing
-  watched memory after the import sets. Hypothesis (UNTESTED): the frozen editor kept or grew its ~10-12 GB private memory and the PC
-  paged (pagefile on the HDD `D:`), which matches the gc_watchdog paging notes.
-- A System event-log query (IDs 41, 6008, 2004 Resource-Exhaustion, 2026-12-01 22:30 to 12-02 16:00) returned nothing; re-check, a forced
-  shutdown should leave 41 / 6008.
-- Probable hang point (from the code, 2026-12-04): the quit request in `quit_editor_wait` (`ue_run.py -c quit_editor()`) had no time
-  limit. A frozen editor that still accepts the remote-execution connection blocks it forever, so the 900 s `QUIT_MAX` loop never started.
-- Fixes applied 2026-12-04 in `src/tools/sn1_import_area.sh` (UNTESTED): `timeout 120` on every quit request; `timeout 1800` on the
-  state script and the stamp check; a second `ram_watch` for the whole editor session (`session_watch_start` after the editor launch,
-  stopped after the final quit and in `cleanup`): quit request under 2048 MB free, kill under 400 MB.
-- Next: a Fable investigator on this evidence (the cause is not confirmed). The fixes count as VERIFIED only after an import run that
-  passes the state, stamp and quit stages with them in place.
-
+Result of the Fable investigator (2026-12-04, event logs + editor / script logs; raw extract `<Workspace>/reports/20261204_lag_20261201_eventlog_raw.txt`):
+- **Not overnight: about 9 min of thrash.** The PC was shut down 22:50-22:52 (Winlogon 4005, logoff, Kernel-Power 42) and stayed off until 06:32 (Kernel-General 1 clock jump). VERIFIED (2026-12-04, System / Application event logs).
+- **Cause: the import's state script ran RAM out.** `sn1_import_area.sh CragField` (`<Workspace>/reports/sn1import_cragfield_20261201_222217.log`): a fresh editor leaves 6.2-6.6 GB free; `src/modkit/scripts/sn1terrain_state.py` `load_asset`s every tile mesh of every set (500 meshes, 33 sets) and private memory only grows despite `collect_garbage()`: 10417 MB at 22:41:10, 14999 MB (working set 7663) at 22:43:47; the editor logged "AssetCompile memory estimate is greater than available" from 22:42:57; its last trivial step took 4 min 05 s (0.2 s in the bloodKelp run). Pagefile only on the HDD `D:` (15360 MB), RAM 16327 MB. LOGGED (2026-12-04; thrash inferred from the working-set drop and stall, no sampler ran). Every 12-01 editor session that ran the state script logged the same warning.
+- Ruled out (2026-12-04): editor frozen overnight (PC off); claim timeout failure (deadline 04:22, PC off at 22:52); disk errors / C: full (no events); commit limit (no 2004 events). The script was killed by the logoff 2 min 44 s after its last line, not stuck in `quit_editor_wait`. Kernel-Power 41 / 6008 belong to the 06:32 boot: the user powered on, the PC still behaved weirdly, the user cut power at 06:33:41 (user, 2026-12-04). That boot was a Fast Startup resume (Kernel-Boot 27 BootType 1, valid hibernation file), so the kernel / driver state of the 22:43 episode came back; the 16:09 cold boot cleared it. Recovery rule: after such an episode use Restart (always a full boot), not Shut down.
+- **The 2026-12-04 fixes:** the session `ram_watch` kill (< 400 MB free) would have stopped the thrash, but the state script would then fail on every run (UNTESTED). `timeout 1800` kills only the client, the editor keeps running the script. `remote_execution.py` `_receive_message` `recv` has no timeout (lines 451-466), so `timeout` on the client is the only bound.
+- **Fixes applied 2026-12-04 (UNTESTED until the next import passes the state, stamp and quit stages):** (1) `sn1terrain_state.py` is incremental: `sn1_import_area.sh` writes `<Workspace>/sn1_import/state_request.json` `{"check": [this run's sets], "full": false}`; other sets whose actor count matches the previous `state.json` keep their flags without a mesh load (`"carried": true`); `SN1_STATE_FULL=1` or no request file = full check. (2) `sn1_import_area.sh`: `ram_stop_check` fails on `$SWFLAG.low` after the state script and the stamp check; a RAM stop or a failed / timed-out state script sets `QUIT_FAILED=1` (cleanup kills the editor at once); `timeout` on every remaining `ue_run.py` call. Open: (3) user decision, pagefile on the SSD (C: has 8.9 GB free).

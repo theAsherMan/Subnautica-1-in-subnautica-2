@@ -9,6 +9,7 @@ Exit 5 unless a heavy action allows this call (see lock_access; src/tools/heavy_
 The client module (remote_execution.py) is Epic's and is loaded from the engine named in local.config (SN2_MODKIT_DIR), not shipped here.
 """
 import os
+import subprocess
 import sys
 import time
 
@@ -149,10 +150,19 @@ def main():
     t0, rc = time.time(), None
     try:
         deadline = time.time() + wait
+        gone = 0
         while True:
             rc = run_once(rx, cmd, mode, last_try=time.time() >= deadline)
             if rc is not None:
                 return rc
+            # no UnrealEditor.exe twice in a row (after 60 s for the launch to start it) = it crashed or quit: stop waiting
+            # (2026-12-04: the 5.6 editor crashed 36 s after start on game build 141370 and --wait kept retrying for 20 min)
+            alive = b"UnrealEditor.exe" in subprocess.run(["tasklist", "/FI", "IMAGENAME eq UnrealEditor.exe", "/NH"],
+                                                          capture_output=True).stdout
+            gone = 0 if alive else gone + 1
+            if gone >= 2 and time.time() - t0 > 60:
+                print("NO EDITOR PROCESS (UnrealEditor.exe exited or never started): stopped waiting", flush=True)
+                return 2
             print("editor not answering yet, retrying (--wait)", flush=True)
             time.sleep(10)
     finally:
