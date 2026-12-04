@@ -1,5 +1,5 @@
 """Runs INSIDE the Unreal editor. Creates the SN2EmptyWorld mod scaffold (ModActor + PAL, chunk 2) and builds its event graph
-with the SN2GraphTools plugin (unreal.SN2GraphLibrary). Design: research/sn2/l_sn2world_map.md "Empty world".
+with the SN2GraphTools plugin (unreal.SN2GraphLibrary). Design: research/sn2/l_sn2world_purge.md "Empty world".
 
 Generated behaviour:
   BeginPlay: read + set cvar wp.Runtime.UpdateStreamingSources 0 (value read back into public vars; wp.Runtime.HLOD does not exist in this build);

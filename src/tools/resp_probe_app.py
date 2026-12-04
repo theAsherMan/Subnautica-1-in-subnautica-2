@@ -2,10 +2,10 @@
 
 Window titled TITLE with two buttons:
   Ping  -> logs "ping", renders "pong" in the window (forced repaint), then logs "pong"
-  Close -> logs "close", then the process exits
+  Close -> logs "close", gives the focus back to the window that had it before (argv[2], optional hwnd), then the process exits
 Every log line: "<unix time, 3 decimals> <event> [details]". After the window is first drawn it logs
 "ready" with the screen-pixel centres of both buttons (the process is DPI aware, so they match the cursor).
-Usage: python -I resp_probe_app.py <log file>
+Usage: python -I resp_probe_app.py <log file> [<hwnd to refocus on close>]
 """
 import ctypes
 import sys
@@ -17,6 +17,7 @@ TITLE = "SN2 responsiveness probe"
 
 def main():
     log_path = sys.argv[1]
+    prev = int(sys.argv[2]) if len(sys.argv) > 2 else 0  # foreground window before the probe (restored on close)
     try:
         ctypes.windll.shcore.SetProcessDpiAwareness(2)  # per-monitor aware: Tk coordinates = physical pixels
     except Exception:
@@ -47,6 +48,8 @@ def main():
 
     def on_close():
         log("close")
+        if prev:  # give focus back to the window the user / a running game had (this app is the foreground process now, so it may)
+            ctypes.windll.user32.SetForegroundWindow(ctypes.c_void_p(prev))
         logf.close()
         root.destroy()
 

@@ -146,6 +146,7 @@ def main():
     else:
         cmd, mode = os.path.abspath(args[0]).replace("\\", "/"), rx.MODE_EXEC_FILE
     reg = register(adir)
+    t0, rc = time.time(), None
     try:
         deadline = time.time() + wait
         while True:
@@ -156,6 +157,17 @@ def main():
             time.sleep(10)
     finally:
         unregister(reg, adir)
+        # auto-attached call (not a step / attached command, which heavy_action.sh reports itself): one attach_end line in
+        # <locks>/events.log for the responsiveness watcher (src/tools/resp_probe.py --watch)
+        aid = os.path.basename(adir) if adir else ""
+        if aid and os.environ.get("SN2_HEAVY_ACTION") != aid:
+            try:
+                what = read_kv(os.path.join(adir, "info")).get("what", "")
+                det = ("rc=%s dur=%ds cmd=ue_run.py %s" % (rc, time.time() - t0, " ".join(args)))[:300].replace("\t", " ")
+                with open(os.path.join(os.path.dirname(os.path.dirname(adir)), "events.log"), "a", encoding="utf-8") as f:
+                    f.write("%d\tattach_end\t%s\t%s\t%s\n" % (time.time(), aid, what, det))
+            except OSError:
+                pass
 
 
 if __name__ == "__main__":

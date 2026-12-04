@@ -3,15 +3,25 @@
   boot  = launch command -> probe window visible and its "ready" log line written
   ping  = mouse click on "ping" -> "pong" log line (written after "pong" is repainted in the window)
   close = mouse click on "close" -> app process gone
-Each cycle appends one JSON line to <out>/probe.jsonl (with free RAM / commit at the start). A lag over --limit s, or a phase
-that never finishes (--phase-timeout), is an ALERT: a system snapshot (top processes by CPU over 2 s and by memory, memory and
-disk counters) is written to <out>/alert_<ts>.txt, and in loop mode the driver exits with code 3 so the watcher is notified.
-Clicks happen only when the point under the cursor belongs to the probe window (never on another app); the cursor is put back.
-Nothing happens (no window, no cursor move) until the user has been idle for --idle s (default 60); a cycle where the user stays active
-for --idle-wait s (default 300) is logged as "skipped" (exit 4 in one-shot mode).
+Every run (also a skipped one) appends one JSON line to <out>/probe.jsonl: the three lags, what triggered it, the heavy-lock holder,
+free RAM / commit and the top processes by memory. That file is what an investigator (Fable) reads. A lag over --limit s, or a phase
+that never finishes (--phase-timeout), is an ALERT: a fuller snapshot (top processes by CPU over 2 s and by memory, memory and disk
+counters, heavy-lock status) goes to <out>/alert_<ts>.txt and the driver exits with code 3 so the agent that started it is notified.
+Clicks happen only when the point under the cursor belongs to the probe window (never on another app); the cursor is put back and the
+focus is handed back to the window that had it. Nothing happens (no window, no cursor move) until the user has been idle for --idle s
+(default 60); a run where the user stays active for --idle-wait s (default 300) is logged as "skipped".
 
-Usage: python -I resp_probe.py [--every 600] [--limit 10] [--phase-timeout 120] [--idle 60] [--idle-wait 300] [--out DIR]
-  without --every: one cycle; exit 0 = ok, 3 = alert, 2 = could not click (window covered)
+When it runs (--watch, user rule 2026-12-04):
+  - after every finished piece of heavy work: each step of a heavy action, the end of the hold on what the steps started (game /
+    editor exited or closed) and each command attached to an action (heavy_action.sh attach, auto-attached ue_run.py). heavy_action.sh /
+    ue_run.py write these to <locks>/events.log. Events that arrive within --grace s (or while a run waits for the user to be idle)
+    share one run, which lists them all;
+  - when the heavy lock is released (its own run, unless it arrives while another run is still pending);
+  - every --every s (600) of lock-free time: the timer starts at the first run after the lock was let go, and taking the lock stops it.
+
+Usage: python -I resp_probe.py --watch [--every 600] [--grace 5] [--limit 10] [--phase-timeout 120] [--idle 60] [--idle-wait 300] [--out DIR]
+       python -I resp_probe.py            one run; exit 0 = ok, 3 = alert, 2 = could not click (window covered), 4 = skipped (user active)
+  --watch exits only on an alert (3).
 """
 import argparse
 import ctypes
@@ -158,8 +168,9 @@ def cycle(a):
     log = os.path.join(a.out, "app_%s.log" % ts)
     rec = {"ts": ts, "limit_s": a.limit, **mem(), "boot_s": None, "ping_s": None, "close_s": None, "error": None}
     hwnd = home = None
+    prev = U32.GetForegroundWindow() or 0
     t0 = time.time()
-    proc = subprocess.Popen([sys.executable, "-I", APP, log], creationflags=0x08000000)  # CREATE_NO_WINDOW (no console)
+    proc = subprocess.Popen([sys.executable, "-I", APP, log, str(prev)], creationflags=0x08000000)  # CREATE_NO_WINDOW (no console)
 
     def visible():
         h = U32.FindWindowW(None, TITLE)
@@ -209,54 +220,170 @@ def cycle(a):
             cur = wt.POINT()
             U32.GetCursorPos(ctypes.byref(cur))
             glide(cur.x, cur.y, home.x, home.y)  # put the cursor back where it was
+        if prev:
+            rec["focus_restored"] = (U32.GetForegroundWindow() or 0) == prev
+
+
+U32.GetForegroundWindow.restype = wt.HWND
+K32.OpenProcess.restype = wt.HANDLE
+
+
+def pid_alive(pid):
+    try:
+        h = K32.OpenProcess(0x1000, False, int(pid))  # PROCESS_QUERY_LIMITED_INFORMATION
+    except (ValueError, TypeError):
+        return False
+    if not h:
+        return False
+    code = wt.DWORD()
+    ok = K32.GetExitCodeProcess(h, ctypes.byref(code))
+    K32.CloseHandle(h)
+    return bool(ok) and code.value == 259  # STILL_ACTIVE
+
+
+def lock_holder(locks):
+    """The heavy-lock holder ({owner, what, note, since}) or None. heavy_lock.sh deletes heavy.info on every release; a holder whose
+    owner process is gone (killed action, the next acquirer would take over) counts as free."""
+    try:
+        kv = dict(l.rstrip("\r\n").split("=", 1) for l in open(os.path.join(locks, "heavy.info"), encoding="utf-8") if "=" in l)
+    except OSError:
+        return None
+    if not kv.get("owner"):
+        return None
+    if kv.get("owner_pid") and not pid_alive(kv["owner_pid"]):
+        return None
+    return {k: kv.get(k, "") for k in ("owner", "what", "note", "since")}
+
+
+def top_mem(n=8):
+    """Top processes by working set, from tasklist (fast enough for every run)."""
+    try:
+        out = subprocess.run(["tasklist", "/FO", "CSV", "/NH"], capture_output=True, text=True, timeout=30,
+                             creationflags=0x08000000).stdout
+    except Exception as e:
+        return ["tasklist failed: %r" % (e,)]
+    rows = []
+    for line in out.splitlines():
+        p = [c.strip('"') for c in line.split('","')]
+        if len(p) >= 5:
+            try:
+                rows.append((int(p[4].replace(",", "").replace(".", "").split()[0]) // 1024, p[0], p[1]))
+            except ValueError:
+                pass
+    rows.sort(reverse=True)
+    return ["%s pid %s %d MB" % (name, pid, mb) for mb, name, pid in rows[:n]]
+
+
+def read_new_events(path, off):
+    """New lines of <locks>/events.log since byte offset off -> (list of trigger dicts, new offset)."""
+    try:
+        with open(path, "rb") as f:
+            f.seek(off)
+            data = f.read()
+    except OSError:
+        return [], off
+    end = data.rfind(b"\n") + 1  # only whole lines
+    out = []
+    for line in data[:end].decode("utf-8", "replace").splitlines():
+        p = line.split("\t")
+        if len(p) >= 2:
+            try:
+                t = float(p[0])
+            except ValueError:
+                continue
+            out.append({"t": t, "event": p[1], "id": p[2] if len(p) > 2 else "", "what": p[3] if len(p) > 3 else "",
+                        "detail": p[4] if len(p) > 4 else ""})
+    return out, off + end
+
+
+def run_one(a, triggers):
+    """One probe run (waits for the user to be idle first). Appends its record to probe.jsonl. Returns (rec, exit code)."""
+    os.makedirs(a.out, exist_ok=True)
+    w = wait_idle(a)
+    base = {"triggers": triggers, "lock": lock_holder(a.locks)}
+    if w is None:
+        rec = {"ts": time.strftime("%Y%m%d_%H%M%S"), "limit_s": a.limit, **mem(), "skipped": "user active for %d s" % a.idle_wait,
+               "alert": False, **base, "top_mem": top_mem()}
+        code, log = 4, None
+    else:
+        rec, log = cycle(a)
+        rec["idle_wait_s"], rec["idle_s"] = w
+        rec.update(base)
+        rec["top_mem"] = top_mem()
+        slow = [k for k in ("boot_s", "ping_s", "close_s") if rec.get(k) is not None and rec[k] > a.limit]
+        rec["alert"] = bool(slow) or (rec["error"] is not None and "covered" not in rec["error"])
+        code = 3 if rec["alert"] else (2 if rec["error"] else 0)
+    with open(os.path.join(a.out, "probe.jsonl"), "a", encoding="utf-8") as f:
+        f.write(json.dumps(rec) + "\n")
+    tag = {0: "ok    ", 2: "COVER ", 3: "ALERT ", 4: "skip  "}[code]
+    print(time.strftime("%H:%M:%S ") + tag + json.dumps(rec), flush=True)
+    if code == 3:
+        slow = [k for k in ("boot_s", "ping_s", "close_s") if rec.get(k) is not None and rec[k] > a.limit]
+        p = os.path.join(a.out, "alert_%s.txt" % rec["ts"])
+        snapshot(p, ("over %.0f s: %s" % (a.limit, ",".join(slow))) if slow else rec["error"], rec)
+        print("ALERT snapshot " + p + " app log " + str(log) + " | all runs: " + os.path.join(a.out, "probe.jsonl"), flush=True)
+    return rec, code
+
+
+def watch(a):
+    evp = os.path.join(a.locks, "events.log")
+    off = os.path.getsize(evp) if os.path.isfile(evp) else 0  # only events from now on
+    held = lock_holder(a.locks)
+    pending = [] if held else [{"t": time.time(), "event": "watch_start"}]
+    used = bool(held)          # lock held at some point since the last run -> the 10-min timer is stopped
+    last_run = time.time()     # end of the last run = start of the 10-min timer (the watch_start run resets it)
+    print(time.strftime("%H:%M:%S ") + "watching %s (lock %s)" % (evp, held["owner"] if held else "free"), flush=True)
+    while True:
+        new, off = read_new_events(evp, off)
+        pending += new
+        h = lock_holder(a.locks)
+        if h:
+            used = True
+        if held and not h:
+            pending.append({"t": time.time(), "event": "release", "id": held["owner"], "what": held["what"], "detail": held["note"]})
+        held = h
+        now = time.time()
+        trig = None
+        if pending and now - min(p["t"] for p in pending) >= a.grace:
+            trig, pending = pending, []
+        elif not h and not used and now - last_run >= a.every:
+            trig = [{"t": now, "event": "periodic", "detail": "%d s since the last run, lock free" % (now - last_run)}]
+        if trig:
+            rec, code = run_one(a, trig)
+            last_run = time.time()
+            used = lock_holder(a.locks) is not None
+            if code == 3:
+                sys.exit(3)
+            continue
+        time.sleep(2)
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--every", type=float, default=0, help="loop: one cycle every N s, exit 3 on the first alert")
+    ap.add_argument("--watch", action="store_true", help="run after heavy work and every --every s of lock-free time; exit 3 on an alert")
+    ap.add_argument("--every", type=float, default=600.0, help="--watch: one run per this many s of lock-free time")
+    ap.add_argument("--grace", type=float, default=5.0, help="--watch: events within this many s share one run")
     ap.add_argument("--limit", type=float, default=10.0)
     ap.add_argument("--phase-timeout", type=float, default=120.0)
     ap.add_argument("--out", default=None)
     ap.add_argument("--idle", type=float, default=60.0, help="only click after this many s without user keyboard / mouse input")
     ap.add_argument("--idle-wait", type=float, default=300.0, help="give up on a cycle (logged as skipped) if the user stays active this long")
     a = ap.parse_args()
+    cfg = {}
+    cfgp = os.path.join(HERE, "..", "..", "local.config")
+    if os.path.isfile(cfgp):
+        for line in open(cfgp, encoding="utf-8"):
+            if "=" in line and not line.lstrip().startswith("#"):
+                k, v = line.split("=", 1)
+                cfg[k.strip()] = v.strip().strip('"')
+    ws = os.environ.get("SN2_WORKSPACE") or cfg.get("SN2_WORKSPACE") or HERE
+    a.locks = os.environ.get("SN2_LOCK_DIR") or cfg.get("SN2_LOCK_DIR") or os.path.join(ws, "locks")
     if not a.out:
-        ws = None
-        cfgp = os.path.join(HERE, "..", "..", "local.config")
-        if os.path.isfile(cfgp):
-            for line in open(cfgp, encoding="utf-8"):
-                if line.strip().startswith("SN2_WORKSPACE="):
-                    ws = line.split("=", 1)[1].strip().strip('"')
-        a.out = os.path.join(ws or HERE, "reports", "responsiveness")
-    while True:
-        w = wait_idle(a)
-        if w is None:
-            rec = {"ts": time.strftime("%Y%m%d_%H%M%S"), "limit_s": a.limit, **mem(), "skipped": "user active for %d s" % a.idle_wait,
-                   "alert": False}
-            os.makedirs(a.out, exist_ok=True)
-            with open(os.path.join(a.out, "probe.jsonl"), "a", encoding="utf-8") as f:
-                f.write(json.dumps(rec) + "\n")
-            print("skip  " + json.dumps(rec), flush=True)
-            if not a.every:
-                sys.exit(4)
-            time.sleep(a.every)
-            continue
-        rec, log = cycle(a)
-        rec["idle_wait_s"], rec["idle_s"] = w
-        slow = [k for k in ("boot_s", "ping_s", "close_s") if rec.get(k) is not None and rec[k] > a.limit]
-        alert = bool(slow) or (rec["error"] is not None and "covered" not in rec["error"])
-        rec["alert"] = alert
-        with open(os.path.join(a.out, "probe.jsonl"), "a", encoding="utf-8") as f:
-            f.write(json.dumps(rec) + "\n")
-        print(("ALERT " if alert else "ok    ") + json.dumps(rec), flush=True)
-        if alert:
-            p = os.path.join(a.out, "alert_%s.txt" % rec["ts"])
-            snapshot(p, ("over %.0f s: %s" % (a.limit, ",".join(slow))) if slow else rec["error"], rec)
-            print("ALERT snapshot " + p + " app log " + log, flush=True)
-            sys.exit(3)
-        if not a.every:
-            sys.exit(2 if rec["error"] else 0)
-        time.sleep(a.every)
+        a.out = os.path.join(ws, "reports", "responsiveness")
+    if a.watch:
+        watch(a)
+    rec, code = run_one(a, [{"t": time.time(), "event": "manual"}])
+    sys.exit(code)
 
 
 if __name__ == "__main__":

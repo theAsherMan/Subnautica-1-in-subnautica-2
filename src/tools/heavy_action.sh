@@ -59,6 +59,9 @@ holder_owner() { sed -n 's/^owner=//p' "$LOCKS/heavy.info" 2>/dev/null | tr -d '
 info_get() { sed -n "s/^$2=//p" "$AROOT/$1/info" 2>/dev/null | tr -d '\r' | head -1; }
 kill_tree() { local wp; wp="$(cat "/proc/$1/winpid" 2>/dev/null)"; [ -n "$wp" ] && taskkill //F //T //PID "$wp" >/dev/null 2>&1; kill "$1" 2>/dev/null; return 0; }
 usage() { sed -n 2,40p "$0"; }
+# <locks>/events.log: one line per finished piece of heavy work, read by the responsiveness watcher (resp_probe.py --watch), which
+# probes the PC's responsiveness after each one. Tab-separated: epoch, event (step_end|hold_end|attach_end), action id, what, details.
+ev() { printf '%s\t%s\t%s\t%s\t%s\n' "$(now)" "$1" "$2" "$3" "$(printf '%s' "$4" | tr '\t\r\n' '   ' | cut -c1-300)" >> "$LOCKS/events.log" 2>/dev/null; return 0; }
 
 # ---------------------------------------------------------------- run
 ai_write() { local k tmp="$AD/info.tmp"; { for k in id owner what note wrapper_pid session_pid steps step cmd phase then idle timeout deadline log started; do printf '%s=%s\n' "$k" "${AI[$k]:-}"; done; } > "$tmp" && mv -f "$tmp" "$AD/info"; }
@@ -123,6 +126,7 @@ finish() {  # idempotent: close what the action started, release, report; also t
   [ "${FINISHED:-0}" = 1 ] && return 0; FINISHED=1
   trap '' TERM INT HUP
   if [ "${HELD:-0}" = 1 ]; then close_owned; bash "$HL" release >/dev/null 2>&1; HELD=0; fi
+  [ "${WAITED:-0}" = 1 ] && ev hold_end "$ID" "$WHAT" "reason=${STOP:-${WHY:-done}} held=${AI[cmd]:-}"
   case "$STOP" in
     timeout) RC=124 ;; session) RC=131 ;; lost) RC=125 ;; signal) RC=143 ;;
     end) if [ "$PHASE_AT_STOP" = steps ]; then RC=130; else RC=$LAST_RC; fi ;;
@@ -220,7 +224,7 @@ cmd_run() {
                   [steps]="${#STEPS[@]}" [step]=0 [phase]=lock_wait [then]="$THEN" [idle]="$IDLE" [timeout]="$TMO" [deadline]=0
                   [log]="${LOG:-caller output}" [started]="$(now)")
   ai_write
-  STOP=""; WHY=""; LAST_RC=0; HELD=0; FINISHED=0; PHASE_AT_STOP=""; T0=""; LAST_RENEW=0; LAST_SCAN=0
+  STOP=""; WHY=""; LAST_RC=0; HELD=0; WAITED=0; FINISHED=0; PHASE_AT_STOP=""; T0=""; LAST_RENEW=0; LAST_SCAN=0
   trap '[ -z "$STOP" ] && STOP=signal' TERM INT HUP
   trap 'finish' EXIT
   say "HEAVY_ACTION $ID START what=$WHAT claim-timeout=${TMO}s wait=${WAIT}s then=$THEN steps=${#STEPS[@]} wrapper_pid=$SELF session_pid=${SESSION:-none}"
@@ -261,10 +265,12 @@ cmd_run() {
     while kill -0 "$SP" 2>/dev/null; do sleep "$POLL"; tick; [ -n "$STOP" ] && break; done
     if [ -n "$STOP" ] && kill -0 "$SP" 2>/dev/null; then
       PHASE_AT_STOP=steps; kill_tree "$SP"; wait "$SP" 2>/dev/null
-      say "HEAVY_ACTION $ID step $((i + 1))/$n KILLED ($STOP) after $(( $(now) - ts )) s"; LAST_RC=1; break
+      say "HEAVY_ACTION $ID step $((i + 1))/$n KILLED ($STOP) after $(( $(now) - ts )) s"; LAST_RC=1
+      ev step_end "$ID" "$WHAT" "step=$((i + 1))/$n rc=killed($STOP) dur=$(( $(now) - ts ))s cmd=${STEPS[i]}"; break
     fi
     wait "$SP"; rc=$?
     say "HEAVY_ACTION $ID step $((i + 1))/$n END rc=$rc ($(( $(now) - ts )) s)"
+    ev step_end "$ID" "$WHAT" "step=$((i + 1))/$n rc=$rc dur=$(( $(now) - ts ))s cmd=${STEPS[i]}"
     if [ "$rc" != 0 ]; then LAST_RC=$rc; [ "$KEEP" = 1 ] || break; fi
   done
   [ -n "$STOP" ] && [ -z "$PHASE_AT_STOP" ] && PHASE_AT_STOP=steps
@@ -289,7 +295,7 @@ cmd_run() {
     fi
     if [ -n "$ALIVE" ] && [ -z "$STOP" ]; then
       idle="$IDLE"; if [ -z "$idle" ]; then if echo "$ALIVE" | grep -qiE "$EDITOR_RE"; then idle=$EDITOR_IDLE; else idle=0; fi; fi
-      AI[phase]=wait; AI[idle]=$idle; AI[cmd]="holding $(echo "$ALIVE" | awk '{print $1}' | sort -u | tr '\n' ' ')"; ai_write; touch "$AD/activity"
+      AI[phase]=wait; AI[idle]=$idle; AI[cmd]="holding $(echo "$ALIVE" | awk '{print $1}' | sort -u | tr '\n' ' ')"; ai_write; touch "$AD/activity"; WAITED=1
       bash "$HL" note "${NOTE:+$NOTE | }holding: $(echo "$ALIVE" | awk '{print $1}' | sort -u | tr '\n' ' ')" >/dev/null 2>&1
       say "HEAVY_ACTION $ID WAIT: holding the lock while $(echo "$ALIVE" | awk '{print $1}' | sort -u | tr '\n' ' ')runs. Ends when it exits, at the claim timeout (in $(( DEADLINE - $(now) )) s)$([ "$idle" -gt 0 ] && echo ", after $idle s without attached commands"), or on: bash src/tools/heavy_action.sh end --id $ID"
       say "  attach: bash src/tools/heavy_action.sh attach --id $ID -- <cmd>   (ue_run.py from the same session attaches by itself)"
@@ -331,7 +337,9 @@ cmd_attach() {
   [ "$(info_get "$ID" phase)" = wait ] || { echo "REFUSED: action $ID is in phase '$(info_get "$ID" phase)'; commands attach only in its wait phase"; return 5; }
   me="$(cat /proc/$$/winpid)"; printf '%s\n' "$*" > "$AROOT/$ID/attached/$me"; touch "$AROOT/$ID/activity"
   export SN2_LOCK_OWNER="action:$ID" SN2_LOCK_OWNER_PID="$(info_get "$ID" wrapper_pid)" SN2_HEAVY_ACTION="$ID"
+  local t0; t0=$(now)
   if [ $# = 1 ]; then bash -c "$1"; else "$@"; fi; rc=$?
+  ev attach_end "$ID" "$(info_get "$ID" what)" "rc=$rc dur=$(( $(now) - t0 ))s cmd=$*"
   rm -f "$AROOT/$ID/attached/$me"; [ -d "$AROOT/$ID" ] && touch "$AROOT/$ID/activity"
   return $rc
 }

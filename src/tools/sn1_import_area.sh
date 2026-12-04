@@ -65,7 +65,9 @@ heavy_enter --what sn1import --wait "${SN2_LOCK_WAIT:-10800}" --busy-exit 1 --ti
 EDLOG="${SN2_MODKIT_DIR:?set SN2_MODKIT_DIR in local.config}/Subnautica2-Project/Saved/Logs/Subnautica2.log"
 QUIT_MAX="${SN1_QUIT_MAX:-900}"
 quit_editor_wait() {
-  python -I "$MK/tools/ue_run.py" -c "unreal.SystemLibrary.quit_editor()" >/dev/null 2>&1
+  # bounded: a frozen editor can accept the remote-execution connection and never answer (2026-12-01 overnight: the run sat here
+  # with no further log line until the PC was force-shut down)
+  timeout 120 python -I "$MK/tools/ue_run.py" -c "unreal.SystemLibrary.quit_editor()" >/dev/null 2>&1
   local t=0 closed=0
   while tasklist 2>/dev/null | grep -qi "^UnrealEditor.exe" && [ $t -lt $QUIT_MAX ]; do
     tail -n 5 "$EDLOG" 2>/dev/null | grep -aq "Log file closed" && { closed=1; break; }
@@ -104,7 +106,7 @@ ram_watch() {   # background: $1 = flag file (the watcher runs while it exists);
     f="$(free_mb)"
     if [ -n "$f" ] && [ "$f" -lt "$MINFREE" ] && [ ! -f "$1.low" ]; then
       echo "$f" > "$1.low"; say "STOP RAM (watcher): free RAM $f MB < $MINFREE MB during an import - quit requested"
-      python -I "$MK/tools/ue_run.py" -c "unreal.SystemLibrary.quit_editor()" >/dev/null 2>&1 &
+      timeout 120 python -I "$MK/tools/ue_run.py" -c "unreal.SystemLibrary.quit_editor()" >/dev/null 2>&1 &
     fi
     if [ -n "$f" ] && [ "$f" -lt "$CRITFREE" ]; then
       say "STOP RAM (watcher): free RAM $f MB < $CRITFREE MB - killing the editor"
@@ -114,6 +116,11 @@ ram_watch() {   # background: $1 = flag file (the watcher runs while it exists);
   done
 }
 EDITOR_STARTED=0
+# Session-wide RAM watcher: runs from the editor launch until the editor is closed (state script, stamp check and quit included; the
+# per-set watcher below only covers the sets, and on 2026-12-01 the editor froze after them with nothing watching).
+SWFLAG=""; SWPID=""
+session_watch_start() { SWFLAG="$WS/sn1_import/ram_watch_session_$$"; : > "$SWFLAG"; rm -f "$SWFLAG.low"; ram_watch "$SWFLAG" & SWPID=$!; }
+session_watch_stop() { [ -n "$SWFLAG" ] && rm -f "$SWFLAG" "$SWFLAG.low"; [ -n "$SWPID" ] && wait "$SWPID" 2>/dev/null; SWFLAG=""; SWPID=""; }
 cleanup() {
   if [ "$EDITOR_STARTED" = 1 ] && tasklist 2>/dev/null | grep -qi "^UnrealEditor.exe"; then
     if [ "${QUIT_FAILED:-0}" = 1 ] || ! quit_editor_wait; then
@@ -125,6 +132,7 @@ cleanup() {
       say "NOTE: editor did not close within ${QUIT_MAX}s after quit request - killed (cells saved before this point are kept)"
     fi
   fi
+  session_watch_stop
   # the heavy action around this run closes anything still running and releases the lock
 }
 trap cleanup EXIT
@@ -169,6 +177,7 @@ if ! tasklist 2>/dev/null | grep -qi "^UnrealEditor.exe"; then
   EDITOR_STARTED=1
   bash "$MK/tools/launch_editor.sh" >> "$LOG" 2>&1 || fail "editor not launched"
 fi
+session_watch_start
 UP=0
 for i in $(seq 1 120); do python -I "$MK/tools/ue_run.py" -c "print('up')" >/dev/null 2>&1 && { UP=1; break; }; sleep 10; done
 [ $UP = 1 ] || fail "editor did not answer ue_run.py within 20 min"
@@ -210,7 +219,7 @@ for s in "${IMPORTSETS[@]}"; do
     restart_editor "editor private $PEAK MB > ${SN1_RESTART_MB:-13000}"; NSET=0
   fi
 done
-python -I "$MK/tools/ue_run.py" "$MK/scripts/sn1terrain_state.py" > "${LOG%.log}_state.log" 2>&1 || fail "state script failed"
+timeout 1800 python -I "$MK/tools/ue_run.py" "$MK/scripts/sn1terrain_state.py" > "${LOG%.log}_state.log" 2>&1 || fail "state script failed"
 grep -a "SET \|STATE" "${LOG%.log}_state.log" | cut -c1-260 | tee -a "$LOG"
 for s in "${IMPORTSETS[@]}"; do
   V="$("${PYR[@]}" "$T/sn1_import_helper.py" verify "$WS" "$s")" || fail "state check: ${V//$'\r'/}"; V="${V//$'\r'/}"
@@ -219,7 +228,7 @@ done
 # ambience stamp check (read only) and ocean tick-bake check; the bake is applied only when the check reports it lost
 STAMPPY="$(cygpath -m "$MK/scripts/sn1biome_stamp.py")"; BAKEPY="$(cygpath -m "$MK/scripts/sn2world_ocean_tick_bake.py")"
 STAMPLOG="${LOG%.log}_stamp.log"
-python -I "$MK/tools/ue_run.py" -c "import os; os.environ['SN2_STAMP_MODE']='check'; os.environ['SN2_STAMP_BIOMES']='all'; os.environ['SN2_STAMP_FILE']=r'$STAMPPY'; exec(open(os.environ['SN2_STAMP_FILE']).read())" > "$STAMPLOG" 2>&1 || say "  WARNING stamp check script failed (see $STAMPLOG)"
+timeout 1800 python -I "$MK/tools/ue_run.py" -c "import os; os.environ['SN2_STAMP_MODE']='check'; os.environ['SN2_STAMP_BIOMES']='all'; os.environ['SN2_STAMP_FILE']=r'$STAMPPY'; exec(open(os.environ['SN2_STAMP_FILE']).read())" > "$STAMPLOG" 2>&1 || say "  WARNING stamp check script failed (see $STAMPLOG)"
 grep -a "check mode\|DROPPED\|\[Stamp\].*MISMATCH\|\[Stamp\].*differs" "$STAMPLOG" | cut -c1-240 | tee -a "$LOG"
 if grep -aq "DROPPED" "$STAMPLOG" || grep -aq "ocean tick ok False" "$STAMPLOG"; then
   say "  ocean tick bake lost: applying sn2world_ocean_tick_bake.py (recook needed, it is part of this run's cook)"
@@ -227,7 +236,7 @@ if grep -aq "DROPPED" "$STAMPLOG" || grep -aq "ocean tick ok False" "$STAMPLOG";
   grep -a "TickBake" "${LOG%.log}_tickbake.log" | tail -4 | cut -c1-240 | tee -a "$LOG"
 fi
 quit_editor_wait || { QUIT_FAILED=1; fail "editor did not finish shutting down within ${QUIT_MAX}s (log never closed)"; }
-EDITOR_STARTED=0
+EDITOR_STARTED=0; session_watch_stop
 [ -n "$REPL" ] && printf '%s\n' "$REPL" > "$WS/sn1_import/legacy_replaced_${REPL}.txt"
 printf '%s\n' "${IMPORTSETS[*]}" > "$PEND"; rm -f "$PEND.cooked"
 stage_end OK "${#IMPORTSETS[@]} cells imported"
