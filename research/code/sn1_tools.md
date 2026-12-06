@@ -24,7 +24,7 @@ Pass 2 (2026-11-28): view/verb narratives condensed (full notes: `git show 34492
 - `src/tools/sn1_biome_transfer.py` (offline, numpy): `cfg()` local.config; `load_map(sn1dir)` biomeMap.bin + biomes.csv; `components(mask)` 4-connected BFS;
 - `src/tools/sn1_biome_depth.py` (offline, numpy, read-only, 2026-12-01): `[--biome B]... [--cells a,b]`; reads every `<Workspace>/sn1_extract/<cell>/tile_*.obj` (UE cm), maps vertices to biomeMap pixels, prints per biome vertex count, min and 1st-percentile unity y and the deepest cell. All 23 cells take about 3 min. Used to choose `sn1_biome_transfer.py --y-bottom`.
   `rect_cover(grid)` greedy exact rectangle cover; `sn2_light(settings)` formula v1; `t3d(value)` dict/list -> ImportText (4-lists -> (R,G,B,A), 2-lists -> (X,Y));
-  `find_settings(dump, biome)`; output `<Workspace>/sn1_biomes/<biome>.json`. Details and numbers in `research/features/biome_look.md` §6.
+  `find_settings(dump, biome)`; output `<Workspace>/sn1_biomes/<biome>.json`. Details and numbers in `research/features/sn1_biome_map.md` §6 (water look: `research/features/biome_look.md`).
 - `src/modkit/scripts/sn1res_inspect_probe.py` / `sn1res_place_probe.py` (editor, VERIFIED 2026-11-26): SN2 resource BP inventory (read-only) and L_SN2World
   placement probe; mode spawn/check/break/clean from `<Workspace>/sn1res_mode.txt` (break unusable: UWE classes not exposed to editor Python). Recipe in `research/features/resources.md` "Resources / flora".
 - `src/modkit/scripts/sn1biome_regions.py` (editor, VERIFIED 2026-11-26, about 7 s): biome name from `<Workspace>/sn1_biome_set.txt` (default safeShallows);
