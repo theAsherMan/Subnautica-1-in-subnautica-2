@@ -1,0 +1,69 @@
+{
+ "biome": "CragField",
+ "shot": "crag_field_view",
+ "analyzed_utc": "2026-12-06T07:08:23.598238Z",
+ "sn1_capture_utc": "2026-12-06T06:55:36Z",
+ "sn2_capture_utc": "2026-12-06T07:07:43Z",
+ "sn2_run": "<Workspace>/autotest/20261206_150535_samples",
+ "SN1": {
+  "mean_rgb": [
+   29.3,
+   78.1,
+   83.1
+  ],
+  "lum_mean": 68.1,
+  "lum_std": 26.4,
+  "blue_over_red": 2.835,
+  "top_mid_bottom_rgb": [
+   [
+    12.1,
+    61.1,
+    82.3
+   ],
+   [
+    36.6,
+    95.6,
+    97.3
+   ],
+   [
+    39.2,
+    77.5,
+    69.8
+   ]
+  ]
+ },
+ "SN2": {
+  "mean_rgb": [
+   2.2,
+   12.1,
+   26.7
+  ],
+  "lum_mean": 11.0,
+  "lum_std": 16.4,
+  "blue_over_red": 12.144,
+  "top_mid_bottom_rgb": [
+   [
+    0.8,
+    11.5,
+    41.6
+   ],
+   [
+    0.1,
+    8.4,
+    16.3
+   ],
+   [
+    5.7,
+    16.2,
+    22.1
+   ]
+  ]
+ },
+ "delta_mean_rgb_sn2_minus_sn1": [
+  -27.1,
+  -66.0,
+  -56.4
+ ],
+ "mean_colour_distance": 90.9,
+ "sn2_terrain_loaded": true
+}

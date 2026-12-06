@@ -1,0 +1,87 @@
+{
+ "game": "SN1",
+ "shot": "crag_field_view",
+ "biome": "CragField",
+ "image": "shot.png",
+ "capture_time_utc": "2026-12-06T06:55:36Z",
+ "capture_time_local": "2026-12-06T14:55:36+08:00",
+ "source": "src/tools/sn1_run.sh samples_capture.sn1s + sn1_live.py import-captures (SN1Inspector)",
+ "notes": "",
+ "name": "view_cragfield",
+ "utc": "2026-12-06T06:55:36.8481182Z",
+ "camera": {
+  "pos": [
+   -6.128644,
+   -172.7972,
+   -1074
+  ],
+  "euler": [
+   15.000001,
+   90,
+   0
+  ],
+  "yaw": 90,
+  "pitch_up": -15.000001,
+  "roll": 0,
+  "fovV": 60,
+  "fovH": 91.49284,
+  "aspect": 1.77777779,
+  "screen": [
+   1280,
+   720
+  ],
+  "player": [
+   -6,
+   -172.886581,
+   -1074
+  ],
+  "depth": 172.886581,
+  "playerBiome": "CragField",
+  "biome": "CragField",
+  "biomeVisual": "CragField",
+  "settingsFound": true,
+  "settings": {
+   "absorption": [
+    100,
+    33,
+    20
+   ],
+   "scattering": 1,
+   "scatteringColor": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "murkiness": 0.1,
+   "emissive": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "emissiveScale": 0,
+   "startDistance": 25,
+   "sunlightScale": 1,
+   "ambientScale": 1,
+   "temperature": 24,
+   "derived_extinction_per_m": [
+    0.101,
+    0.034,
+    0.0210000016
+   ],
+   "derived_scattering_per_m": 0.001,
+   "derived_scattering_rgb_per_m": [
+    0.001,
+    0.001,
+    0.001
+   ],
+   "derived_emissive": [
+    0,
+    0,
+    0
+   ]
+  },
+  "dayScalar": 0.47219798
+ }
+}

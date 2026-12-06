@@ -1,0 +1,21 @@
+# SN1 reference capture for CragField (2026-12-06).
+# Camera = seabed (topmost extracted mesh height at the point) + 4 m, 5x5 biomeMap pixels CragField here and 24 m ahead (+x), in imported cell c0_0_m2.
+# Then: python -I src/tools/sn1_live.py import-captures <run folder> crag_field_view=view_cragfield
+wait menu 300
+cmd newgame creative
+wait ingame 600
+sleep 3
+cmd daytime 0.472
+
+# CragField (cell c0_0_m2) unity x -6 z -1074 seabed -176.0
+cmd teleport -6 -172 -1074
+sleep 3
+wait ingame 120
+nearpoll 90 30 20
+sleep 8
+cmd look 90 -15
+sleep 2
+cmd daytime 0.472
+cmd capture view_cragfield
+cmd pos
+cmd quit

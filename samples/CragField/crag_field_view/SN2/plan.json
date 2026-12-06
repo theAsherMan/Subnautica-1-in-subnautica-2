@@ -1,0 +1,39 @@
+{
+ "name": "sn1cmp_crag_field_view",
+ "worldLevel": null,
+ "start": "new",
+ "waypoints": [
+  {
+   "name": "crag_field_view",
+   "at": [
+    -107400,
+    -600,
+    -17289
+   ],
+   "views": "fixed",
+   "yaw": 90.0,
+   "pitch": -15.0,
+   "fov": 91.49,
+   "o2": true
+  }
+ ],
+ "settleSeconds": 15,
+ "_sn1": {
+  "player": [
+   -6,
+   -172.886581,
+   -1074
+  ],
+  "camera": [
+   -6.128644,
+   -172.7972,
+   -1074
+  ],
+  "biome": "CragField",
+  "fovV": 60,
+  "screen": [
+   1280,
+   720
+  ]
+ }
+}
