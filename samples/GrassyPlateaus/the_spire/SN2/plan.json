@@ -1,0 +1,39 @@
+{
+ "name": "sn1cmp_the_spire",
+ "worldLevel": null,
+ "start": "new",
+ "waypoints": [
+  {
+   "name": "the_spire",
+   "at": [
+    57342,
+    -33674,
+    -5980
+   ],
+   "views": "fixed",
+   "yaw": -88.16,
+   "pitch": -23.96,
+   "fov": 91.49,
+   "o2": true
+  }
+ ],
+ "settleSeconds": 15,
+ "_sn1": {
+  "player": [
+   -336.74,
+   -59.7968826,
+   573.42
+  ],
+  "camera": [
+   -336.628479,
+   -59.683876,
+   573.4164
+  ],
+  "biome": "grassyPlateaus",
+  "fovV": 60,
+  "screen": [
+   1280,
+   720
+  ]
+ }
+}

@@ -1,0 +1,69 @@
+{
+ "biome": "GrassyPlateaus",
+ "shot": "the_spire",
+ "analyzed_utc": "2026-12-06T06:11:55.778244Z",
+ "sn1_capture_utc": "2026-12-06T05:48:53Z",
+ "sn2_capture_utc": "2026-12-06T06:07:44Z",
+ "sn2_run": "<Workspace>/autotest/20261206_140445_samples",
+ "SN1": {
+  "mean_rgb": [
+   79.5,
+   128.5,
+   148.0
+  ],
+  "lum_mean": 119.5,
+  "lum_std": 18.3,
+  "blue_over_red": 1.861,
+  "top_mid_bottom_rgb": [
+   [
+    92.7,
+    141.4,
+    163.7
+   ],
+   [
+    76.7,
+    124.1,
+    145.0
+   ],
+   [
+    69.1,
+    120.0,
+    135.2
+   ]
+  ]
+ },
+ "SN2": {
+  "mean_rgb": [
+   80.5,
+   148.5,
+   175.6
+  ],
+  "lum_mean": 136.0,
+  "lum_std": 27.2,
+  "blue_over_red": 2.181,
+  "top_mid_bottom_rgb": [
+   [
+    90.5,
+    167.0,
+    193.4
+   ],
+   [
+    85.7,
+    156.6,
+    184.8
+   ],
+   [
+    65.3,
+    121.9,
+    148.5
+   ]
+  ]
+ },
+ "delta_mean_rgb_sn2_minus_sn1": [
+  1.0,
+  20.0,
+  27.6
+ ],
+ "mean_colour_distance": 34.1,
+ "sn2_terrain_loaded": false
+}

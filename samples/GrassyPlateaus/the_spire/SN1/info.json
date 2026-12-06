@@ -1,0 +1,87 @@
+{
+ "game": "SN1",
+ "shot": "the_spire",
+ "biome": "grassyPlateaus",
+ "image": "shot.png",
+ "capture_time_utc": "2026-12-06T05:48:53Z",
+ "capture_time_local": "2026-12-06T13:48:53+08:00",
+ "source": "src/tools/sn1_run.sh samples_capture.sn1s + sn1_live.py import-captures (SN1Inspector)",
+ "notes": "",
+ "name": "view_the_spire",
+ "utc": "2026-12-06T05:48:53.5365560Z",
+ "camera": {
+  "pos": [
+   -336.628479,
+   -59.683876,
+   573.4164
+  ],
+  "euler": [
+   23.960001,
+   271.84,
+   0
+  ],
+  "yaw": 271.84,
+  "pitch_up": -23.960001,
+  "roll": 0,
+  "fovV": 60,
+  "fovH": 91.49284,
+  "aspect": 1.77777779,
+  "screen": [
+   1280,
+   720
+  ],
+  "player": [
+   -336.74,
+   -59.7968826,
+   573.42
+  ],
+  "depth": 59.7968826,
+  "playerBiome": "grassyPlateaus",
+  "biome": "grassyPlateaus",
+  "biomeVisual": "grassyPlateaus",
+  "settingsFound": true,
+  "settings": {
+   "absorption": [
+    10,
+    4.5,
+    3
+   ],
+   "scattering": 0.4,
+   "scatteringColor": [
+    0.7607843,
+    0.7607843,
+    0.7607843,
+    1
+   ],
+   "murkiness": 0.45,
+   "emissive": [
+    0.266666681,
+    0.498039216,
+    0.6627451,
+    1
+   ],
+   "emissiveScale": 0.06,
+   "startDistance": 35,
+   "sunlightScale": 1.75,
+   "ambientScale": 2,
+   "temperature": 26,
+   "derived_extinction_per_m": [
+    0.046799995,
+    0.0220499989,
+    0.0153
+   ],
+   "derived_scattering_per_m": 0.0018,
+   "derived_scattering_rgb_per_m": [
+    0.0009710633,
+    0.0009710633,
+    0.0009710633
+   ],
+   "derived_emissive": [
+    3.468326e-05,
+    0.000127338426,
+    0.000238053181
+   ]
+  },
+  "dayScalar": 0.472370058
+ }
+}

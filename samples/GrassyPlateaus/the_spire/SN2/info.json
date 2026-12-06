@@ -1,0 +1,55 @@
+{
+ "game": "SN2",
+ "shot": "the_spire",
+ "biome": "GrassyPlateaus",
+ "image": "shot.png",
+ "capture_time_utc": "2026-12-06T06:07:44Z",
+ "capture_time_local": "2026-12-06T14:07:44+08:00",
+ "world": "L_SN2World",
+ "game_build": "131439 2026-09-18T20:24:32",
+ "run": "<Workspace>/autotest/20261206_140445_samples",
+ "plan": "samples",
+ "target": {
+  "name": "the_spire",
+  "at": [
+   57342,
+   -33674,
+   -5980
+  ],
+  "views": "fixed",
+  "yaw": -88.16,
+  "pitch": -23.96,
+  "fov": 91.49,
+  "o2": true
+ },
+ "measured": {
+  "pawn": [
+   57342.0,
+   -33674.0,
+   -6059.7
+  ],
+  "camera": [
+   57342.0,
+   -33674.0,
+   -6035.3
+  ],
+  "yaw": -87.27,
+  "pitch": -22.46
+ },
+ "image_size": [
+  1920,
+  1080
+ ],
+ "terrain_check": {
+  "loaded": false,
+  "tiles": 42,
+  "tiles_visible": 42,
+  "trace_down_40m": {
+   "hit": false
+  },
+  "trace_tile": null,
+  "shader_text": "Compiling|Loading Shaders... {a}",
+  "why": "no hit within 40 m below the camera (seabed farther away, or terrain not loaded)"
+ },
+ "notes": ""
+}
