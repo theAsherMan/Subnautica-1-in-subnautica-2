@@ -31,27 +31,32 @@ def verts(path):
 def seabed_point(ws, name, umin, umax):
     cx_u, cz_u = (umin[0] + umax[0]) / 2, (umin[2] + umax[2]) / 2
     cy_ue, cx_ue = cx_u * 100.0, cz_u * 100.0         # UE x = 100 z_unity, UE y = 100 x_unity
+    top_ue = umax[1] * 100.0
     V = []
     for p in sorted(glob.glob(os.path.join(ws, "sn1_extract", name, "tile_*.obj"))):
         v = verts(p)
         if len(v):
-            V.append(v[(np.abs(v[:, 0] - cx_ue) < 15000) & (np.abs(v[:, 1] - cy_ue) < 15000)])
+            V.append(v)
     V = np.concatenate(V) if V else np.zeros((0, 3))
     if not len(V):
         return None
-    for rad in (4000.0, 8000.0, 15000.0):
+    # the last radius covers the whole cell: a cell whose terrain is only a cliff along one edge (seaTreaderPath cm4_m1_m1, 2026-12-06:
+    # nearest vertex 196 m from the centre, open water down the whole centre column) still gets a waypoint
+    for rad in (4000.0, 8000.0, 15000.0, 1e9):
         m = np.hypot(V[:, 0] - cx_ue, V[:, 1] - cy_ue) <= rad
         if m.sum() < 5:
             continue
         W = V[m]
-        # topmost vertex per 5 m column, take the column nearest the centre
+        # topmost vertex per 5 m column, take the column nearest the centre; prefer columns whose top is below the cell's top face
+        # (a top AT the face is a cut, the rock goes on into the cell above, so a camera there would sit on the cut edge)
         key = np.floor(W[:, :2] / 500.0).astype(np.int64)
         best = {}
         for k, z, x, y in zip(map(tuple, key), W[:, 2], W[:, 0], W[:, 1]):
             if k not in best or z > best[k][0]:
                 best[k] = (z, x, y)
-        k0 = min(best, key=lambda k: np.hypot(best[k][1] - cx_ue, best[k][2] - cy_ue))
-        z, x, y = best[k0]
+        inner = {k: v for k, v in best.items() if v[0] < top_ue - 500.0} or best
+        k0 = min(inner, key=lambda k: np.hypot(inner[k][1] - cx_ue, inner[k][2] - cy_ue))
+        z, x, y = inner[k0]
         return (float(x), float(y), float(z) + 300.0)
     return None
 

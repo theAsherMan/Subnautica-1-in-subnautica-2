@@ -214,6 +214,9 @@ def resolve(args_query, a):
     state = load_state(ws, a.state)
     legacy = reg["legacy"]
     imported = {k for k, v in legacy.items() if v.get("imported")} | set(state.keys())
+    # a legacy set replaced on this machine (sn1_import_area.sh --replace-legacy writes <Workspace>/sn1_import/legacy_replaced_<set>.txt)
+    # no longer exists, so it must not block its neighbours (2026-12-06: cm3_0_0 still showed overlaps_spot1 after spot1 was replaced)
+    imported -= {k for k in legacy if os.path.exists(os.path.join(ws, "sn1_import", f"legacy_replaced_{k}.txt"))}
     q = " ".join(args_query).strip()
     kind, label, hcells, px = None, q, [], {}
     nums = None
