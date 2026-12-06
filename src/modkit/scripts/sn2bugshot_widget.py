@@ -151,7 +151,16 @@ try:
     ft = ts.get_editor_property("font")
     ft.set_editor_property("size", 20)
     ts.set_editor_property("font", ft)
+    # typed text black on the box's light background (user 2026-12-06): the box draws its text in the style's foreground colours,
+    # the text style's colour is the fallback
+    black = unreal.SlateColor(LC(0, 0, 0, 1))
+    ts.set_editor_property("color_and_opacity", black)
     st.set_editor_property("text_style", ts)
+    for p in ("foreground_color", "focused_foreground_color", "read_only_foreground_color"):
+        try:
+            st.set_editor_property(p, black)
+        except Exception as e:  # noqa: BLE001  (property missing in this engine version: report, keep going)
+            errors.append(f"DescBox style {p}: {e!r}")
     desc.set_editor_property("widget_style", st)
 except Exception as e:  # noqa: BLE001
     errors.append(f"DescBox style: {e!r}")

@@ -14,8 +14,8 @@ How to run things: the loop, the heavy lock, autotest, tools.
 - [bug_reports.md](bug_reports.md) — F1 bug report popup (paused) and its collector.
 - [burst.md](burst.md) — Burst comparison tool for screenshots.
 - [condenser.md](condenser.md) — Background condenser agent that fixes oversized research notes: hook, runner, report delivery (maintainers only).
-- [context_compaction.md](context_compaction.md) — Claude Code mod that compacts the main agent context.
 - [heavy_lock.md](heavy_lock.md) — Before heavy jobs: heavy actions (`heavy_action.sh`, declare the steps up front), recipes, parallel sessions.
 - [heavy_lock_internals.md](heavy_lock_internals.md) — When changing or debugging the lock scripts: `heavy_lock.sh` commands and state, heavy process names, band mod, dead ends.
 - [offline_tools.md](offline_tools.md) — Offline tools (repak, retoc, modkit, packaged file list).
+- [resume_build_141370.md](resume_build_141370.md) — Full resume notes for game build 141370 and the old-copy editor (2026-12-04).
 - [static_analysis.md](static_analysis.md) — Investigator conversations with the static analyst.

@@ -1,6 +1,6 @@
 # SN2 underwater light: how sun and sky are attenuated, and how to reproduce SN1's per-channel look
 
-Question (2026-11-28): which SN2 mechanism reproduces SN1's per-channel sunlight depth attenuation (SN1 side: `research/sn1/lighting.md`), and how to set it at source in L_SN2World so the Safe Shallows ravine walls come out dark teal instead of orange-brown. Static-analysis conversation `<Workspace>/static_analysis/20261128_185045_sn2_sun_depth_attenuation` (only turn 1 produced output; the `context-compactor` plugin ends analyst turns past about 220k tokens, see `research/process/static_analysis.md`). Everything it said is **UNTESTED (static analysis 2026-11-28)**; file reads are marked VERIFIED.
+Question (2026-11-28): which SN2 mechanism reproduces SN1's per-channel sunlight depth attenuation (SN1 side: `research/sn1/lighting.md`), and how to set it at source in L_SN2World so the Safe Shallows ravine walls come out dark teal instead of orange-brown. Static-analysis conversation `<Workspace>/static_analysis/20261128_185045_sn2_sun_depth_attenuation` (only turn 1 produced output; the `context-compactor` mod, deleted 2026-12-06, ended analyst turns past about 220k tokens, see `research/process/static_analysis.md`). Everything it said is **UNTESTED (static analysis 2026-11-28)**; file reads are marked VERIFIED.
 
 ## SN2 sun and sky attenuation underwater — OPEN (2026-11-28)
 

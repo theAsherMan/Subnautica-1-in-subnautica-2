@@ -5,6 +5,7 @@ SN2_REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 CFG="$SN2_REPO/local.config"
 if [ -f "$CFG" ]; then
   while IFS='=' read -r k v; do
+    k="${k%$'\r'}"   # a CRLF local.config (written by a Windows editor) leaves a CR on blank lines
     case "$k" in ''|\#*) continue ;; esac
     v="${v%$'\r'}"; v="${v#\"}"; v="${v%\"}"
     [ -z "${!k:-}" ] && export "$k=$v"

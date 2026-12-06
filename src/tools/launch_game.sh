@@ -16,6 +16,20 @@ heavy_expect '^Subnautica2-Win64'   # the action keeps the lock for this process
 # minimized (steam.exe -silent) if needed and waits up to SN2_STEAM_WAIT s (default 90); exit 6 (the action then releases) if it does not become ready.
 . "$(dirname "$0")/autotest_lib.sh"
 ensure_steam "${SN2_STEAM_WAIT:-90}" || { echo "NOT LAUNCHED: Steam not ready"; exit 6; }
+ARGS="$*"
+case "${SN2_START:-none}" in none|"") ;; *) ARGS="-OverridePlayerStart=$SN2_START $ARGS";; esac
+# A copy outside Steam's library (no steamapps/appmanifest_1962700.acf two levels up), e.g. the old build that matches the 5.6 modkit
+# (research/code/modkit_setup.md): -applaunch would start Steam's installed build, so start this copy's Shipping exe directly with
+# SteamAppId/SteamGameId set (the pre-2026-11-22 launch, git b949409; needs the running Steam client, checked above)
+if [ ! -f "$SN2_GAME_DIR/../../appmanifest_1962700.acf" ]; then
+  W="$(cygpath -w "$SN2_GAME_DIR/Subnautica2/Binaries/Win64")"
+  [ -f "$SN2_GAME_DIR/Subnautica2/Binaries/Win64/Subnautica2-Win64-Shipping.exe" ] || { echo "NOT LAUNCHED: no Shipping exe in $W"; exit 6; }
+  AL=""; [ -n "${ARGS// /}" ] && AL="-ArgumentList '${ARGS//\'/\'\'}'"
+  powershell -NoProfile -c "\$env:SteamAppId='1962700'; \$env:SteamGameId='1962700'; Start-Process -FilePath '$W\\Subnautica2-Win64-Shipping.exe' -WorkingDirectory '$W' $AL" \
+    || { echo "NOT LAUNCHED: Start-Process failed"; exit 6; }
+  echo "launched directly (copy outside the Steam library: $SN2_GAME_DIR) with: $ARGS"
+  exit 0
+fi
 # steam.exe path: registry HKCU\Software\Valve\Steam\SteamExe, else the path of the running steam.exe process
 STEAMEXE=$(reg query 'HKCU\Software\Valve\Steam' //v SteamExe 2>/dev/null | tr -d '\r' | sed -n 's/^ *SteamExe *REG_SZ *//p')
 if [ -z "$STEAMEXE" ] || ! [ -f "$(cygpath -u "$STEAMEXE" 2>/dev/null)" ]; then
@@ -25,8 +39,6 @@ STEAMEXE_U=$(cygpath -u "$STEAMEXE" 2>/dev/null)
 if [ -z "$STEAMEXE" ] || [ ! -f "$STEAMEXE_U" ]; then echo "NOT LAUNCHED: steam.exe path not found"; exit 6; fi
 # Steam may download a game update before it starts the game (9 min on 2026-12-04): keep the appear window open while it works on this launch
 heavy_expect_busy "bash '$(dirname "$0")/steam_launch_busy.sh' '$(dirname "$STEAMEXE_U")' 1962700 '$(date '+%F %T')'"
-ARGS="$*"
-case "${SN2_START:-none}" in none|"") ;; *) ARGS="-OverridePlayerStart=$SN2_START $ARGS";; esac
 # shellcheck disable=SC2086
 "$STEAMEXE_U" -applaunch 1962700 $ARGS
 echo "launched via Steam (-applaunch 1962700) with: $ARGS"

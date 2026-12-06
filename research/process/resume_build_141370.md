@@ -1,0 +1,10 @@
+# Resume notes: game build 141370 and the old-copy editor (2026-12-04)
+
+Full text of status.md "Next steps" item 1, moved here to keep status.md short. Open work is tracked in `research/code/modkit_build_141370.md` "Game build 141370 (UE 5.7.4) breaks the 5.6 modkit".
+
+**Resume here (2026-12-04):** game updated to build 141370 (v0.2.0.1, UE 5.7.4). Mods ON in the game (UE4SS = upstream experimental v4.0.0-29, 1.0.0 backed up in `<Workspace>/ue4ss_backup/`; `bash src/tools/game_mods.sh off` for vanilla). Blocked: the 5.6 modkit editor crashes on the 5.7 content; user chose (2026-12-04) to run the editor on a downloaded copy of build 131439 (`download_depot 1962700 1962701 6518956641559190686` -> `<Steam>\steamapps\content`, junctioned to a folder on the second drive; in progress), and the autotest runs again on UE4SS v4:
+- the `buttons` crash (`GetParent()` on a UClass object, fixed in SN2AutoTest `parentOf` 2026-12-04, details in `research/process/ue4ss_lua_facts.md`, section on the `buttons` crash) VERIFIED with `SN2_START=Shallows bash src/tools/autotest.sh lmain_baseline` run `20261204_192139_lmain_baseline` (40/40 shots, 1 death recovered, test slot deleted);
+- the `sn2world` plan cannot load L_SN2World on 141370 (5.6-cooked mod assets, `AsyncLoading2` Bad name index in `MI_WV_grassyPlateaus_023`, run `20261204_191045_sn2world`);
+- the `main_quit` step ends FAIL_QUIT because the game now needs 42 s to exit (`plans/menus.json` poll 25; see the Open points of `research/process/autotest_startup.md`).
+- Since 2026-12-04 20:00 the old copy is also the modded game (`SN2_GAME_DIR`, UE4SS 1.0.0, paks, direct launch; `research/code/modkit_setup.md`); L_SN2World plays on it (VERIFIED 2026-12-06, tester via the desktop shortcut + `src/tools/play_sn2_mod.ps1`; see `research/code/modkit_build_141370.md`). The automated `sn2world` run on it is still to be repeated (run `20261204_200253_sn2world` was stopped at the start).
+- Map transfer resumes with CragField (`sn1_import_area.sh CragField`, incremental state script UNTESTED) once the editor works on the old copy.
